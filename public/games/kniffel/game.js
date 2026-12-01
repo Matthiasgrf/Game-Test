@@ -289,7 +289,7 @@ function layout() {
   let tray = 0;
   if (app && !schaleRechts) {
     const breite = Math.min(560, W - 20);
-    const ws = Math.max(40, Math.min(62, Math.floor((breite - 20 - 72 - 12 - 4 * 8) / 5)));
+    const ws = Math.max(44, Math.min(62, Math.floor((breite - 26 - 76 - 4 * 8 - 8) / 5)));
     root.setProperty('--wsize', `${ws}px`);
     tray = ws + 30;
   } else if (app) root.setProperty('--wsize', '46px');
