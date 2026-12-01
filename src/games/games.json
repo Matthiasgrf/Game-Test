@@ -389,5 +389,18 @@
       "showTime": true,
       "rule": "Fehlversuche = falsche Flüge und falsche Haftbefehle. Bestes Ergebnis je Spieler: wenigste Fehlversuche, bei Gleichstand die schnellste Zeit."
     }
+  },
+  {
+    "key": "kniffel",
+    "type": "html",
+    "title": "Kniffel",
+    "description": "Der Kniffel-Block fürs Handy: 1 bis 4 Spieler, mit echten Würfeln oder Würfeln in der App – der Block rechnet alles aus.",
+    "age": "ab 8 Jahren",
+    "zielgruppe": "erwachsene",
+    "orientation": "any",
+    "status": "live",
+    "emoji": "🎲",
+    "color": "linear-gradient(135deg, #2f9a63, #145a3b)",
+    "highscore": null
   }
 ]
