@@ -402,5 +402,24 @@
     "emoji": "🎲",
     "color": "linear-gradient(135deg, #2f9a63, #145a3b)",
     "highscore": null
+  },
+  {
+    "key": "rezept-schreibkueche",
+    "type": "html",
+    "title": "Rezept-Schreibküche",
+    "description": "Schreib ein Rezept wie ein Profi: Überschrift, Zutaten, Geräte und die Schritte mit guten Satzanfängen.",
+    "age": "3. Klasse",
+    "zielgruppe": "kinder",
+    "orientation": "any",
+    "status": "live",
+    "emoji": "🧑‍🍳",
+    "saveKey": "rezept_schreibkueche_v1",
+    "color": "linear-gradient(135deg, #ffd43b, #ff922b)",
+    "highscore": {
+      "better": "low",
+      "pointsLabel": "Fehlversuche",
+      "showTime": true,
+      "rule": "Bestes Ergebnis je Spieler: wenigste Fehlversuche, bei Gleichstand die schnellste Zeit."
+    }
   }
 ]

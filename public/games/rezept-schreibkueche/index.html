@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<script src="../shared/zoom-schutz.js"></script>
+<script src="../shared/game-test.js"></script>
+<link rel="stylesheet" href="../shared/kit/theme.css">
+<title>Rezept-Schreibküche</title>
+<style>
+/* Rezept-Schreibküche: Küchentisch von oben (Canvas, bildschirmfüllend), darauf das Rezeptblatt, das beim
+   Spielen entsteht, und die Aufgaben-Tafel von Koch Krümel. Quer nebeneinander, hoch übereinander.
+   Leiste, Pause und Fenster kommen aus dem Kit. */
+:root {
+  --gt-sky-1: #e9c08f;
+  --gt-sky-2: #c98f55;
+  --gt-backdrop: rgba(70, 38, 12, .5);
+  --gt-secondary-1: #6fb6ee;
+  --rs-papier: #fffdf4;
+  --rs-linie: #d5e4f3;
+  --rs-rand: #f2a3a3;
+  --rs-tinte: #1d3f7a;
+  --rs-hand: "Chalkboard SE", "Comic Sans MS", "Comic Neue", "Segoe Print", "Bradley Hand", cursive;
+  --rs-oben: calc(var(--gt-top) + var(--gt-tap) + 10px);
+}
+
+/* Arbeitsfläche: Blatt und Tafel über der Szene */
+.rs-arbeit {
+  position: fixed; z-index: 40; left: var(--gt-left); right: var(--gt-right);
+  top: var(--rs-oben); bottom: var(--gt-bottom);
+  display: flex; gap: 14px; justify-content: center; align-items: stretch; pointer-events: none;
+}
+.rs-arbeit > * { pointer-events: auto; }
+
+/* Rezeptblatt: liniertes Papier mit rotem Rand, Handschrift */
+.rs-blatt {
+  position: relative; flex: 0 1 430px; min-width: 0; overflow-y: auto; overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch; touch-action: pan-y;
+  padding: 12px 16px 16px 46px; border-radius: 8px 8px 14px 14px;
+  background:
+    linear-gradient(90deg, transparent 34px, var(--rs-rand) 34px, var(--rs-rand) 36px, transparent 36px),
+    repeating-linear-gradient(180deg, var(--rs-papier) 0 29px, var(--rs-linie) 29px 30px);
+  background-color: var(--rs-papier);
+  box-shadow: 0 2px 0 #eadfc4, 0 4px 0 #f6efdc, 0 14px 30px rgba(60, 30, 5, .4);
+  color: var(--rs-tinte); font-family: var(--rs-hand); line-height: 30px; font-size: 18px;
+}
+.rs-blatt::before { /* Klebestreifen */
+  content: ''; position: sticky; display: block; top: -12px; margin: -12px auto 0; width: 110px; height: 22px;
+  background: rgba(255, 236, 160, .75); transform: rotate(-2deg); box-shadow: 0 1px 3px rgba(0, 0, 0, .15);
+}
+.rs-blatt h2 { margin: 2px 0 4px; font-size: 26px; line-height: 34px; text-align: center; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.rs-blatt h3 { margin: 8px 0 0; font-size: 18px; line-height: 30px; color: #b3541e; font-family: var(--gt-font); font-weight: 900; }
+.rs-blatt ul, .rs-blatt ol { margin: 0; padding-left: 26px; }
+.rs-blatt li { min-height: 30px; }
+.rs-blatt p { margin: 0; }
+.rs-leer { color: #a9b8c8; }
+.rs-stich { color: #7d8ea3; font-style: italic; }
+.rs-neu { animation: rs-schreiben .6s ease-out; }
+.rs-blatt .rs-jetzt { background: linear-gradient(transparent 60%, rgba(255, 210, 80, .55) 60%); border-radius: 3px; }
+.rs-haken { font-family: var(--gt-font); color: var(--gt-good); font-weight: 900; margin-left: 6px; }
+@keyframes rs-schreiben { from { opacity: 0; transform: translateX(-10px); background: rgba(255, 210, 80, .5); } }
+
+/* Aufgaben-Tafel von Koch Krümel */
+.rs-aufgabe {
+  flex: 0 1 600px; min-width: 0; align-self: flex-start; max-height: 100%; overflow-y: auto; overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch; touch-action: pan-y;
+  padding: 12px 14px 12px; border-radius: var(--gt-radius-card);
+  background: var(--gt-panel); border: var(--gt-border); box-shadow: var(--gt-shadow-card); color: var(--gt-ink);
+}
+.rs-kopf { display: flex; gap: 10px; align-items: flex-start; }
+.rs-koch {
+  flex: 0 0 auto; width: 58px; height: 58px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-size: 38px; background: radial-gradient(circle at 35% 30%, #fff, #ffe3b8); box-shadow: inset 0 -3px 6px rgba(180, 100, 30, .25), 0 3px 8px rgba(0, 0, 0, .2);
+}
+.rs-koch.rs-hops { animation: rs-hops .5s ease-out; }
+.rs-koch.rs-wackel { animation: rs-wackel .5s ease-out; }
+@keyframes rs-hops { 30% { transform: translateY(-10px) scale(1.08); } }
+@keyframes rs-wackel { 25% { transform: rotate(-12deg); } 75% { transform: rotate(12deg); } }
+.rs-blase { flex: 1; min-width: 0; }
+.rs-schritt { margin: 0; font-size: 13px; font-weight: 900; letter-spacing: .5px; text-transform: uppercase; color: #c2611d; }
+.rs-auftrag { margin: 2px 0 0; font-size: 19px; font-weight: 900; line-height: 1.3; }
+.rs-merke { margin: 6px 0 0; padding: 6px 10px; border-radius: 12px; background: #fff4d6; font-size: 15px; font-weight: 700; color: #6b4a12; line-height: 1.35; }
+.rs-vorlesen { flex: 0 0 auto; width: var(--gt-tap); height: var(--gt-tap); font-size: 20px; }
+
+.rs-optionen { margin-top: 8px; }
+.rs-optionen .gt-option { margin: 6px 0; padding: 10px 12px; font-size: 18px; line-height: 1.3; }
+.rs-optionen .gt-option.rs-fertig { background: var(--gt-good-bg); border-color: var(--gt-good); opacity: .7; }
+/* Knöpfe im Raster (Zutaten, Geräte, Mengen, Satzanfänge) */
+.rs-raster { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 8px; }
+.rs-raster .gt-option { margin: 0; display: flex; align-items: center; gap: 8px; text-align: left; padding: 8px 10px; font-size: 17px; }
+.rs-raster .gt-option b { font-size: 26px; line-height: 1; font-weight: 400; }
+.rs-raster.rs-klein { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); }
+.rs-raster.rs-klein .gt-option { justify-content: center; text-align: center; }
+.rs-zahl { margin: 6px 0 0; font-size: 15px; font-weight: 800; color: var(--gt-ink-soft); }
+.rs-label { margin: 8px 0 4px; font-size: 14px; font-weight: 900; color: var(--gt-ink-soft); }
+/* Satz bauen: Vorschau des Satzes */
+.rs-satz {
+  margin: 6px 0 4px; padding: 6px 12px; border-radius: 12px; background: var(--rs-papier);
+  border: 2px dashed #e3cfa5; font-family: var(--rs-hand); font-size: 20px; line-height: 1.5; color: var(--rs-tinte);
+}
+.rs-satz .rs-luecke { display: inline-block; min-width: 3.2em; border-bottom: 3px solid var(--gt-accent); text-align: center; color: #c2611d; }
+.rs-satz .rs-luecke.rs-voll { border-color: var(--gt-good); color: var(--rs-tinte); }
+.rs-satz .rs-luecke.rs-aktiv { background: #fff1c9; }
+/* Reihenfolge: schon geordnete Schritte */
+.rs-plan { margin: 6px 0 4px; padding-left: 28px; font-size: 16px; font-weight: 800; color: var(--gt-good); line-height: 1.4; }
+/* eigener Tipp */
+.rs-text {
+  display: block; width: 100%; min-height: 84px; margin: 8px 0 4px; padding: 10px 12px; resize: none;
+  font-family: var(--rs-hand); font-size: 20px; line-height: 1.4; color: var(--rs-tinte);
+  border-radius: 14px; border: 3px solid var(--gt-option-border); background: var(--rs-papier);
+}
+.rs-text:focus { outline: none; border-color: var(--gt-secondary-1); }
+.rs-pruefliste { list-style: none; margin: 4px 0; padding: 0; font-size: 15px; font-weight: 700; color: var(--gt-ink-soft); }
+.rs-pruefliste li.rs-ok { color: var(--gt-good); }
+.rs-aufgabe .gt-feedback { margin: 6px 0 0; font-size: 17px; min-height: 22px; line-height: 1.35; }
+.rs-aufgabe .gt-btn { margin: 6px 4px 0; padding: 9px 22px; font-size: 19px; }
+.rs-aufgabe .gt-btn.gt-alt { font-size: 16px; padding: 8px 16px; }
+
+/* fliegende Zutat */
+.rs-flug { position: fixed; z-index: 70; font-size: 30px; pointer-events: none; }
+
+/* Start: Thema */
+.rs-thema { margin: 10px auto; padding: 10px 14px; max-width: 380px; border-radius: 20px; background: linear-gradient(#fff6dc, #ffe2b0); box-shadow: inset 0 0 0 3px #ffd08a; }
+.rs-thema .rs-thema-emoji { font-size: 54px; line-height: 1.1; }
+.rs-thema b { display: block; font-size: 26px; }
+.rs-thema small { display: block; font-size: 15px; color: var(--gt-ink-soft); font-weight: 700; }
+.rs-buch { margin: 6px 0; font-size: 22px; letter-spacing: 2px; }
+.rs-ablauf { margin: 6px auto; padding: 0; list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 470px; }
+.rs-ablauf li { padding: 3px 10px; border-radius: 999px; background: var(--gt-option-bg); border: 2px solid var(--gt-option-border); font-size: 14px; font-weight: 800; }
+
+/* Ende: fertiges Rezept */
+.rs-ende-blatt { margin: 8px 0; text-align: left; max-height: none; overflow: visible; flex: none; }
+.rs-ende-blatt::before { position: static; }
+.rs-sterne { font-size: 40px; letter-spacing: 4px; }
+
+/* Hochformat: Tafel oben, Blatt darunter */
+@media (max-aspect-ratio: 1/1) {
+  .rs-arbeit { flex-direction: column; justify-content: flex-start; align-items: center; gap: 10px; }
+  .rs-aufgabe { order: -1; flex: 0 0 auto; align-self: center; width: min(600px, 100%); max-height: 64%; }
+  .rs-blatt { flex: 1 1 auto; width: min(560px, 100%); min-height: 120px; }
+}
+/* schmale Handys hoch: kleine Knöpfe dreispaltig, Merksatz kürzer */
+@media (max-width: 520px) {
+  .rs-raster.rs-klein { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .rs-raster.rs-klein .gt-option { padding: 6px 4px; font-size: 15px; }
+  .rs-raster { gap: 6px; }
+  .rs-raster .gt-option { padding: 6px 8px; font-size: 16px; }
+  .rs-merke { font-size: 14px; padding: 5px 9px; }
+  .rs-satz { font-size: 18px; padding: 4px 10px; }
+  .rs-label { margin: 6px 0 3px; }
+  .rs-optionen .gt-option { margin: 5px 0; }
+}
+/* Handy quer: wenig Höhe – alles kompakter */
+@media (max-height: 500px) {
+  :root { --rs-oben: calc(var(--gt-top) + 50px); }
+  .rs-arbeit { gap: 10px; }
+  .rs-blatt { flex-basis: 340px; padding: 6px 12px 10px 42px; font-size: 16px; line-height: 26px;
+    background:
+      linear-gradient(90deg, transparent 30px, var(--rs-rand) 30px, var(--rs-rand) 32px, transparent 32px),
+      repeating-linear-gradient(180deg, var(--rs-papier) 0 25px, var(--rs-linie) 25px 26px); }
+  .rs-blatt h2 { font-size: 21px; line-height: 28px; margin: 0 0 2px; }
+  .rs-blatt h3 { font-size: 15px; line-height: 26px; margin-top: 2px; }
+  .rs-blatt li { min-height: 26px; }
+  .rs-aufgabe { padding: 8px 10px; }
+  .rs-koch { width: 44px; height: 44px; font-size: 28px; }
+  .rs-auftrag { font-size: 16px; }
+  .rs-merke { font-size: 13px; padding: 4px 8px; margin-top: 4px; }
+  .rs-optionen { margin-top: 6px; }
+  .rs-optionen .gt-option { margin: 4px 0; padding: 7px 10px; font-size: 16px; min-height: 44px; }
+  .rs-raster { gap: 6px; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); }
+  .rs-raster .gt-option { margin: 0; padding: 5px 8px; font-size: 15px; }
+  .rs-raster .gt-option b { font-size: 21px; }
+  .rs-satz { font-size: 17px; padding: 4px 10px; margin: 4px 0 2px; }
+  .rs-label { margin: 4px 0 2px; font-size: 13px; }
+  .rs-aufgabe .gt-feedback { font-size: 15px; min-height: 18px; margin-top: 4px; }
+  .rs-aufgabe .gt-btn { margin: 4px 4px 0; min-height: 44px; padding: 6px 18px; font-size: 17px; }
+  .rs-text { min-height: 60px; font-size: 18px; margin: 4px 0 2px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rs-neu, .rs-koch.rs-hops, .rs-koch.rs-wackel { animation: none; }
+}
+</style>
+</head>
+<body>
+<div class="gt-stage"><canvas id="szene" aria-label="Küchentisch mit deinem Rezept"></canvas></div>
+
+<!-- Anzeigen über der Szene (oben links; oben rechts liegt die Leiste des Kits) -->
+<div class="gt-hud" id="hud" hidden>
+  <span class="gt-pill" id="fortschritt">📝 1 / 8</span>
+</div>
+
+<div class="rs-arbeit" id="arbeit" hidden>
+  <!-- Das Rezeptblatt: entsteht beim Spielen -->
+  <article class="rs-blatt" id="blatt" aria-label="Dein Rezept" aria-live="polite"></article>
+
+  <!-- Aufgaben-Tafel -->
+  <section class="rs-aufgabe" id="aufgabe" aria-labelledby="auftrag">
+    <div class="rs-kopf">
+      <div class="rs-koch" id="koch" aria-hidden="true">🧑‍🍳</div>
+      <div class="rs-blase">
+        <p class="rs-schritt" id="schritt-name"></p>
+        <p class="rs-auftrag" id="auftrag"></p>
+      </div>
+      <button type="button" class="gt-icon rs-vorlesen" data-action="vorlesen" aria-label="Aufgabe vorlesen" title="Vorlesen" hidden>🔊</button>
+    </div>
+    <p class="rs-merke" id="merke"></p>
+    <div class="rs-optionen" id="optionen"></div>
+    <p class="gt-feedback" id="rueckmeldung" aria-live="polite"></p>
+    <div class="gt-row"><button type="button" class="gt-btn" data-action="weiter" hidden>Weiter ➜</button></div>
+  </section>
+</div>
+
+<section class="gt-screen" data-screen="start">
+  <div class="gt-card">
+    <div class="gt-emoji" aria-hidden="true">🧑‍🍳📝</div>
+    <h1>Rezept-Schreibküche</h1>
+    <p>Koch Krümel braucht ein Rezept. Schreib es mit ihm – Schritt für Schritt!</p>
+    <div class="rs-thema" aria-live="polite">
+      <small>Dein Thema heute:</small>
+      <div class="rs-thema-emoji" id="start-emoji" aria-hidden="true">🍓</div>
+      <b id="start-thema">Obstsalat</b>
+      <small id="start-art">Kochrezept</small>
+    </div>
+    <ul class="rs-ablauf" aria-label="So ist ein Rezept aufgebaut">
+      <li>1 Überschrift</li><li>2 Zutaten</li><li>3 Mengen</li><li>4 Geräte</li>
+      <li>5 Reihenfolge</li><li>6 Sätze</li><li>7 Schluss</li><li>8 Dein Tipp</li>
+    </ul>
+    <p class="gt-small" id="buch-info"></p>
+    <div class="gt-row"><button type="button" class="gt-btn" data-action="start">▶ Los geht's!</button></div>
+    <div class="gt-row">
+      <button type="button" class="gt-btn gt-alt" data-action="anderes">🎲 Anderes Thema</button>
+      <a class="gt-btn gt-alt" href="../../#/" target="_top">🏠 Alle Spiele</a>
+    </div>
+  </div>
+</section>
+
+<section class="gt-screen" data-screen="ende" hidden>
+  <div class="gt-card">
+    <div class="rs-sterne" id="ende-sterne" aria-hidden="true">⭐⭐⭐</div>
+    <h1>Dein Rezept ist fertig!</h1>
+    <p id="ende-text"></p>
+    <p id="ergebnis"></p>
+    <p class="gt-small" id="rekord"></p>
+    <div class="gt-row"><button type="button" class="gt-btn" data-action="nochmal">🔄 Nochmal spielen</button></div>
+    <div class="gt-row">
+      <button type="button" class="gt-btn gt-alt" data-action="menue">↩ Zum Start</button>
+      <a class="gt-btn gt-alt" href="../../#/" target="_top">🏠 Alle Spiele</a>
+    </div>
+    <p>✍️ Schreib dein Rezept jetzt schön in dein Heft ab!</p>
+    <div class="rs-blatt rs-ende-blatt" id="ende-blatt"></div>
+  </div>
+</section>
+
+<script type="module" src="game.js"></script>
+</body>
+</html>
