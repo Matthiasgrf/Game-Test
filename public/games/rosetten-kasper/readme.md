@@ -16,6 +16,12 @@ Auch dann gibt es Punkte für die Bestenliste, aber ohne Ankunft, Zeit- und 99-%
   (über 80 % Druck: 25 %), dass es „nicht nur Luft“ war: −250 Punkte und ein kleiner Fleck auf der Piste.
 - **Buckelpiste** (zwei Abschnitte, mit Schild): Druck steigt deutlich schneller, das Bild wackelt.
 - **Schanzen** (2): Sprung +50 Punkte, über Hindernisse hinweg; die Landung gibt +14 % Druck.
+- **Magen** 🤢 (kleiner Balken unten im Klemm-O-Meter, Start 10 %): Zirbenschnaps +40 %, Dixi-Gestank +20 %,
+  Landung +18 %, Sturz +15 %, Boost +5 %, Essen +2 bis +9 % (Edelweiß-Duft −5 %), Buckelpiste etwa +8 % pro Sekunde
+  bei vollem Tempo. Er sinkt von selbst um 1,3 % pro Sekunde, beim langsamen Fahren (Kneifen) schneller.
+  Bei 100 % muss Kasper **kotzen**: 1,8 s Würgen, nur 7 m/s und kaum Lenken, +6 % Druck, −150 Punkte,
+  eine gelbgrüne Pfütze im Schnee; danach steht der Magen bei 12 %. Ab 75 % wird Kasper grün um die Ohren,
+  das Bild bekommt einen grünen Schleier und er jammert („Mir is schlecht …“).
 
 **Sammeldinge** – je wertvoller, desto seltener und heikler liegen sie (zusammen 6375 Punkte):
 
@@ -54,9 +60,10 @@ Die Strecke ist für alle gleich (fester Zufalls-Startwert), damit die Bestenlis
 | Sprünge | je 50 |
 | Mit 99 % ins Ziel / 95 % / 90 % | 1500 / 600 / 300 |
 | „nicht nur Luft“ | je −250 |
-| Malheur statt Ankunft | gefahrene Meter ÷ 5 (höchstens 400) + Sammeldinge + Sprünge − Pannen, kein Ankunfts-, Zeit- oder 99-%-Bonus |
+| gekotzt | je −150 |
+| Malheur statt Ankunft | gefahrene Meter ÷ 5 (höchstens 400) + Sammeldinge + Sprünge − Pannen − Kotzen, kein Ankunfts-, Zeit- oder 99-%-Bonus |
 
-Mit gleich vielen Sammeldingen, Sprüngen und Pannen liegt eine Ankunft immer vor einem Malheur (mindestens 500 statt
+Mit gleich vielen Sammeldingen, Sprüngen, Pannen und Kotzern liegt eine Ankunft immer vor einem Malheur (mindestens 500 statt
 höchstens 400).
 
 Titel: ab 7000 „Anwärter auf die Goldene Rosette“, ab 5000 „Silberne Rosette“, ab 3000 „Bronzene Rosette“,
@@ -81,7 +88,7 @@ auch eine mit Malheur (dann mit weniger Punkten).
 Bilddateien). Die Piste ist Pseudo-3D: Abschnitte von 2,5 m werden perspektivisch projiziert, Kuppen verdecken,
 was dahinter liegt; Bäume, Freunde und Pick-ups sind gezeichnete Sprites mit Licht, Schatten und Nebel in der Ferne.
 Rechts zeigt ein Balken, wie weit es noch zur Talstation ist. Töne mit Web Audio aus dem Kit (Grummeln, Pffft,
-Knödel, Sturz). Leiste, Pause, Ton, Vollbild, Drehen-Hinweis und Speicher kommen aus `../shared/kit/`
+Knödel, Sturz, Würgen). Der Kotz-Schwall sind Tropfen in Weltkoordinaten mit Schwerkraft. Leiste, Pause, Ton, Vollbild, Drehen-Hinweis und Speicher kommen aus `../shared/kit/`
 (docs/GAME_STANDARD.md).
 
 Durchspiel-Test: `node tools/spieltest.js rosetten-kasper`

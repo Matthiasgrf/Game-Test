@@ -26,7 +26,7 @@
 }
 #meter .m-face { font-size: 30px; line-height: 1; transition: transform var(--gt-fast); }
 #meter .m-rohr {
-  position: relative; width: 26px; height: min(220px, calc(var(--gt-vh) - 290px)); min-height: 90px;
+  position: relative; width: 26px; height: min(220px, calc(var(--gt-vh) - 330px)); min-height: 90px;
   border-radius: 14px; overflow: hidden; background: linear-gradient(90deg, #dfe8f1, #f7fbff 45%, #d3dee9);
   border: 3px solid #fff; box-shadow: inset 0 2px 6px rgba(0, 0, 0, .25);
 }
@@ -39,6 +39,16 @@
 #meter .m-mark { position: absolute; left: 0; right: 0; bottom: 90%; border-top: 2px dashed rgba(22, 50, 79, .55); }
 #meter .m-wert { font-weight: 900; font-size: 17px; }
 #meter .m-label { font-size: 10px; font-weight: 800; letter-spacing: .02em; color: var(--gt-ink-soft); text-align: center; line-height: 1.05; }
+/* Magen (Übelkeit): kleiner Balken unten im Klemm-O-Meter */
+#meter .m-magen { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-top: 2px; padding-top: 5px; border-top: 2px solid #e3ebf3; width: 100%; }
+#meter .m-uface { font-size: 22px; line-height: 1; }
+#meter .m-ubar { position: relative; width: 48px; height: 12px; border-radius: 7px; overflow: hidden; border: 2px solid #fff;
+  background: linear-gradient(0deg, #dfe8f1, #f7fbff); box-shadow: inset 0 1px 4px rgba(0, 0, 0, .25); }
+#meter .m-ufill { position: absolute; left: 0; top: 0; bottom: 0; width: 10%; background: linear-gradient(90deg, #d8f5a2, #a9c934 60%, #6f8f1a);
+  box-shadow: inset 0 3px 3px rgba(255, 255, 255, .45); }
+#meter .m-magen.kritisch .m-uface { animation: rk-wuerg .35s ease-in-out infinite alternate; }
+@keyframes rk-wuerg { from { transform: translateY(0) scale(1); } to { transform: translateY(2px) scale(1.15); } }
+@media (prefers-reduced-motion: reduce) { #meter .m-magen.kritisch .m-uface { animation: none; } }
 #meter.kritisch { animation: rk-puls .5s ease-in-out infinite alternate; }
 #meter.kritisch .m-face { transform: scale(1.15); }
 @keyframes rk-puls { from { box-shadow: 0 0 0 0 rgba(217, 72, 15, .0), var(--gt-shadow); } to { box-shadow: 0 0 0 7px rgba(217, 72, 15, .55), var(--gt-shadow); } }
@@ -47,15 +57,18 @@
 @media (max-height: 500px) {
   #meter { top: calc(var(--gt-top) + 54px); padding: 6px 5px; width: 58px; }
   #meter .m-face { font-size: 24px; }
-  #meter .m-rohr { height: calc(var(--gt-vh) - 250px); min-height: 70px; }
+  #meter .m-rohr { height: calc(var(--gt-vh) - 284px); min-height: 70px; }
   #meter .m-label { display: none; }
+  #meter .m-uface { font-size: 18px; }
+  #meter .m-ubar { width: 44px; height: 10px; }
+  #meter .m-magen { padding-top: 3px; }
 }
 /* Touch: Meter endet über den Steuerknöpfen */
 @media (pointer: coarse) {
-  #meter .m-rohr { height: min(220px, calc(var(--gt-vh) - 330px)); }
+  #meter .m-rohr { height: min(220px, calc(var(--gt-vh) - 370px)); }
 }
 @media (pointer: coarse) and (max-height: 500px) {
-  #meter .m-rohr { height: calc(var(--gt-vh) - 262px); min-height: 56px; }
+  #meter .m-rohr { height: calc(var(--gt-vh) - 292px); min-height: 56px; }
   #meter { padding: 5px 4px; }
   #meter .m-wert { font-size: 15px; }
 }
@@ -101,6 +114,10 @@
   <div class="m-rohr"><div class="m-fill"></div><div class="m-mark"></div></div>
   <div class="m-wert">30 %</div>
   <div class="m-label">Klemm-<br>O-Meter</div>
+  <div class="m-magen" id="magen" role="meter" aria-label="Magen" aria-valuemin="0" aria-valuemax="100" aria-valuenow="10">
+    <div class="m-uface" aria-hidden="true">🙂</div>
+    <div class="m-ubar"><div class="m-ufill"></div></div>
+  </div>
 </div>
 
 <!-- Steuerung für Touch (am Computer ausgeblendet): links ◀ ▶, rechts 💨 Boost und 🍑 Kneifen -->
@@ -120,6 +137,7 @@
       <li>⭐ Sammeln: 🥨 Brezel 50 · 🌼 Edelweiß 75 · 🥟 Knödel 100 · 🥞 Kaiserschmarrn 150 · 🍚 Germknödel 200 · 🧻 Goldenes Klopapier 300</li>
       <li>🍽️ Essen gibt mehr Druck, Klopapier und 🥃 Zirbenschnaps senken ihn (Schnaps macht wackelig).</li>
       <li>⛰️ Buckel, Sprünge, Schneekanonen, Stürze: der Druck schnellt hoch.</li>
+      <li>🤢 Der <b>Magen</b>: Schnaps, Buckel, Landungen, Stürze und viel Essen machen übel. Ist er voll, muss Kasper <b>kotzen</b> – das bremst und kostet Punkte.</li>
       <li>🏵️ Punkte für Zeit, Sammeldinge und „Mit 99 % ins Ziel“. Auch ein Malheur zählt – aber weniger.</li>
     </ul>
     <p class="gt-small">💻 ← → lenken · Leertaste kneifen · ↑ Boost &nbsp;·&nbsp; 📱 Knöpfe unten</p>
