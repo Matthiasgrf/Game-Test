@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<script src="../shared/zoom-schutz.js"></script>
+<script src="../shared/game-test.js"></script>
+<link rel="stylesheet" href="../shared/kit/theme.css">
+<title>Känguru-Training</title>
+<style>
+/* Känguru-Training: Aufgaben aus dem Känguru-Wettbewerb (Klassen 3/4) auf einem Pfad durchs Outback.
+   Aussehen und Fenster aus dem Kit; hier nur die Aufgabenkarte (Bild der Originalaufgabe + Antwortknöpfe A–E). */
+:root {
+  --gt-sky-1: #6cc0f0;
+  --gt-sky-2: #ffe2b5;
+  --kg-a: #2f9e44;   /* 3-Punkte-Aufgaben */
+  --kg-b: #f08c00;   /* 4-Punkte-Aufgaben */
+  --kg-c: #e03131;   /* 5-Punkte-Aufgaben */
+}
+
+/* Anzeigen oben links: auf schmalen Handys eine Zeile */
+.gt-hud { flex-wrap: nowrap; }
+@media (max-width: 420px) { .gt-hud { gap: 5px; } .gt-hud .gt-pill { padding: 6px 8px; font-size: 14px; } }
+
+.gt-card .kg-regeln { text-align: left; margin: 10px auto; max-width: 460px; padding-left: 0; list-style: none; }
+.gt-card .kg-regeln li { margin: 6px 0; font-size: 16px; line-height: 1.35; }
+.kg-countdown { display: inline-block; margin: 4px 0 6px; padding: 6px 14px; border-radius: 999px;
+  background: #fff3bf; font-weight: 800; font-size: 16px; }
+.kg-quelle { margin-top: 10px !important; }
+
+/* Jahr wählen */
+.kg-jahre { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; margin: 12px 0; }
+.kg-jahre .gt-btn { margin: 0; padding: 10px 8px; font-size: 19px; min-width: 0; }
+
+/* Aufgabenfenster liegt UNTER der Leiste (Pause, Ton, Alle Spiele) und den Anzeigen: beide bleiben bedienbar */
+.gt-screen[data-screen="frage"] { z-index: 55; padding-top: calc(var(--gt-top) + 58px); }
+html.kg-frage .gt-hud { z-index: 57; }
+
+/* Aufgabenkarte: breiter als die anderen Fenster, damit die Originalaufgabe gut lesbar ist */
+.gt-card.kg-karte { max-width: 980px; padding: 14px 16px 12px; text-align: left; }
+.kg-kopf { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 8px; font-weight: 800; font-size: 16px; outline: none; }
+.kg-nr { color: #fff; border-radius: 10px; padding: 3px 10px; font-size: 18px; }
+.kg-nr[data-g="A"] { background: var(--kg-a); }
+.kg-nr[data-g="B"] { background: var(--kg-b); }
+.kg-nr[data-g="C"] { background: var(--kg-c); }
+.kg-kopf .kg-weich { color: var(--gt-ink-soft); font-weight: 700; }
+.kg-kopf .kg-zaehler { margin-left: auto; color: var(--gt-ink-soft); font-weight: 700; }
+
+.kg-bildbox { position: relative; }
+.kg-bildrahmen { border-radius: 14px; border: 2px solid var(--gt-option-border); background: #fff;
+  padding: 8px; overflow: hidden; }
+.kg-bildrahmen img { display: block; height: auto; max-width: none; margin: 0 auto; cursor: zoom-in;
+  -webkit-user-drag: none; user-select: none; }
+.kg-bildrahmen.kg-gross { overflow: auto; max-height: calc(var(--gt-vh) * .62); touch-action: pan-x pan-y;
+  overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.kg-bildrahmen.kg-gross img { cursor: zoom-out; margin: 0; }
+.kg-lupe { position: relative; z-index: 2; flex: 0 0 auto; width: 48px; height: 48px; border-radius: 50%; font-size: 22px; padding: 0; cursor: pointer;
+  border: 2px solid var(--gt-option-border); background: var(--gt-option-bg, #fff); box-shadow: var(--gt-shadow); }
+.kg-lupe[aria-pressed="true"] { background: #fff3bf; }
+.kg-tipp { margin: 6px 0 0 !important; font-size: 14px !important; color: var(--gt-ink-soft); text-align: center; }
+
+/* Antworten A–E nebeneinander, groß genug für Kinderfinger */
+.kg-antworten { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 10px 0 2px; }
+.kg-antworten .gt-option { margin: 0; min-height: 56px; padding: 6px 0; font-size: 26px; text-align: center; }
+.kg-antworten .gt-option.kg-loesung { background: var(--gt-good-bg); border-color: var(--gt-good); opacity: 1; box-shadow: 0 0 0 3px var(--gt-good) inset; }
+.kg-antworten .gt-option.kg-meine { position: relative; }
+.kg-antworten .gt-option.kg-meine::after { content: "deine"; position: absolute; left: 0; right: 0; bottom: 2px; font-size: 11px; font-weight: 700; }
+.kg-fuss { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; }
+.kg-fuss .gt-feedback { flex: 1 1 260px; margin: 4px 0; text-align: left; }
+.kg-fuss .gt-btn { margin: 4px 0; }
+.kg-fuss .gt-row { gap: 8px; }
+
+/* Ergebnis: Antwortbogen wie beim Wettbewerb */
+.kg-gross-zahl { font-size: 44px !important; font-weight: 900; margin: 2px 0 !important; color: var(--gt-ink); }
+.kg-bogen { display: grid; grid-template-columns: repeat(8, 1fr); gap: 5px; margin: 10px 0; }
+.kg-bogen button { min-height: 48px; padding: 2px 0; border-radius: 10px; border: 2px solid var(--gt-option-border);
+  background: var(--gt-option-bg); font: inherit; font-weight: 800; font-size: 13px; line-height: 1.15; cursor: pointer; color: var(--gt-ink); }
+.kg-bogen button b { display: block; font-size: 17px; }
+.kg-bogen .kg-r { background: var(--gt-good-bg); border-color: var(--gt-good); }
+.kg-bogen .kg-f { background: var(--gt-bad-bg); border-color: var(--gt-bad); }
+.kg-bogen .kg-l { background: #eceff3; border-color: #c5cdd6; }
+@media (max-width: 460px) { .kg-bogen { grid-template-columns: repeat(6, 1fr); } }
+
+/* Handy quer (wenig Höhe): alles etwas kompakter */
+@media (max-height: 500px) {
+  .gt-card.kg-karte { padding: 8px 12px 6px; }
+  .kg-kopf { margin-bottom: 4px; font-size: 14px; }
+  .kg-lupe { margin: -8px 0 -16px; }
+  .kg-nr { font-size: 15px; padding: 2px 8px; }
+  .kg-antworten { margin-top: 6px; }
+  .kg-antworten .gt-option { min-height: 50px; font-size: 22px; }
+  .kg-fuss .gt-btn { padding: 8px 16px; font-size: 16px; }
+  .kg-fuss .gt-feedback { font-size: 16px; min-height: 0; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .kg-bogen button:hover { border-color: var(--gt-secondary-1); }
+}
+</style>
+</head>
+<body>
+<div class="gt-stage"><canvas id="szene" aria-label="Känguru-Pfad durchs Outback"></canvas></div>
+
+<div class="gt-hud" id="hud" hidden>
+  <span class="gt-pill" id="hud-punkte" title="Punkte">🦘 24</span>
+  <span class="gt-pill" id="hud-aufgabe" title="Aufgabe">📝 0/24</span>
+  <span class="gt-pill" id="hud-sprung" title="Kängurusprung: richtige Antworten hintereinander">🔥 0</span>
+</div>
+
+<section class="gt-screen" data-screen="start">
+  <div class="gt-card">
+    <div class="gt-emoji" aria-hidden="true">🦘🧮</div>
+    <h1>Känguru-Training</h1>
+    <p>Übe mit echten Aufgaben aus dem Känguru-Wettbewerb der Mathematik (Klasse 3 und 4).</p>
+    <p class="kg-countdown" id="countdown" hidden></p>
+    <ul class="kg-regeln">
+      <li>🅰️ Jede Aufgabe hat 5 Antworten. Genau eine ist richtig.</li>
+      <li>✅ Richtig: <b>3, 4 oder 5 Punkte</b> – je nach Aufgabe.</li>
+      <li>❌ Falsch: ein Viertel der Punkte geht weg. Dann darfst du nochmal probieren.</li>
+      <li>🤷 Weißt du es nicht? Lass die Aufgabe aus – das kostet nichts.</li>
+      <li>🔥 Kängurusprung: so viele Aufgaben hintereinander richtig.</li>
+    </ul>
+    <div class="gt-row"><button type="button" class="gt-btn" data-action="training">🎯 Training · 12 Aufgaben</button></div>
+    <div class="gt-row"><button type="button" class="gt-btn" data-action="wettbewerb">🏆 Ganzer Wettbewerb · 24</button></div>
+    <p class="gt-small" id="rekord-start"></p>
+    <p class="gt-small">✏️ Nimm Papier und Stift zum Knobeln. Keine Eile – die Zeit zählt nur bei Gleichstand.</p>
+    <div class="gt-row"><a class="gt-btn gt-alt" href="../../#/" target="_top">🏠 Alle Spiele</a></div>
+    <p class="gt-small kg-quelle">Aufgaben und Lösungen: Mathematikwettbewerb Känguru e. V. (mathe-kaenguru.de)</p>
+  </div>
+</section>
+
+<section class="gt-screen" data-screen="jahr" hidden>
+  <div class="gt-card">
+    <div class="gt-emoji" aria-hidden="true">🏆</div>
+    <h2>Welches Jahr möchtest du rechnen?</h2>
+    <p class="gt-small">24 Aufgaben wie beim echten Wettbewerb: erst 3-Punkte-, dann 4- und 5-Punkte-Aufgaben. ✓ = schon geschafft.</p>
+    <div class="kg-jahre" id="jahre"></div>
+    <div class="gt-row"><button type="button" class="gt-btn gt-alt" data-action="zurueck">↩ Zurück</button></div>
+  </div>
+</section>
+
+<section class="gt-screen" data-screen="frage" hidden>
+  <div class="gt-card kg-karte" role="dialog" aria-labelledby="kopf-nr kopf-punkte kopf-jahr kopf-zaehler">
+    <div class="kg-kopf" id="kopf" tabindex="-1" autofocus>
+      <span class="kg-nr" id="kopf-nr" data-g="A">A1</span>
+      <span id="kopf-punkte">3 Punkte</span>
+      <span class="kg-weich" id="kopf-jahr">Känguru 2026</span>
+      <span class="kg-zaehler" id="kopf-zaehler">Aufgabe 1 von 12</span>
+      <button type="button" class="kg-lupe" id="lupe" aria-label="Aufgabe größer zeigen" title="Größer / kleiner">🔍</button>
+    </div>
+    <div class="kg-bildbox">
+      <div class="kg-bildrahmen" id="bildrahmen"><img id="bild" alt="" draggable="false"></div>
+    </div>
+    <p class="kg-tipp" id="tipp-quer" hidden>📱 Tipp: Halte das Handy quer – dann ist die Aufgabe größer. Oder tippe auf 🔍.</p>
+    <div class="kg-antworten" id="antworten" role="group" aria-label="Antworten"></div>
+    <div class="kg-fuss">
+      <p class="gt-feedback" id="rueckmeldung" aria-live="polite"></p>
+      <div class="gt-row">
+        <button type="button" class="gt-btn gt-alt" data-action="auslassen">🤷 Auslassen</button>
+        <button type="button" class="gt-btn gt-alt" data-action="loesung" hidden>💡 Lösung zeigen</button>
+        <button type="button" class="gt-btn" data-action="weiter" hidden>Weiter ➜</button>
+        <button type="button" class="gt-btn" data-action="zum-ergebnis" hidden>↩ Zum Ergebnis</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="gt-screen" data-screen="ende" hidden>
+  <div class="gt-card">
+    <div class="gt-emoji" aria-hidden="true" id="ende-emoji">🏆</div>
+    <h1 id="ende-titel">Geschafft!</h1>
+    <p id="ende-text"></p>
+    <p class="kg-gross-zahl" id="ende-punkte"></p>
+    <p id="ende-zaehlung"></p>
+    <p id="ende-sprung"></p>
+    <p class="gt-small" id="ergebnis"></p>
+    <p class="gt-small" id="rekord-ende"></p>
+    <p class="gt-small">Dein Antwortbogen – tippe auf eine Aufgabe, um sie mit Lösung anzusehen:</p>
+    <div class="kg-bogen" id="bogen"></div>
+    <div class="gt-row"><button type="button" class="gt-btn" data-action="nochmal">🔄 Nochmal spielen</button></div>
+    <div class="gt-row"><a class="gt-btn gt-alt" href="../../#/" target="_top">🏠 Alle Spiele</a></div>
+  </div>
+</section>
+
+<script type="module" src="game.js"></script>
+</body>
+</html>

@@ -421,5 +421,36 @@
       "showTime": true,
       "rule": "Bestes Ergebnis je Spieler: wenigste Fehlversuche, bei Gleichstand die schnellste Zeit."
     }
+  },
+  {
+    "key": "kaenguru",
+    "type": "html",
+    "title": "Känguru-Training",
+    "description": "Echte Aufgaben aus dem Känguru-Wettbewerb der Mathematik (2010–2026): Ein Känguru hüpft von Aufgabe zu Aufgabe.",
+    "age": "3.–4. Klasse",
+    "zielgruppe": "kinder",
+    "orientation": "any",
+    "status": "live",
+    "emoji": "🦘",
+    "color": "linear-gradient(135deg, #ffd8a8, #e8590c)",
+    "highscore": {
+      "better": "high",
+      "pointsLabel": "Punkte",
+      "pointsIcon": "🦘",
+      "pointsDecimals": 2,
+      "showTime": true,
+      "variants": [
+        {
+          "id": "wettbewerb",
+          "label": "🏆 Ganzer Wettbewerb (24 Aufgaben)"
+        },
+        {
+          "id": "training",
+          "label": "🎯 Training (12 Aufgaben)"
+        }
+      ],
+      "rule": "Punkte wie beim echten Känguru: Start mit 24 (Training 12) Punkten, richtig +3/4/5, falsch −¼ davon, auslassen 0. Bestes Ergebnis je Spieler: meiste Punkte, bei Gleichstand die kürzere Zeit."
+    },
+    "saveKey": "kaenguru_v1"
   }
 ]
