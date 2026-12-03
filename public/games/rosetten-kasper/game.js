@@ -3,6 +3,8 @@
    Kasper fährt vom Schönjoch zur Talstation Fiss (2000 m). Er fährt von selbst, ← → lenkt,
    Leertaste kneift zusammen (Druck sinkt, Kasper bremst stark), ↑ gibt den Rückstoß-Boost.
    Das Klemm-O-Meter steigt ständig; bei 100 % ist das Spiel vorbei.
+   Dazu der Magen (🤢): Schnaps, Buckel, Landungen, Stürze, Essen und der Dixi-Gestank machen übel.
+   Ist er voll, muss Kasper kotzen – das bremst, drückt aufs Klemm-O-Meter und kostet Punkte.
 
    Szene: Pseudo-3D mit Canvas 2D. Die Piste besteht aus Abschnitten (SEG Meter), die von hinten nach vorn
    gezeichnet werden; Bäume, Freunde und Pick-ups sind Sprites in Weltkoordinaten (z = Meter ab Start,
@@ -25,7 +27,13 @@ const TEMPO = 21;                 // normale Geschwindigkeit (m/s)
 const TEMPO_KNEIFEN = 6;
 const TEMPO_BOOST = 34;
 const DRUCK_START = 30;
-const PUNKTE = { ankunft: 500, knoedel: 100, sprung: 50, panne: -250 };
+const PUNKTE = { ankunft: 500, knoedel: 100, sprung: 50, panne: -250, kotzen: -150 };
+/* Magen (Übelkeit, 0–100): bei 100 % muss Kasper kotzen */
+const UEBEL = {
+  start: 10, nachher: 12, sinkt: 1.3,      // sinkt von selbst (% je s), langsam fahren hilft
+  schnaps: 40, landung: 18, sturz: 15, dixi: 20, boost: 5, buckel: 8,   // Buckel: % je s bei vollem Tempo
+  dauer: 1.8, tempo: 7, druck: 6,         // Kotzen: so lange (s), so schnell (m/s), so viel Druck dazu
+};
 const MALHEUR_MAX = 400;         // Malheur: gefahrene Meter ÷ 5, höchstens 400 (weniger als die Ankunft)
 const ZEIT_REFERENZ = 140;        // Zeitbonus: (140 s − Fahrzeit) × 30
 const ZEIT_FAKTOR = 30;
@@ -33,12 +41,12 @@ const BONUS_99 = [[99, 1500, 'Mit 99 % ins Ziel!'], [95, 600, 'Mit 95 % ins Ziel
 const TITEL = [[7000, '🏵️ Anwärter auf die Goldene Rosette'], [5000, '🥈 Silberne Rosette'], [3000, '🥉 Bronzene Rosette'], [0, '🧻 Notfall-Lehrling']];
 /* Sammeldinge: Punkte und Druck (+ mehr, − weniger). Je wertvoller, desto seltener und heikler die Stelle. */
 const SAMMEL = {
-  brezel: { emoji: '🥨', name: 'Brezel', mehr: 'Brezeln', punkte: 50, druck: 2 },
-  edelweiss: { emoji: '🌼', name: 'Edelweiß', mehr: 'Edelweiß', punkte: 75, druck: 0 },
-  knoedel: { emoji: '🥟', name: 'Kaspressknödel', mehr: 'Knödel', punkte: 100, druck: 5 },
-  schmarrn: { emoji: '🥞', name: 'Kaiserschmarrn', mehr: 'Kaiserschmarrn', punkte: 150, druck: 8 },
-  germknoedel: { emoji: '🍚', name: 'Germknödel', mehr: 'Germknödel', punkte: 200, druck: 10 },
-  klopapier: { emoji: '🧻', name: 'Goldene Klopapierrolle', mehr: 'Goldene Klopapierrollen', punkte: 300, druck: -10 },
+  brezel: { emoji: '🥨', name: 'Brezel', mehr: 'Brezeln', punkte: 50, druck: 2, uebel: 2 },
+  edelweiss: { emoji: '🌼', name: 'Edelweiß', mehr: 'Edelweiß', punkte: 75, druck: 0, uebel: -5 },
+  knoedel: { emoji: '🥟', name: 'Kaspressknödel', mehr: 'Knödel', punkte: 100, druck: 5, uebel: 4 },
+  schmarrn: { emoji: '🥞', name: 'Kaiserschmarrn', mehr: 'Kaiserschmarrn', punkte: 150, druck: 8, uebel: 7 },
+  germknoedel: { emoji: '🍚', name: 'Germknödel', mehr: 'Germknödel', punkte: 200, druck: 10, uebel: 9 },
+  klopapier: { emoji: '🧻', name: 'Goldene Klopapierrolle', mehr: 'Goldene Klopapierrollen', punkte: 300, druck: -10, uebel: 0 },
 };
 
 /* ---------- Kit ---------- */
@@ -155,6 +163,7 @@ const S = {
   z: 0, x: 0, v: 0, vx: 0,
   luft: 0, vy: 0,           // Sprung: Höhe über dem Schnee
   druck: DRUCK_START,
+  uebel: UEBEL.start, kotzt: 0, gekotzt: 0, kotze: [],   // Magen, Kotzen läuft noch (s), wie oft, Spritzer
   knoedel: 0, pannen: 0, spruenge: 0, stuerze: 0, gesammelt: {},
   sturz: 0, halt: 0, boost: 0, boostPause: 0, wackel: 0, kneift: false,
   kanone: false, buckel: false, wackler: 0,
@@ -174,7 +183,7 @@ const cam = { hor: 0, feet: 0, K: 1, f: 1, back: 7, h: 4, x: 0, y: 0, z: 0, shak
 function neueRunde() {
   baueStrecke();
   Object.assign(S, {
-    z: 0, x: 0, v: 8, vx: 0, luft: 0, vy: 0, druck: DRUCK_START, knoedel: 0, gesammelt: {}, pannen: 0, spruenge: 0, stuerze: 0,
+    z: 0, x: 0, v: 8, vx: 0, luft: 0, vy: 0, druck: DRUCK_START, uebel: UEBEL.start, kotzt: 0, gekotzt: 0, kotze: [], knoedel: 0, gesammelt: {}, pannen: 0, spruenge: 0, stuerze: 0,
     sturz: 0, halt: 0, boost: 0, boostPause: 0, wackel: 0, kneift: false, kanone: false, buckel: false,
     t: 0, start: performance.now(), realPause: 0, ende: 0, ruf: null, grummel: 2, ergebnis: null, flecken: [],
   });
@@ -204,6 +213,7 @@ function update(dt) {
     S.ende += dt;
     S.v = Math.max(0, S.v - (S.phase === 'ziel' ? 9 : 30) * dt);
     S.z += S.v * dt;
+    spritzer(dt);
     if (S.phase === 'malheur' && S.ende > 2.1) zeigeMalheur();
     if (S.phase === 'ziel' && S.ende > 1.6) zeigeEnde();
     return;
@@ -221,6 +231,7 @@ function update(dt) {
   if (S.kneift) { ziel = TEMPO_KNEIFEN; rate = 16; }
   if (Math.abs(S.x) > hw) { ziel = Math.min(ziel, 9); rate = Math.max(rate, 10); }
   if (S.boost > 0) { ziel = TEMPO_BOOST; rate = 30; }
+  if (S.kotzt > 0) { ziel = Math.min(ziel, UEBEL.tempo); rate = Math.max(rate, 20); }
   if (S.sturz > 0 || S.halt > 0) { S.v = 0; ziel = 0; }
   const d = ziel - S.v;
   S.v += clamp(d, -rate * dt, (d > 0 && S.boost <= 0 ? 4.5 : rate) * dt);
@@ -229,12 +240,14 @@ function update(dt) {
   S.wackel = Math.max(0, S.wackel - dt);
   S.sturz = Math.max(0, S.sturz - dt);
   S.halt = Math.max(0, S.halt - dt);
+  S.kotzt = Math.max(0, S.kotzt - dt);
 
   /* Lenken (wackelig nach dem Zirbenschnaps) */
   let wunsch = lenk * 9;
   let folgen = 10;
   if (S.wackel > 0) { wunsch += 5 * Math.sin(S.zeit * 4.3) + 3 * Math.sin(S.zeit * 7.7); folgen = 3; }
   if (S.luft > 0) folgen = 1.5;
+  if (S.kotzt > 0) { wunsch *= 0.3; folgen = 2; }
   if (S.sturz > 0 || S.halt > 0) wunsch = 0;
   S.vx += (wunsch - S.vx) * Math.min(1, folgen * dt);
   S.x = clamp(S.x + S.vx * dt, -(hw + 3), hw + 3);
@@ -246,6 +259,7 @@ function update(dt) {
     if (S.luft <= 0) {
       S.luft = 0; S.vy = 0;
       S.druck += 14;
+      uebel(UEBEL.landung);
       cam.shake = 0.5;
       ruf('Autsch! Die Landung drückt.');
       sound.beep(90, 0.25, 'square', 0.14);
@@ -264,6 +278,14 @@ function update(dt) {
   if (S.kanone) { dd += 9; if (!S.kanoneGemeldet) { ruf('Brrr! Kälteschock!'); S.kanoneGemeldet = true; sound.beep(1300, 0.3, 'triangle', 0.06); } } else S.kanoneGemeldet = false;
   S.druck = clamp(S.druck + dd * dt, 0, 100);
   cam.shake = Math.max(0, cam.shake - dt);
+
+  /* Magen: sinkt von selbst (langsam fahren hilft), Buckel schaukeln ihn auf */
+  let du = -UEBEL.sinkt - clamp(TEMPO - S.v, 0, TEMPO) * 0.08;
+  if (S.buckel) du += UEBEL.buckel * S.v / 20;
+  /* erst prüfen, dann sinken lassen – sonst wäre ein gerade voller Magen gleich wieder unter 100 */
+  if (S.uebel >= 100 && S.kotzt <= 0 && S.sturz <= 0 && S.halt <= 0 && S.luft <= 0) kotzen();
+  else if (S.kotzt <= 0 && S.uebel < 100) S.uebel = clamp(S.uebel + du * dt, 0, 100);
+  spritzer(dt);
 
   /* bewegte Hindernisse */
   for (const o of OBJ) {
@@ -308,11 +330,13 @@ function treffen(o, a) {
       S.gesammelt[o.art] = (S.gesammelt[o.art] || 0) + 1;
       if (o.art === 'knoedel') S.knoedel++;
       S.druck = Math.max(0, S.druck + d.druck);
+      uebel(d.uebel);
       const hoch = d.punkte >= 200;
       sound.melody(hoch ? [[660, 0.06], [880, 0.06], [1175, 0.06], [1568, 0.14]] : [[660, 0.06], [660 + d.punkte * 3, 0.09]], 'triangle', 0.13);
       ruf(`${d.emoji} ${d.name}! +${d.punkte}${d.druck < 0 ? ' · Druck runter' : ''}`, hoch ? 1.8 : 1.2);
     } else {
       S.druck = Math.max(0, S.druck - 20);
+      uebel(UEBEL.schnaps);
       S.wackel = 4;
       sound.melody([[300, 0.08], [250, 0.08], [200, 0.12]], 'sine', 0.13);
       ruf('Zirbenschnaps! Druck runter … hicks!', 2);
@@ -332,9 +356,10 @@ function treffen(o, a) {
     o.weg = true;
     S.halt = 1.6;
     S.druck += 8;
+    uebel(UEBEL.dixi);   // der Gestank!
     S.vx = 0;
     sound.melody([[500, 0.1], [420, 0.1], [300, 0.25]], 'square', 0.08);
-    ruf('🚽 Besetzt! Gabor: „Dauert no a bissl!“', 2.4);
+    ruf('🚽 Besetzt! Gabor: „Dauert no a bissl!“ – Pfui, der Gestank!', 2.4);
     return;
   }
   /* Sturz */
@@ -342,6 +367,7 @@ function treffen(o, a) {
   S.sturz = 1.4;
   S.stuerze++;
   S.druck += 10;
+  uebel(UEBEL.sturz);
   S.vx = 0;
   cam.shake = 0.4;
   sound.beep(110, 0.3, 'square', 0.16);
@@ -356,6 +382,7 @@ function boost() {
   S.druck = Math.max(0, S.druck - 14);
   S.boost = 1.1;
   S.boostPause = 2.2;
+  uebel(UEBEL.boost);
   sound.melody([[170, 0.06], [130, 0.08], [95, 0.14]], 'sawtooth', 0.1);
   if (panne) {
     S.pannen++;
@@ -364,6 +391,45 @@ function boost() {
   } else ruf('💨 Pffft – Rückstoß!', 1);
 }
 input.on('hoch', boost);
+
+function uebel(n) { if (n && S.kotzt <= 0) S.uebel = clamp(S.uebel + n, 0, 100); }
+
+/* Magen voll: Kasper muss kotzen. Er bremst, lenkt kaum, das Würgen drückt aufs Klemm-O-Meter. */
+function kotzen() {
+  S.kotzt = UEBEL.dauer;
+  S.gekotzt++;
+  S.uebel = UEBEL.nachher;
+  S.druck = Math.min(100, S.druck + UEBEL.druck);
+  S.boost = 0;
+  S.pfuetze = null;   // entsteht, wo der erste Schwall aufkommt (spritzer)
+  sound.melody([[240, 0.12], [190, 0.14], [150, 0.18], [105, 0.4]], 'sawtooth', 0.11);
+  sound.beep(70, 0.6, 'square', 0.06, 0.15);
+  ruf(`🤮 Bluäärgh! Kasper muss kotzen … ${PUNKTE.kotzen}`, 2.4);
+}
+
+/* Spritzer in Weltkoordinaten (x seitlich ab Pistenmitte bei z, y über dem Schnee) */
+function spritzer(dt) {
+  if (S.kotzt > UEBEL.dauer - 1.1 && S.phase === 'play') {
+    for (let i = 0; i < 4; i++) {
+      S.kotze.push({
+        x: S.x + (Math.random() - 0.5) * 0.15, y: 1.45 * (S.kneift ? 0.86 : 1), z: S.z + 0.15,
+        vx: S.vx * 0.3 + (Math.random() - 0.5) * 0.9, vy: 0.2 + Math.random() * 1.1, vz: S.v + 2.4 + Math.random() * 1.6,
+        r: 0.07 + Math.random() * 0.09, brocken: Math.random() < 0.2, life: 1.2,
+      });
+    }
+  }
+  for (const k of S.kotze) {
+    k.vy -= 9.8 * dt;
+    k.x += k.vx * dt; k.y += k.vy * dt; k.z += k.vz * dt;
+    if (k.y <= 0 && k.vy < 0) {
+      k.y = 0; k.vy = 0; k.vz *= 0.3; k.vx *= 0.3;
+      /* Pfütze dort, wo der Schwall aufkommt – Kasper fährt gleich hindurch */
+      if (!S.pfuetze) { S.pfuetze = { z: k.z + 0.8, x: k.x, g: 1, kotze: true, t: S.zeit }; S.flecken.push(S.pfuetze); }
+    }
+    k.life -= dt;
+  }
+  if (S.kotze.length) S.kotze = S.kotze.filter((k) => k.life > 0);
+}
 
 function malheur() {
   S.druck = 100;
@@ -389,6 +455,7 @@ function malheurWertung() {
   ];
   if (S.spruenge) zeilen.push([`🎿 ${S.spruenge} ${S.spruenge === 1 ? 'Sprung' : 'Sprünge'}`, S.spruenge * PUNKTE.sprung]);
   if (S.pannen) zeilen.push([`💩 ${S.pannen}× nicht nur Luft`, S.pannen * PUNKTE.panne]);
+  if (S.gekotzt) zeilen.push([`🤮 ${S.gekotzt}× gekotzt`, S.gekotzt * PUNKTE.kotzen]);
   const gesamt = Math.max(0, zeilen.reduce((sum, [, pkt]) => sum + pkt, 0));
   return { zeilen, gesamt, sekunden, sekundenSpeichern: Math.min(sekunden, real), meter, malheur: true };
 }
@@ -418,6 +485,7 @@ function wertung() {
   if (S.spruenge) zeilen.push([`🎿 ${S.spruenge} ${S.spruenge === 1 ? 'Sprung' : 'Sprünge'}`, S.spruenge * PUNKTE.sprung]);
   zeilen.push([`🍑 ${b ? b[2] : `Mit ${druck} % ins Ziel`}`, b ? b[1] : 0]);
   if (S.pannen) zeilen.push([`💩 ${S.pannen}× nicht nur Luft`, S.pannen * PUNKTE.panne]);
+  if (S.gekotzt) zeilen.push([`🤮 ${S.gekotzt}× gekotzt`, S.gekotzt * PUNKTE.kotzen]);
   const gesamt = Math.max(0, zeilen.reduce((s, [, p]) => s + p, 0));
   return { zeilen, gesamt, sekunden, sekundenSpeichern: Math.min(sekunden, real), druck, titel: TITEL.find(([ab]) => gesamt >= ab)[1] };
 }
@@ -509,6 +577,12 @@ function render() {
   }
   if (S.wackel > 0) {
     ctx.fillStyle = `rgba(255,190,80,${0.12 * Math.min(1, S.wackel)})`;
+    ctx.fillRect(0, 0, W, H);
+  }
+  /* Übelkeit: grünlicher Schleier, der leicht pulsiert */
+  const ub = S.kotzt > 0 ? 1 : (S.uebel - 65) / 35;
+  if (ub > 0 && S.phase !== 'menu') {
+    ctx.fillStyle = `rgba(120,170,40,${clamp(ub * (0.1 + 0.05 * Math.sin(S.zeit * 3)), 0, 0.16)})`;
     ctx.fillRect(0, 0, W, H);
   }
   streckenBalken(W, H);
@@ -1050,6 +1124,7 @@ const ZEICHNE = {
     if (s > 1) ctx.fillText('TALSTATION FISS', x, y - h * 0.68);
   },
   fleck(x, y, s, f) {
+    if (f.kotze) return kotzPfuetze(x, y, s, f);
     const g = f.g * (f.gross ? smooth(S.phase === 'malheur' ? S.ende / 0.8 : 1) : 1);
     if (g <= 0) return;
     ctx.fillStyle = 'rgba(70,40,15,.25)';
@@ -1115,7 +1190,49 @@ function nebel(k) {
 }
 
 /* Kasper: von hinten, Kasperl-Mütze mit Glöckchen */
+/* Pfütze im Schnee: gelbgrün, mit Brocken (Knödel!), wächst beim Auftreffen */
+function kotzPfuetze(x, y, s, f) {
+  const g = f.g * smooth((S.zeit - f.t) / 0.5);
+  if (g <= 0) return;
+  ctx.fillStyle = 'rgba(90,110,20,.22)';
+  ctx.beginPath(); ctx.ellipse(x, y, 1.2 * g * s, 0.34 * g * s, 0, 0, Math.PI * 2); ctx.fill();
+  const gr = ctx.createRadialGradient(x - 0.2 * g * s, y - 0.05 * g * s, 0, x, y, 0.95 * g * s);
+  gr.addColorStop(0, '#e6e86a'); gr.addColorStop(0.6, '#bccb3c'); gr.addColorStop(1, '#93a52a');
+  ctx.fillStyle = gr;
+  ctx.beginPath();
+  ctx.ellipse(x, y, 0.9 * g * s, 0.27 * g * s, 0, 0, Math.PI * 2);
+  for (const [dx, dy, r] of [[-0.7, 0.06, 0.3], [0.65, -0.05, 0.34], [0.2, 0.13, 0.28], [-0.3, -0.12, 0.25], [1.05, 0.08, 0.12], [-1.1, -0.04, 0.1]]) {
+    ctx.moveTo(x + (dx + r) * g * s, y + dy * g * s);
+    ctx.ellipse(x + dx * g * s, y + dy * g * s, r * g * s, r * 0.32 * g * s, 0, 0, Math.PI * 2);
+  }
+  ctx.fill();
+  /* Brocken und Glanz */
+  ctx.fillStyle = '#d08a3a';
+  for (const [dx, dy, r] of [[-0.35, 0.02, 0.09], [0.3, -0.06, 0.07], [0.05, 0.1, 0.06], [0.55, 0.05, 0.05]]) {
+    ctx.beginPath(); ctx.ellipse(x + dx * g * s, y + dy * g * s, r * g * s, r * 0.55 * g * s, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.fillStyle = 'rgba(255,255,230,.6)';
+  ctx.beginPath(); ctx.ellipse(x - 0.25 * g * s, y - 0.07 * g * s, 0.22 * g * s, 0.045 * g * s, 0, 0, Math.PI * 2); ctx.fill();
+}
+
+/* Der Schwall: Tropfen in Weltkoordinaten, hinter Kasper gezeichnet (er sieht nach vorn, weg von der Kamera) */
+function kotzStrahl() {
+  for (const k of S.kotze) {
+    const p = proj(mitte(k.z) + k.x, hoehe(k.z) + k.y, k.z);
+    if (!p) continue;
+    const r = Math.max(1.5, k.r * p.s);
+    ctx.globalAlpha = clamp(k.life * 2, 0, 1);
+    ctx.fillStyle = k.brocken ? '#d08a3a' : k.y > 0 ? '#c9d84a' : '#a9bb33';
+    ctx.beginPath();
+    if (k.y > 0) ctx.ellipse(p.x, p.y, r, r * 1.25, 0, 0, Math.PI * 2);
+    else ctx.ellipse(p.x, p.y, r * 1.4, r * 0.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
 function kasper() {
+  kotzStrahl();
   const wx = mitte(S.z) + S.x;
   const boden = proj(wx, hoehe(S.z), S.z);
   if (!boden) return;
@@ -1131,7 +1248,7 @@ function kasper() {
   ctx.rotate(lean);
   const zitter = S.kneift || S.druck > 85 ? Math.sin(S.zeit * 60) * s * 0.02 : 0;
   ctx.translate(zitter, 0);
-  const hock = S.kneift ? 0.86 : S.luft > 0 ? 0.92 : 1;
+  const hock = S.kotzt > 0 ? 0.82 : S.kneift ? 0.86 : S.luft > 0 ? 0.92 : 1;
   const u = s;
 
   /* Boost-Wolken hinter Kasper (also zur Kamera hin) */
@@ -1199,8 +1316,8 @@ function kasper() {
   ctx.moveTo(arm * u, jt + 0.5 * u); ctx.lineTo((arm + 0.25) * u, 0.15 * u);
   ctx.stroke();
   /* Kopf (von hinten) mit Ohren */
-  const kopf = jt - 0.17 * u;
-  ctx.fillStyle = '#f2c29b';
+  const kopf = jt - 0.17 * u + (S.kotzt > 0 ? 0.08 * u * (1 + Math.sin(S.zeit * 18)) : 0);
+  ctx.fillStyle = S.kotzt > 0 || S.uebel > 75 ? '#b5d46a' : '#f2c29b';   // Kasper wird grün um die Ohren
   ctx.beginPath(); ctx.arc(-0.17 * u, kopf + 0.03 * u, 0.05 * u, 0, Math.PI * 2); ctx.arc(0.17 * u, kopf + 0.03 * u, 0.05 * u, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#7a4a1e';
   ctx.beginPath(); ctx.arc(0, kopf, 0.17 * u, 0, Math.PI * 2); ctx.fill();
@@ -1235,6 +1352,7 @@ function kasper() {
   /* Sprechblase */
   const kopfY = p.y - 2.25 * s;
   if (S.ruf && S.ruf.bis > S.zeit) blase(p.x, kopfY, S.ruf.text, clamp(s * 0.4, 16, 30), '#fff');
+  else if (S.phase === 'play' && S.uebel > 75 && (S.druck <= 72 || Math.floor(S.zeit / 2.5) % 2)) blase(p.x, kopfY, ['Mir is schlecht …', 'Uff, der Jagertee …', 'Bloß ned …', 'Würg …'][Math.floor(S.zeit / 2.5) % 4], clamp(s * 0.4, 16, 30), '#e3f5c2');
   else if (S.phase === 'play' && S.druck > 72) blase(p.x, kopfY, ['Grummel …', 'Oha!', 'Uiuiui!', 'Gleich …!', 'Schneller!'][Math.floor(S.zeit / 2.5) % 5], clamp(s * 0.4, 16, 30), '#ffe8cc');
 }
 
@@ -1268,6 +1386,8 @@ const hudAlt = {};
 function setText(id, text) { if (hudAlt[id] !== text) { hudAlt[id] = text; $(id).textContent = text; } }
 const meter = $('meter');
 const meterFill = meter.querySelector('.m-fill');
+const magen = $('magen');
+const magenFill = magen.querySelector('.m-ufill');
 function zeigeHud(sofort) {
   setText('hud-knoedel', `⭐ ${sammelPunkte()}`);
   setText('hud-zeit', `⏱ ${fmtZeit(S.t)}`);
@@ -1281,6 +1401,14 @@ function zeigeHud(sofort) {
     meter.setAttribute('aria-valuenow', String(d));
     meter.querySelector('.m-face').textContent = d >= 100 ? '💩' : d >= 90 ? '🥵' : d >= 75 ? '😰' : d >= 55 ? '😬' : d >= 35 ? '😐' : '😊';
     meter.classList.toggle('kritisch', d >= 85);
+  }
+  const u = Math.floor(S.uebel);
+  if (sofort || hudAlt.uebel !== u || hudAlt.kotzt !== (S.kotzt > 0)) {
+    hudAlt.uebel = u; hudAlt.kotzt = S.kotzt > 0;
+    magenFill.style.width = `${u}%`;
+    magen.setAttribute('aria-valuenow', String(u));
+    magen.querySelector('.m-uface').textContent = S.kotzt > 0 ? '🤮' : u >= 75 ? '🤢' : u >= 45 ? '😵‍💫' : '🙂';
+    magen.classList.toggle('kritisch', u >= 75 || S.kotzt > 0);
   }
 }
 
@@ -1391,7 +1519,7 @@ window.SPIEL = {
   SAMMEL,
   MALHEUR_MAX,
   state: () => ({
-    phase: S.phase, vorbei: S.vorbei, z: S.z, x: S.x, v: S.v, druck: S.druck, knoedel: S.knoedel, gesammelt: { ...S.gesammelt }, sammelPunkte: sammelPunkte(), pannen: S.pannen,
+    phase: S.phase, vorbei: S.vorbei, z: S.z, x: S.x, v: S.v, druck: S.druck, uebel: S.uebel, kotzt: S.kotzt, gekotzt: S.gekotzt, knoedel: S.knoedel, gesammelt: { ...S.gesammelt }, sammelPunkte: sammelPunkte(), pannen: S.pannen,
     spruenge: S.spruenge, stuerze: S.stuerze, sturz: S.sturz, halt: S.halt, boost: S.boost, wackel: S.wackel, luft: S.luft,
     kneift: S.kneift, kanone: S.kanone, buckel: S.buckel, t: S.t, ruf: S.ruf && S.ruf.text, ergebnis: S.ergebnis,
   }),
@@ -1401,6 +1529,8 @@ window.SPIEL = {
   /* Kasper an eine Stelle setzen (z: Meter, x: seitlich) */
   setze(z, x = S.x) { S.z = z; S.x = x; S.vx = 0; for (const o of OBJ) o.rel = o.z - z; },
   setDruck(d) { S.druck = d; },
+  setUebel(u) { S.uebel = u; },
+  UEBEL,
   risiko(r) { S.risiko = r; },
   /* Seitlich fest halten (Test lenkt nicht selbst) */
   halteX(x) { S.x = x; S.vx = 0; },

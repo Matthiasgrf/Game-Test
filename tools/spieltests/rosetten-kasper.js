@@ -1,10 +1,10 @@
 /* Durchspiel-Test für „Der Rosetten-Kasper“. Aufruf: node tools/spieltest.js rosetten-kasper
-   Das Spiel bietet einen Zugang window.SPIEL (state(), objekte(art), kanonen(), buckel, setze(z, x), setDruck(d),
+   Das Spiel bietet einen Zugang window.SPIEL (state(), objekte(art), kanonen(), buckel, setze(z, x), setDruck(d), setUebel(u),
    risiko(r), halteX(x), loop).
    Geprüft wird auf Computer, Handy hoch und quer: Start-Bildschirm, Leiste des Kits (Pause, Ton, Alle Spiele),
    Pause-Fenster, Lenken und Zusammenkneifen (Tasten bzw. Touch-Knöpfe ≥ 48 px), Boost (mit und ohne „nicht nur
    Luft“), Knödel, Zirbenschnaps, Dixi-Klo mit Gabor, Dani, Alex, Matze, Skischule, Pistenraupe, Schanze,
-   Buckelpiste, Schneekanone, Malheur bei 100 % (Ergebnis ohne Bonus), Zieleinlauf mit Abrechnung und 99-%-Bonus,
+   Buckelpiste, Schneekanone, Magen und Kotzen, Malheur bei 100 % (Ergebnis ohne Bonus), Zieleinlauf mit Abrechnung und 99-%-Bonus,
    gespeichertes Ergebnis, „Nochmal spielen“ – und die laufende Szene als Screenshot. */
 export default async function (t) {
   for (const [size, options] of [['computer', t.DESK], ['handy', t.PHONE], ['handy-quer', t.PHONE_QUER]]) {
@@ -18,7 +18,7 @@ export default async function (t) {
     t.check(`${size}: Start-Bildschirm mit „🏠 Alle Spiele“`, await game.locator('[data-screen="start"] a[href="../../#/"][target="_top"]').isVisible());
     await game.click('[data-action="start"]');
     await game.waitForFunction(() => SPIEL.state().phase === 'play');
-    t.check(`${size}: Klemm-O-Meter sichtbar`, await game.locator('#meter').isVisible());
+    t.check(`${size}: Klemm-O-Meter und Magen sichtbar`, await game.locator('#meter').isVisible() && await game.locator('#magen').isVisible());
 
     /* Leiste und Pause aus dem Kit */
     t.check(`${size}: Leiste mit Pause, Ton und Alle Spiele`,
@@ -62,6 +62,18 @@ export default async function (t) {
     const b1 = await st();
     t.check(`${size}: Rückstoß-Boost: Schub und weniger Druck`, b1.boost > 0 && b1.druck < 40 && b1.pannen === 0, JSON.stringify({ boost: b1.boost, druck: b1.druck }));
 
+    /* Magen voll: Kasper kotzt – bremst, mehr Druck, Pfütze; Szene mitten im Schwall fotografieren */
+    await game.evaluate(() => { SPIEL.setze(1300, 0); SPIEL.setDruck(40); SPIEL.setUebel(100); });
+    await game.waitForFunction(() => SPIEL.state().kotzt > 0);
+    const kz = await st();
+    t.check(`${size}: Magen voll → Kasper kotzt (mehr Druck, Magen leer)`, kz.gekotzt === 1 && kz.druck > 45 && kz.uebel < 20 && /kotzen/.test(kz.ruf), JSON.stringify({ g: kz.gekotzt, d: kz.druck, u: kz.uebel, ruf: kz.ruf }));
+    await game.waitForFunction(() => SPIEL.state().kotzt < 1.3);
+    t.check(`${size}: beim Kotzen bremst Kasper`, (await st()).v < 12, String((await st()).v));
+    t.check(`${size}: Magen-Anzeige zeigt 🤮`, (await game.textContent('#magen .m-uface')) === '🤮');
+    await t.shot(page, `kotzen-${size}`);
+    await game.waitForFunction(() => SPIEL.state().kotzt === 0);
+    await game.evaluate(() => SPIEL.setUebel(0));
+
     /* Laufende Szene: Dani liegt vorn quer */
     await game.evaluate(() => { SPIEL.setze(312, 0); SPIEL.setDruck(78); });
     await game.waitForFunction(() => SPIEL.state().z > 314);
@@ -73,7 +85,7 @@ export default async function (t) {
       const ereignis = (art, i, dx = 0, druck = 40) => game.evaluate(async ({ art, i, dx, druck }) => {
         await new Promise((ok) => { const f = () => (SPIEL.state().sturz === 0 && SPIEL.state().halt === 0 ? ok() : setTimeout(f, 10)); f(); });
         const o = SPIEL.objekte(art)[i];
-        SPIEL.setDruck(druck);
+        SPIEL.setDruck(druck); SPIEL.setUebel(0);
         SPIEL.setze(o.z - 3, o.x + dx);
         const vorher = SPIEL.state();
         /* bewegte Hindernisse (Skischule, Pistenraupe): immer die aktuelle Position nehmen */
@@ -93,7 +105,7 @@ export default async function (t) {
       const sammle = (art) => game.evaluate(async (art) => {
         await new Promise((ok) => { const f = () => (SPIEL.state().sturz === 0 && SPIEL.state().halt === 0 ? ok() : setTimeout(f, 10)); f(); });
         const o = SPIEL.objekte(art)[0];
-        SPIEL.setDruck(40);
+        SPIEL.setDruck(40); SPIEL.setUebel(0);
         SPIEL.setze(o.z - 3, o.x);
         return new Promise((ok) => {
           let vorher = SPIEL.state();
@@ -115,7 +127,7 @@ export default async function (t) {
           plus === d.punkte && Math.abs(dd - d.druck) < 2 && r.nachher.ruf.includes(`+${d.punkte}`), JSON.stringify({ plus, dd: dd.toFixed(1), ruf: r.nachher.ruf }));
       }
       r = await ereignis('schnaps', 0, 0, 60);
-      t.check('Zirbenschnaps: weniger Druck, Steuerung wackelig', r.nachher.druck < 45 && r.nachher.wackel > 3, JSON.stringify({ d: r.nachher.druck, w: r.nachher.wackel }));
+      t.check('Zirbenschnaps: weniger Druck, Steuerung wackelig, Magen +40', r.nachher.druck < 45 && r.nachher.wackel > 3 && r.nachher.uebel > 35, JSON.stringify({ d: r.nachher.druck, w: r.nachher.wackel, u: r.nachher.uebel }));
       r = await ereignis('dixi', 0);
       t.check('Dixi-Klo: besetzt, drinnen sitzt Gabor', r.nachher.halt > 0 && /Gabor/.test(r.nachher.ruf) && r.nachher.druck > 47, r.nachher.ruf);
       for (const [art, name] of [['dani', 'Dani'], ['alex', 'Alex'], ['matze', 'Matze']]) {
@@ -138,15 +150,16 @@ export default async function (t) {
 
       /* Buckelpiste und Schneekanone: Druck steigt schneller */
       const rate = (z, x) => game.evaluate(async ({ z, x }) => {
-        SPIEL.setze(z, x); SPIEL.setDruck(30);
+        SPIEL.setze(z, x); SPIEL.setDruck(30); SPIEL.setUebel(50);
         const t0 = SPIEL.state().t;
         await new Promise((ok) => { const f = () => (SPIEL.state().t > t0 + 1 ? ok() : (SPIEL.halteX(x), setTimeout(f, 10))); f(); });
         const s = SPIEL.state();
-        return { rate: (s.druck - 30) / (s.t - t0), buckel: s.buckel, kanone: s.kanone };
+        return { rate: (s.druck - 30) / (s.t - t0), uebelRate: (s.uebel - 50) / (s.t - t0), buckel: s.buckel, kanone: s.kanone };
       }, { z, x });
       const normal = await rate(1300, 0);
       const bu = await rate(650, 0);
       t.check('Buckelpiste: Druck steigt schneller', bu.buckel && bu.rate > normal.rate + 3, JSON.stringify({ normal, bu }));
+      t.check('Buckelpiste schaukelt den Magen auf, sonst wird er ruhiger', bu.uebelRate > 2 && normal.uebelRate < 0, JSON.stringify({ normal: normal.uebelRate, bu: bu.uebelRate }));
       const kan = (await game.evaluate(() => SPIEL.kanonen()))[0];
       const ka = await rate(kan.z - 2, kan.s * (kan.rand - 3));
       t.check('Schneekanone: Kälteschock, Druck steigt', ka.kanone && ka.rate > normal.rate + 6, JSON.stringify(ka));
@@ -169,6 +182,7 @@ export default async function (t) {
       const mGesamt = Number(await game.textContent('#malheur-gesamt'));
       t.check('Malheur: Punkte ohne Ankunfts-, Zeit- und 99-%-Bonus', m.malheur && mGesamt === m.gesamt
         && m.zeilen[0][1] === Math.min(400, Math.floor(m.meter / 5)) && !m.zeilen.some(([text]) => /Angekommen|Zeit|%/.test(text)), JSON.stringify(m.zeilen));
+      t.check('Malheur: Kotzen zählt −150', m.zeilen.some(([text, p]) => /1× gekotzt/.test(text) && p === -150), JSON.stringify(m.zeilen));
       await page.waitForSelector('.html-game-toast');
       t.check('Malheur: Ergebnis gespeichert', page.scores.length === 1 && page.scores[0].points === mGesamt, JSON.stringify(page.scores));
       page.scores.length = 0;
