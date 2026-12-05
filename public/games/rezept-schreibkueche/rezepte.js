@@ -1,8 +1,8 @@
 /* Rezept-Schreibküche – die Themen (Rezepte) für den Aufsatz „Ein Rezept schreiben“ (Deutsch, 3. Klasse).
 
    Aufbau eines Rezepts, so wie es die Kinder im Heft schreiben:
-     Überschrift · Zutaten (mit Mengen) · Geräte („Das brauchst du“) · Zubereitung in Schritten
-     (Satzanfänge wie „Zuerst, Dann, Danach …“, Gegenwart, du-Form) · Schlusssatz · eigener Tipp
+     Überschrift · Zutaten (mit Mengen) · Geräte („Das brauchen wir“) · Zubereitung in Schritten
+     (Satzanfänge wie „Zuerst, Dann, Danach …“, Gegenwart, Wir-Form) · Schlusssatz · eigener Tipp
 
    Felder je Rezept:
      id, thema, emoji, art ('Kochrezept' | 'Backrezept')
@@ -11,8 +11,8 @@
      falscheZutaten: [{ z, e }]                                       (passen nicht – witzig, aber freundlich)
      mengen:  [{ z: Name der Zutat (wie in zutaten), r: richtige Menge, f: [2 unsinnige Mengen], e: Erklärung }]
      geraete, falscheGeraete: [{ z, e }]
-     schritte: [{ stich: Stichwort für den Schreibplan, v: Verb in der du-Form, rest: Rest des Satzes,
-                  f: [Grundform, Vergangenheit], nach: [Schritte, die vorher fertig sein müssen] }]
+     schritte: [{ stich: Stichwort für den Schreibplan, v: Verb in der Wir-Form, rest: Rest des Satzes (beginnt mit „wir“),
+                  f: [du-Form, Vergangenheit (wir)], nach: [Schritte, die vorher fertig sein müssen] }]
               Der Satz lautet: „<Satzanfang> <v> <rest>.“ – fehlt „nach“, muss der Schritt davor fertig sein.
      schluss: { r: guter Schlusssatz, f: [[falscher Schluss, warum], …] }
      tipp:    Beispiel für den eigenen Tipp */
@@ -44,14 +44,14 @@ export const REZEPTE = [
     geraete: [{ z: 'Schneidebrett', e: '🟫' }, { z: 'Messer', e: '🔪' }, { z: 'Schüssel', e: '🥣' }, { z: 'Löffel', e: '🥄' }],
     falscheGeraete: [{ z: 'Hammer', e: '🔨' }, { z: 'Fußball', e: '⚽' }, { z: 'Regenschirm', e: '☂️' }],
     schritte: [
-      { stich: 'Obst waschen', v: 'wäschst', rest: 'du das Obst gründlich', f: ['waschen', 'wusch'] },
-      { stich: 'Obst klein schneiden', v: 'schneidest', rest: 'du das Obst in kleine Stücke', f: ['schneiden', 'schnitt'] },
-      { stich: 'Stücke in die Schüssel geben', v: 'gibst', rest: 'du die Stücke in die Schüssel', f: ['geben', 'gab'] },
-      { stich: 'Joghurt darübergießen', v: 'gießt', rest: 'du den Joghurt darüber', f: ['gießen', 'goss'] },
-      { stich: 'alles umrühren', v: 'rührst', rest: 'du alles vorsichtig um', f: ['umrühren', 'rührte'] },
+      { stich: 'Obst waschen', v: 'waschen', rest: 'wir das Obst gründlich', f: ['wäschst', 'wuschen'] },
+      { stich: 'Obst klein schneiden', v: 'schneiden', rest: 'wir das Obst in kleine Stücke', f: ['schneidest', 'schnitten'] },
+      { stich: 'Stücke in die Schüssel geben', v: 'geben', rest: 'wir die Stücke in die Schüssel', f: ['gibst', 'gaben'] },
+      { stich: 'Joghurt darübergießen', v: 'gießen', rest: 'wir den Joghurt darüber', f: ['gießt', 'gossen'] },
+      { stich: 'alles umrühren', v: 'rühren', rest: 'wir alles vorsichtig um', f: ['rührst', 'rührten'] },
     ],
     schluss: { r: 'Guten Appetit! Frisch schmeckt der Obstsalat am besten.', f: [['Und dann bin ich ins Bett gegangen.', ERZAEHLUNG], ['Ende.', KEIN_SATZ]] },
-    tipp: 'Du kannst auch Nüsse darüberstreuen.',
+    tipp: 'Wir können auch Nüsse darüberstreuen.',
   },
   {
     id: 'pfannkuchen', thema: 'Pfannkuchen', emoji: '🥞', art: 'Kochrezept',
@@ -68,15 +68,15 @@ export const REZEPTE = [
     geraete: [{ z: 'Schüssel', e: '🥣' }, { z: 'Schneebesen', e: '🥄' }, { z: 'Pfanne', e: '🍳' }, { z: 'Pfannenwender', e: '🍴' }],
     falscheGeraete: [{ z: 'Gitarre', e: '🎸' }, { z: 'Taschenlampe', e: '🔦' }, { z: 'Fernseher', e: '📺' }],
     schritte: [
-      { stich: 'Mehl, Eier, Milch und Salz in die Schüssel geben', v: 'gibst', rest: 'du Mehl, Eier, Milch und Salz in die Schüssel', f: ['geben', 'gab'], nach: [] },
-      { stich: 'zu einem Teig verrühren', v: 'verrührst', rest: 'du alles mit dem Schneebesen zu einem glatten Teig', f: ['verrühren', 'verrührte'], nach: [0] },
-      { stich: 'Butter in der Pfanne erhitzen', v: 'erhitzt', rest: 'du die Butter in der Pfanne', f: ['erhitzen', 'erhitzte'], nach: [] },
-      { stich: 'Teig in die Pfanne gießen', v: 'gießt', rest: 'du etwas Teig in die Pfanne', f: ['gießen', 'goss'], nach: [1, 2] },
-      { stich: 'Pfannkuchen wenden', v: 'wendest', rest: 'du den Pfannkuchen, wenn er unten goldbraun ist', f: ['wenden', 'wendete'], nach: [3] },
-      { stich: 'auf einen Teller legen', v: 'legst', rest: 'du den fertigen Pfannkuchen auf einen Teller', f: ['legen', 'legte'], nach: [4] },
+      { stich: 'Mehl, Eier, Milch und Salz in die Schüssel geben', v: 'geben', rest: 'wir Mehl, Eier, Milch und Salz in die Schüssel', f: ['gibst', 'gaben'], nach: [] },
+      { stich: 'zu einem Teig verrühren', v: 'verrühren', rest: 'wir alles mit dem Schneebesen zu einem glatten Teig', f: ['verrührst', 'verrührten'], nach: [0] },
+      { stich: 'Butter in der Pfanne erhitzen', v: 'erhitzen', rest: 'wir die Butter in der Pfanne', f: ['erhitzt', 'erhitzten'], nach: [] },
+      { stich: 'Teig in die Pfanne gießen', v: 'gießen', rest: 'wir etwas Teig in die Pfanne', f: ['gießt', 'gossen'], nach: [1, 2] },
+      { stich: 'Pfannkuchen wenden', v: 'wenden', rest: 'wir den Pfannkuchen, wenn er unten goldbraun ist', f: ['wendest', 'wendeten'], nach: [3] },
+      { stich: 'auf einen Teller legen', v: 'legen', rest: 'wir den fertigen Pfannkuchen auf einen Teller', f: ['legst', 'legten'], nach: [4] },
     ],
     schluss: { r: 'Guten Appetit! Mit Apfelmus schmecken die Pfannkuchen besonders gut.', f: [['Plötzlich klingelte das Telefon.', ERZAEHLUNG], ['Ende.', KEIN_SATZ]] },
-    tipp: 'Lass dir am Herd von einem Erwachsenen helfen.',
+    tipp: 'Am Herd lassen wir uns von einem Erwachsenen helfen.',
   },
   {
     id: 'muffins', thema: 'Schoko-Muffins', emoji: '🧁', art: 'Backrezept',
@@ -93,13 +93,13 @@ export const REZEPTE = [
     geraete: [{ z: 'Schüssel', e: '🥣' }, { z: 'Rührgerät', e: '🌀' }, { z: 'Muffinform', e: '🧁' }, { z: 'Backofen', e: '🔥' }],
     falscheGeraete: [{ z: 'Hammer', e: '🔨' }, { z: 'Fußball', e: '⚽' }, { z: 'Kamm', e: '💇' }],
     schritte: [
-      { stich: 'Backofen vorheizen', v: 'heizt', rest: 'du den Backofen auf 180 Grad vor', f: ['vorheizen', 'heizte'], nach: [] },
-      { stich: 'Butter, Zucker und Eier verrühren', v: 'verrührst', rest: 'du Butter, Zucker und Eier in der Schüssel', f: ['verrühren', 'verrührte'], nach: [] },
-      { stich: 'Mehl, Kakao und Backpulver dazugeben', v: 'gibst', rest: 'du Mehl, Kakao und Backpulver dazu', f: ['dazugeben', 'gab'], nach: [1] },
-      { stich: 'Teig in die Muffinform füllen', v: 'füllst', rest: 'du den Teig in die Muffinform', f: ['füllen', 'füllte'], nach: [2] },
-      { stich: '20 Minuten backen', v: 'backst', rest: 'du die Muffins 20 Minuten im Ofen', f: ['backen', 'backte'], nach: [0, 3] },
+      { stich: 'Backofen vorheizen', v: 'heizen', rest: 'wir den Backofen auf 180 Grad vor', f: ['heizt', 'heizten'], nach: [] },
+      { stich: 'Butter, Zucker und Eier verrühren', v: 'verrühren', rest: 'wir Butter, Zucker und Eier in der Schüssel', f: ['verrührst', 'verrührten'], nach: [] },
+      { stich: 'Mehl, Kakao und Backpulver dazugeben', v: 'geben', rest: 'wir Mehl, Kakao und Backpulver dazu', f: ['gibst', 'gaben'], nach: [1] },
+      { stich: 'Teig in die Muffinform füllen', v: 'füllen', rest: 'wir den Teig in die Muffinform', f: ['füllst', 'füllten'], nach: [2] },
+      { stich: '20 Minuten backen', v: 'backen', rest: 'wir die Muffins 20 Minuten im Ofen', f: ['backst', 'backten'], nach: [0, 3] },
     ],
-    schluss: { r: 'Lass die Muffins kurz abkühlen. Guten Appetit!', f: [['Am nächsten Tag war Schule.', ERZAEHLUNG], ['Ende.', KEIN_SATZ]] },
+    schluss: { r: 'Wir lassen die Muffins kurz abkühlen. Guten Appetit!', f: [['Am nächsten Tag war Schule.', ERZAEHLUNG], ['Ende.', KEIN_SATZ]] },
     tipp: 'Mit Puderzucker sehen die Muffins hübsch aus.',
   },
   {
@@ -117,15 +117,15 @@ export const REZEPTE = [
     geraete: [{ z: 'Backblech', e: '⬛' }, { z: 'Backpapier', e: '📃' }, { z: 'Löffel', e: '🥄' }, { z: 'Backofen', e: '🔥' }],
     falscheGeraete: [{ z: 'Schlitten', e: '🛷' }, { z: 'Hammer', e: '🔨' }, { z: 'Gießkanne', e: '🌻' }],
     schritte: [
-      { stich: 'Backofen vorheizen', v: 'heizt', rest: 'du den Backofen auf 200 Grad vor', f: ['vorheizen', 'heizte'], nach: [] },
-      { stich: 'Toast auf das Blech legen', v: 'legst', rest: 'du die Toastscheiben auf das Backblech', f: ['legen', 'legte'], nach: [] },
-      { stich: 'Tomatensoße daraufstreichen', v: 'streichst', rest: 'du Tomatensoße auf jede Scheibe', f: ['streichen', 'strich'], nach: [1] },
-      { stich: 'mit Schinken und Mais belegen', v: 'belegst', rest: 'du den Toast mit Schinken und Mais', f: ['belegen', 'belegte'], nach: [2] },
-      { stich: 'Käse darüberstreuen', v: 'streust', rest: 'du den Käse darüber', f: ['streuen', 'streute'], nach: [3] },
-      { stich: '10 Minuten backen', v: 'backst', rest: 'du die Toasts 10 Minuten im Ofen', f: ['backen', 'backte'], nach: [0, 4] },
+      { stich: 'Backofen vorheizen', v: 'heizen', rest: 'wir den Backofen auf 200 Grad vor', f: ['heizt', 'heizten'], nach: [] },
+      { stich: 'Toast auf das Blech legen', v: 'legen', rest: 'wir die Toastscheiben auf das Backblech', f: ['legst', 'legten'], nach: [] },
+      { stich: 'Tomatensoße daraufstreichen', v: 'streichen', rest: 'wir Tomatensoße auf jede Scheibe', f: ['streichst', 'strichen'], nach: [1] },
+      { stich: 'mit Schinken und Mais belegen', v: 'belegen', rest: 'wir den Toast mit Schinken und Mais', f: ['belegst', 'belegten'], nach: [2] },
+      { stich: 'Käse darüberstreuen', v: 'streuen', rest: 'wir den Käse darüber', f: ['streust', 'streuten'], nach: [3] },
+      { stich: '10 Minuten backen', v: 'backen', rest: 'wir die Toasts 10 Minuten im Ofen', f: ['backst', 'backten'], nach: [0, 4] },
     ],
-    schluss: { r: 'Vorsicht, heiß! Lass es dir schmecken!', f: [['Dann haben wir Fußball gespielt.', ERZAEHLUNG], ['Ende.', KEIN_SATZ]] },
-    tipp: 'Statt Schinken kannst du auch Paprika nehmen.',
+    schluss: { r: 'Vorsicht, heiß! Jetzt lassen wir es uns schmecken!', f: [['Dann haben wir Fußball gespielt.', ERZAEHLUNG], ['Ende.', KEIN_SATZ]] },
+    tipp: 'Statt Schinken können wir auch Paprika nehmen.',
   },
   {
     id: 'kraeuterquark', thema: 'Kräuterquark', emoji: '🌿', art: 'Kochrezept',
@@ -142,13 +142,13 @@ export const REZEPTE = [
     geraete: [{ z: 'Schüssel', e: '🥣' }, { z: 'Löffel', e: '🥄' }, { z: 'Messer', e: '🔪' }, { z: 'Schneidebrett', e: '🟫' }],
     falscheGeraete: [{ z: 'Schlitten', e: '🛷' }, { z: 'Fußball', e: '⚽' }, { z: 'Föhn', e: '💨' }],
     schritte: [
-      { stich: 'Quark und Milch in die Schüssel geben', v: 'gibst', rest: 'du den Quark und die Milch in die Schüssel', f: ['geben', 'gab'], nach: [] },
-      { stich: 'glatt rühren', v: 'rührst', rest: 'du alles glatt', f: ['rühren', 'rührte'], nach: [0] },
-      { stich: 'Schnittlauch klein hacken', v: 'hackst', rest: 'du den Schnittlauch klein', f: ['hacken', 'hackte'], nach: [] },
-      { stich: 'Schnittlauch und Salz untermischen', v: 'mischst', rest: 'du den Schnittlauch und das Salz unter den Quark', f: ['mischen', 'mischte'], nach: [1, 2] },
-      { stich: 'Gemüse in Stifte schneiden', v: 'schneidest', rest: 'du die Möhren und die Gurke in Stifte', f: ['schneiden', 'schnitt'], nach: [] },
+      { stich: 'Quark und Milch in die Schüssel geben', v: 'geben', rest: 'wir den Quark und die Milch in die Schüssel', f: ['gibst', 'gaben'], nach: [] },
+      { stich: 'glatt rühren', v: 'rühren', rest: 'wir alles glatt', f: ['rührst', 'rührten'], nach: [0] },
+      { stich: 'Schnittlauch klein hacken', v: 'hacken', rest: 'wir den Schnittlauch klein', f: ['hackst', 'hackten'], nach: [] },
+      { stich: 'Schnittlauch und Salz untermischen', v: 'mischen', rest: 'wir den Schnittlauch und das Salz unter den Quark', f: ['mischst', 'mischten'], nach: [1, 2] },
+      { stich: 'Gemüse in Stifte schneiden', v: 'schneiden', rest: 'wir die Möhren und die Gurke in Stifte', f: ['schneidest', 'schnitten'], nach: [] },
     ],
-    schluss: { r: 'Jetzt kannst du das Gemüse in den Quark dippen. Guten Appetit!', f: [['Danach waren wir alle sehr müde.', ERZAEHLUNG], ['Ende.', KEIN_SATZ]] },
+    schluss: { r: 'Jetzt können wir das Gemüse in den Quark dippen. Guten Appetit!', f: [['Danach waren wir alle sehr müde.', ERZAEHLUNG], ['Ende.', KEIN_SATZ]] },
     tipp: 'Der Quark schmeckt auch zu Kartoffeln.',
   },
   {
@@ -166,14 +166,14 @@ export const REZEPTE = [
     geraete: [{ z: 'Messer', e: '🔪' }, { z: 'Mixer', e: '🌀' }, { z: 'Gläser', e: '🥛' }, { z: 'Strohhalme', e: '🥤' }],
     falscheGeraete: [{ z: 'Bratpfanne', e: '🍳' }, { z: 'Regenschirm', e: '☂️' }, { z: 'Hammer', e: '🔨' }],
     schritte: [
-      { stich: 'Bananen schälen', v: 'schälst', rest: 'du die Bananen', f: ['schälen', 'schälte'] },
-      { stich: 'in Stücke schneiden', v: 'schneidest', rest: 'du die Bananen in Stücke', f: ['schneiden', 'schnitt'] },
-      { stich: 'alles in den Mixer geben', v: 'gibst', rest: 'du die Bananen, die Milch, das Eis und den Honig in den Mixer', f: ['geben', 'gab'] },
-      { stich: 'kräftig mixen', v: 'mixt', rest: 'du alles, bis es schön schaumig ist', f: ['mixen', 'mixte'] },
-      { stich: 'in Gläser füllen', v: 'füllst', rest: 'du den Milchshake in Gläser', f: ['füllen', 'füllte'] },
+      { stich: 'Bananen schälen', v: 'schälen', rest: 'wir die Bananen', f: ['schälst', 'schälten'] },
+      { stich: 'in Stücke schneiden', v: 'schneiden', rest: 'wir die Bananen in Stücke', f: ['schneidest', 'schnitten'] },
+      { stich: 'alles in den Mixer geben', v: 'geben', rest: 'wir die Bananen, die Milch, das Eis und den Honig in den Mixer', f: ['gibst', 'gaben'] },
+      { stich: 'kräftig mixen', v: 'mixen', rest: 'wir alles, bis es schön schaumig ist', f: ['mixt', 'mixten'] },
+      { stich: 'in Gläser füllen', v: 'füllen', rest: 'wir den Milchshake in Gläser', f: ['füllst', 'füllten'] },
     ],
-    schluss: { r: 'Steck einen Strohhalm hinein. Lass es dir schmecken!', f: [['Und dann ging die Sonne unter.', ERZAEHLUNG], ['Ende.', KEIN_SATZ]] },
-    tipp: 'Im Sommer kannst du Eiswürfel dazugeben.',
+    schluss: { r: 'Wir stecken einen Strohhalm hinein. Jetzt lassen wir es uns schmecken!', f: [['Und dann ging die Sonne unter.', ERZAEHLUNG], ['Ende.', KEIN_SATZ]] },
+    tipp: 'Im Sommer können wir Eiswürfel dazugeben.',
   },
   {
     id: 'waffeln', thema: 'Waffeln', emoji: '🧇', art: 'Backrezept',
@@ -190,14 +190,14 @@ export const REZEPTE = [
     geraete: [{ z: 'Schüssel', e: '🥣' }, { z: 'Rührgerät', e: '🌀' }, { z: 'Waffeleisen', e: '🔥' }, { z: 'Kelle', e: '🥄' }],
     falscheGeraete: [{ z: 'Sandschaufel', e: '🏖️' }, { z: 'Fußball', e: '⚽' }, { z: 'Gitarre', e: '🎸' }],
     schritte: [
-      { stich: 'Butter und Zucker schaumig rühren', v: 'rührst', rest: 'du die Butter und den Zucker schaumig', f: ['rühren', 'rührte'], nach: [] },
-      { stich: 'Eier dazugeben', v: 'gibst', rest: 'du nacheinander die Eier dazu', f: ['dazugeben', 'gab'], nach: [0] },
-      { stich: 'Mehl und Milch untermischen', v: 'mischst', rest: 'du das Mehl und die Milch unter den Teig', f: ['mischen', 'mischte'], nach: [1] },
-      { stich: 'Waffeleisen vorheizen', v: 'heizt', rest: 'du das Waffeleisen vor', f: ['vorheizen', 'heizte'], nach: [] },
-      { stich: 'Waffeln goldbraun backen', v: 'backst', rest: 'du die Waffeln nacheinander goldbraun', f: ['backen', 'backte'], nach: [2, 3] },
+      { stich: 'Butter und Zucker schaumig rühren', v: 'rühren', rest: 'wir die Butter und den Zucker schaumig', f: ['rührst', 'rührten'], nach: [] },
+      { stich: 'Eier dazugeben', v: 'geben', rest: 'wir nacheinander die Eier dazu', f: ['gibst', 'gaben'], nach: [0] },
+      { stich: 'Mehl und Milch untermischen', v: 'mischen', rest: 'wir das Mehl und die Milch unter den Teig', f: ['mischst', 'mischten'], nach: [1] },
+      { stich: 'Waffeleisen vorheizen', v: 'heizen', rest: 'wir das Waffeleisen vor', f: ['heizt', 'heizten'], nach: [] },
+      { stich: 'Waffeln goldbraun backen', v: 'backen', rest: 'wir die Waffeln nacheinander goldbraun', f: ['backst', 'backten'], nach: [2, 3] },
     ],
     schluss: { r: 'Mit Puderzucker schmecken die Waffeln super. Guten Appetit!', f: [['Zum Glück war der Hund wieder da.', ERZAEHLUNG], ['Ende.', KEIN_SATZ]] },
-    tipp: 'Bitte einen Erwachsenen, dir am Waffeleisen zu helfen.',
+    tipp: 'Wir bitten einen Erwachsenen, uns am Waffeleisen zu helfen.',
   },
   {
     id: 'spaghetti', thema: 'Spaghetti mit Tomatensoße', emoji: '🍝', art: 'Kochrezept',
@@ -214,14 +214,14 @@ export const REZEPTE = [
     geraete: [{ z: 'Topf', e: '🍲' }, { z: 'Pfanne', e: '🍳' }, { z: 'Sieb', e: '🥣' }, { z: 'Kochlöffel', e: '🥄' }],
     falscheGeraete: [{ z: 'Hammer', e: '🔨' }, { z: 'Regenschirm', e: '☂️' }, { z: 'Gitarre', e: '🎸' }],
     schritte: [
-      { stich: 'Wasser mit Salz kochen', v: 'kochst', rest: 'du Wasser mit etwas Salz in einem großen Topf', f: ['kochen', 'kochte'], nach: [] },
-      { stich: 'Spaghetti ins Wasser geben', v: 'gibst', rest: 'du die Spaghetti ins Wasser und kochst sie 10 Minuten', f: ['geben', 'gab'], nach: [0] },
-      { stich: 'Zwiebel in Öl anbraten', v: 'brätst', rest: 'du die klein geschnittene Zwiebel in Öl an', f: ['anbraten', 'briet'], nach: [] },
-      { stich: 'Tomaten dazugießen', v: 'gießt', rest: 'du die Tomaten dazu und lässt die Soße köcheln', f: ['gießen', 'goss'], nach: [2] },
-      { stich: 'Spaghetti abgießen', v: 'schüttest', rest: 'du die Spaghetti in das Sieb', f: ['schütten', 'schüttete'], nach: [1] },
-      { stich: 'mit Soße und Käse anrichten', v: 'verteilst', rest: 'du Nudeln und Soße auf die Teller und streust Käse darüber', f: ['verteilen', 'verteilte'], nach: [3, 4] },
+      { stich: 'Wasser mit Salz kochen', v: 'kochen', rest: 'wir Wasser mit etwas Salz in einem großen Topf', f: ['kochst', 'kochten'], nach: [] },
+      { stich: 'Spaghetti ins Wasser geben', v: 'geben', rest: 'wir die Spaghetti ins Wasser und kochen sie 10 Minuten', f: ['gibst', 'gaben'], nach: [0] },
+      { stich: 'Zwiebel in Öl anbraten', v: 'braten', rest: 'wir die klein geschnittene Zwiebel in Öl an', f: ['brätst', 'brieten'], nach: [] },
+      { stich: 'Tomaten dazugießen', v: 'gießen', rest: 'wir die Tomaten dazu und lassen die Soße köcheln', f: ['gießt', 'gossen'], nach: [2] },
+      { stich: 'Spaghetti abgießen', v: 'schütten', rest: 'wir die Spaghetti in das Sieb', f: ['schüttest', 'schütteten'], nach: [1] },
+      { stich: 'mit Soße und Käse anrichten', v: 'verteilen', rest: 'wir Nudeln und Soße auf die Teller und streuen Käse darüber', f: ['verteilst', 'verteilten'], nach: [3, 4] },
     ],
     schluss: { r: 'Guten Appetit! Dazu passt ein frischer Salat.', f: [['Danach sind wir nach Hause gefahren.', ERZAEHLUNG], ['Ende.', KEIN_SATZ]] },
-    tipp: 'Lass dir beim heißen Wasser von einem Erwachsenen helfen.',
+    tipp: 'Beim heißen Wasser lassen wir uns von einem Erwachsenen helfen.',
   },
 ];

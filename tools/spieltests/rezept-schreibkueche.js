@@ -113,7 +113,7 @@ export default async function (t) {
     await game.fill('#tipp-text', 'zimt');
     await game.click('[data-action="tipp-fertig"]');
     t.check(`${size}: unvollständiger Tipp → Hinweis auf die Prüfliste`, (await game.textContent('#rueckmeldung')).startsWith('✏️') && (await game.evaluate(() => SPIEL.state().phase)) === 'play');
-    await game.fill('#tipp-text', 'Du kannst auch etwas Zimt nehmen.');
+    await game.fill('#tipp-text', 'Wir können auch etwas Zimt nehmen.');
     t.check(`${size}: Prüfliste vollständig`, (await game.locator('.rs-pruefliste li.rs-ok').count()) === 3);
     await game.click('[data-action="tipp-fertig"]');
 
@@ -177,8 +177,8 @@ function pruefeDaten(t, { rezepte, anfaenge }) {
     if (n < 4 || n > maxSchritte) fehler.push(`${wo}: ${n} Schritte – erlaubt 4 bis ${maxSchritte} (so viele Satzanfänge gibt es)`);
     (r.schritte || []).forEach((s, i) => {
       if (!s.stich || !s.v || !s.rest || /[.!?]$/.test(s.rest)) fehler.push(`${wo}/${i}: Stichwort, Verb oder Satzrest fehlt (Rest ohne Punkt)`);
-      if (!s.rest.startsWith('du ')) fehler.push(`${wo}/${i}: Satzrest beginnt nicht mit „du“`);
-      if (s.f?.length !== 2 || new Set([s.v, ...s.f]).size !== 3) fehler.push(`${wo}/${i}: Verb braucht Grundform und Vergangenheit (verschieden)`);
+      if (!s.rest.startsWith('wir ')) fehler.push(`${wo}/${i}: Satzrest beginnt nicht mit „wir“`);
+      if (s.f?.length !== 2 || new Set([s.v, ...s.f]).size !== 3) fehler.push(`${wo}/${i}: Verb braucht du-Form und Vergangenheit (verschieden)`);
       for (const x of s.nach ?? []) if (!(x >= 0 && x < n && x !== i)) fehler.push(`${wo}/${i}: „nach“ zeigt auf ungültigen Schritt ${x}`);
     });
     /* Reihenfolge muss lösbar sein (keine Kreise) */
@@ -187,6 +187,10 @@ function pruefeDaten(t, { rezepte, anfaenge }) {
       const i = r.schritte.findIndex((s, k) => !fertig.includes(k) && (s.nach ?? (k ? [k - 1] : [])).every((x) => fertig.includes(x)));
       if (i < 0) { fehler.push(`${wo}: Reihenfolge nicht lösbar`); break; }
       fertig.push(i);
+    }
+    /* Rezepttexte in der Wir-Form – kein „du“, „dir“, „dein“ und keine Befehlsform wie „Lass …“ */
+    for (const x of [r.schluss?.r, r.tipp, ...(r.schritte || []).map((s) => s.rest)]) {
+      if (/\b(du|dir|dich|dein\w*|Lass|Steck|Bitte)\b/i.test(x || '')) fehler.push(`${wo}: nicht in der Wir-Form: „${x}“`);
     }
     if (!r.tipp || !/^[A-ZÄÖÜ]/.test(r.tipp) || !/[.!]$/.test(r.tipp)) fehler.push(`${wo}: Beispiel-Tipp fehlt oder besteht die Prüfliste nicht`);
   }
