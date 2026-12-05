@@ -2,7 +2,7 @@
 
    Ablauf: Das Spiel gibt ein Thema vor (z. B. Obstsalat). Mit Koch Krümel entsteht in 8 Schritten das Rezept
    auf dem Rezeptblatt: 1 Überschrift · 2 Zutaten · 3 Mengen · 4 Geräte · 5 Reihenfolge (Schreibplan mit
-   Stichwörtern) · 6 Sätze (Satzanfang + Verb in der du-Form, Gegenwart) · 7 Schlusssatz · 8 eigener Tipp
+   Stichwörtern) · 6 Sätze (Satzanfang + Verb in der Wir-Form, Gegenwart) · 7 Schlusssatz · 8 eigener Tipp
    (selbst geschrieben, zählt nicht als Fehler). Am Ende steht das ganze Rezept zum Abschreiben ins Heft da.
    Bestenliste: Fehlversuche (weniger ist besser), bei Gleichstand die Zeit. Spielstand: geschriebene Rezepte. */
 import { startKit, createLoop, fitCanvas } from '../shared/kit/kit.js';
@@ -240,7 +240,7 @@ function blattHtml(fuerEnde = false) {
     <h2 data-k="titel">${R.titel ? esc(R.titel) : '<span class="rs-leer">Überschrift …</span>'}</h2>
     <h3>🛒 Zutaten${R.zutaten.length === r.zutaten.length && R.mengen.length === r.mengen.length ? '<span class="rs-haken">✓</span>' : ''}</h3>
     <ul>${zut || leer('…')}</ul>
-    <h3>🥄 Das brauchst du${R.geraete.length === r.geraete.length ? '<span class="rs-haken">✓</span>' : ''}</h3>
+    <h3>🥄 Das brauchen wir${R.geraete.length === r.geraete.length ? '<span class="rs-haken">✓</span>' : ''}</h3>
     <ul>${ger || leer('…')}</ul>
     <h3>👩‍🍳 So geht es${R.saetze.length === r.schritte.length ? '<span class="rs-haken">✓</span>' : ''}</h3>
     <ol>${schritte || leer('…')}</ol>
@@ -405,7 +405,7 @@ const STATION = {
 
   geraete() {
     const r = S.rezept;
-    aufgabe({ auftrag: 'Welche Küchengeräte brauchst du? Tippe alle an.', merke: '💡 Unter „Das brauchst du“ stehen die Sachen, mit denen du arbeitest.' });
+    aufgabe({ auftrag: 'Welche Küchengeräte brauchst du? Tippe alle an.', merke: '💡 Unter „Das brauchen wir“ stehen die Sachen, mit denen du arbeitest.' });
     R.jetzt = null;
     zeigeBlatt();
     const zahl = document.createElement('p');
@@ -454,7 +454,7 @@ const STATION = {
     const stelle = k === 0 ? 'anfang' : k === n - 1 ? 'ende' : 'mitte';
     aufgabe({
       auftrag: `Mach aus dem Stichwort „${schritt.stich}“ einen Satz. (${k + 1} von ${n})`,
-      merke: '💡 Nimm jedes Mal einen anderen Satzanfang. Ein Rezept steht in der Gegenwart: Zuerst wäschst du …',
+      merke: '💡 Nimm jedes Mal einen anderen Satzanfang. Ein Rezept steht in der Gegenwart und in der Wir-Form: Zuerst waschen wir …',
     });
     R.jetzt = `s:${k}`;
     zeigeBlatt();
@@ -500,13 +500,13 @@ const STATION = {
       if (benutzt.includes(a)) { b.disabled = true; b.title = 'schon benutzt'; b.style.textDecoration = 'line-through'; }
     }
 
-    const l2 = Object.assign(document.createElement('p'), { className: 'rs-label', textContent: '2. Verb (Tunwort) für „du“' });
+    const l2 = Object.assign(document.createElement('p'), { className: 'rs-label', textContent: '2. Verb (Tunwort) für „wir“' });
     optionen.appendChild(l2);
     const box2 = raster(true);
     for (const v of mischen([schritt.v, ...schritt.f])) {
       const b = knopf(v, '', () => {
-        if (v === schritt.f[0]) return falsch(b, `„${v}“ ist die Grundform. Wie heißt es mit „du“? Du …`);
-        if (v !== schritt.v) return falsch(b, `„${v}“ ist Vergangenheit. Ein Rezept schreibst du in der Gegenwart.`);
+        if (v === schritt.f[0]) return falsch(b, `„${v}“ passt zu „du“. Ein Rezept schreiben wir in der Wir-Form: Wir …`);
+        if (v !== schritt.v) return falsch(b, `„${v}“ ist Vergangenheit. Ein Rezept schreiben wir in der Gegenwart.`);
         verb = v;
         b.classList.add('gt-good');
         box2.querySelectorAll('button').forEach((x) => { x.disabled = true; });
@@ -536,7 +536,7 @@ const STATION = {
 
   tipp() {
     const r = S.rezept;
-    aufgabe({ auftrag: 'Jetzt bist du dran: Schreib selbst einen Tipp für dein Rezept.', merke: `💡 Zum Beispiel: „${r.tipp}“` });
+    aufgabe({ auftrag: 'Jetzt bist du dran: Schreib selbst einen Tipp für dein Rezept – in der Wir-Form.', merke: `💡 Zum Beispiel: „${r.tipp}“` });
     R.jetzt = null;
     zeigeBlatt();
     const feld = document.createElement('textarea');
