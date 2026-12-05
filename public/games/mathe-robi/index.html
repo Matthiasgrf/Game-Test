@@ -77,11 +77,21 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
 .item{font:inherit;font-weight:700;font-size:15px;color:#16324f;background:#fff;border:3px solid #b9dcf5;border-radius:14px;
   padding:6px 4px;min-height:58px;cursor:pointer}
 .item small{display:block;font-weight:400;font-size:13px;margin-top:2px}
+.item{overflow-wrap:anywhere;hyphens:auto;min-width:0}
+.item .desc{hyphens:manual;overflow-wrap:normal}
 .item .dot{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid rgba(0,0,0,.35);vertical-align:-2px;margin-right:4px}
 .item.have{background:#eef7fd}
 .item.on{background:#d8f5d2;border-color:#4caf50}
 .item.dear{opacity:.6}
 .item:focus-visible{outline:4px solid #16324f;outline-offset:2px}
+.part .hint{margin:-2px 0 6px;font-size:14px;color:#4a6078}
+.items.wide{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.item.kraft{background:linear-gradient(#fffaf0,#fff1cc);border-color:#ffc94a;text-align:left;padding:8px 10px}
+.item.kraft .desc{font-weight:400;font-size:13px;line-height:1.25;margin:3px 0}
+.item.kraft small{font-weight:700}
+.item.kraft.have{background:#f1f3f6;border-color:#c5ccd6}
+.item.kraft.on{background:linear-gradient(#e8fbe3,#cdf1c4);border-color:#4caf50}
+.item .dot.rainbow{background:conic-gradient(#ff5d5d,#ffd166,#6fd36a,#4cc9f0,#b388ff,#ff5d5d)!important}
 .stars .off{opacity:.2}
 #review{margin:8px 0 2px;padding:8px 12px;border-radius:14px;background:#fff4dc;font-size:16px}
 #review b{display:block;margin-bottom:2px}
@@ -221,23 +231,59 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
       { id: 'gruen', name: 'Grün', cost: 30, c: ['#6fd36a', '#3aa63a', '#bdeeb8', '#1d5a1d'] },
       { id: 'rosa', name: 'Rosa', cost: 40, c: ['#ff8fc1', '#e0559a', '#ffc9e1', '#8a1f57'] },
       { id: 'lila', name: 'Lila', cost: 40, c: ['#b388ff', '#8052d6', '#dccbff', '#40218a'] },
-      { id: 'gold', name: 'Gold', cost: 150, c: ['#ffd700', '#e0a800', '#fff2a8', '#8a6200'] }
+      { id: 'gold', name: 'Gold', cost: 150, c: ['#ffd700', '#e0a800', '#fff2a8', '#8a6200'] },
+      { id: 'rot', name: 'Rot', cost: 30, c: ['#ff6b6b', '#d63a3a', '#ffb3b3', '#7a1414'] },
+      { id: 'tuerkis', name: 'Türkis', cost: 35, c: ['#2ee6c8', '#14b39a', '#a8f7ea', '#0b5a4e'] },
+      { id: 'schwarz', name: 'Schwarz', cost: 60, c: ['#3a3f4b', '#23262e', '#5e6574', '#0d0f13'] },
+      { id: 'silber', name: 'Silber', cost: 100, c: ['#d6dde6', '#9aa7b4', '#f4f7fa', '#4a5563'] },
+      { id: 'regenbogen', name: '🌈 Regenbogen', cost: 500, rainbow: true, c: ['#ff5d5d', '#fb8500', '#ffd166', '#40218a'] },
+      { id: 'diamant', name: '💎 Diamant', cost: 1000, sparkle: true, c: ['#a8e6ff', '#5cc8f0', '#e8fbff', '#2a6f8f'] }
     ] },
     { part: 'hut', title: '🎩 Hut', items: [
       { id: 'ohne', name: 'Ohne', cost: 0 }, { id: 'kappe', name: '🧢 Kappe', cost: 25 }, { id: 'zylinder', name: '🎩 Zylinder', cost: 50 },
-      { id: 'helm', name: '⛑️ Helm', cost: 60 }, { id: 'krone', name: '👑 Krone', cost: 120 }
+      { id: 'helm', name: '⛑️ Helm', cost: 60 }, { id: 'krone', name: '👑 Krone', cost: 120 },
+      { id: 'party', name: '🥳 Partyhut', cost: 30 }, { id: 'muetze', name: '🎅 Nikolaus-Mütze', cost: 40 },
+      { id: 'cowboy', name: '🤠 Cowboyhut', cost: 70 }, { id: 'pirat', name: '🏴‍☠️ Piratenhut', cost: 90 },
+      { id: 'zauber', name: '🧙 Zauberhut', cost: 200 }, { id: 'einhorn', name: '🦄 Einhorn-Horn', cost: 300 },
+      { id: 'astronaut', name: '👩‍🚀 Raumhelm', cost: 600 }
     ] },
     { part: 'antenne', title: '📡 Antenne', items: [
       { id: 'kugel', name: '🔴 Kugel', cost: 0 }, { id: 'stern', name: '⭐ Stern', cost: 25 }, { id: 'herz', name: '❤️ Herz', cost: 35 },
-      { id: 'propeller', name: '🚁 Propeller', cost: 80 }
+      { id: 'propeller', name: '🚁 Propeller', cost: 80 },
+      { id: 'blitz', name: '⚡ Blitz', cost: 40 }, { id: 'blume', name: '🌼 Blume', cost: 45 }, { id: 'mond', name: '🌙 Mond', cost: 60 },
+      { id: 'flamme', name: '🔥 Flamme', cost: 120 }, { id: 'kristall', name: '💎 Kristall', cost: 250 }
+    ] },
+    { part: 'gesicht', title: '😎 Gesicht', items: [
+      { id: 'gesicht-ohne', name: 'Ohne', cost: 0 }, { id: 'bart', name: '🥸 Schnurrbart', cost: 40 },
+      { id: 'sonnenbrille', name: '🕶️ Sonnenbrille', cost: 50 }, { id: 'herzbrille', name: '😍 Herzbrille', cost: 60 },
+      { id: 'augenklappe', name: '🏴‍☠️ Augenklappe', cost: 70 }, { id: 'taucher', name: '🤿 Tauchbrille', cost: 80 }
+    ] },
+    /* Superkräfte: teuer, verändern das Spiel. Mehrere gleichzeitig möglich, jede lässt sich an- und ausschalten. */
+    { part: 'kraft', multi: true, title: '⭐ Superkräfte', items: [
+      { id: 'federn', name: '🦘 Sprungfedern', cost: 500, desc: 'Robi springt viel höher.', buy: 'Robi springt jetzt viel höher!' },
+      { id: 'turbo', name: '⚡ Turbo-Räder', cost: 750, desc: 'Robi läuft schneller.', buy: 'Robi flitzt jetzt mit Turbo!' },
+      { id: 'schirm', name: '🪂 Gleitschirm', cost: 1000, desc: 'Sprung-Knopf festhalten: Robi schwebt langsam herab.',
+        buy: 'Halte den Sprung-Knopf in der Luft fest – Robi schwebt!' },
+      { id: 'supermagnet', name: '🧲 Super-Magnet', cost: 1200, desc: 'Zieht Zahnräder immer an, von weit weg.', buy: 'Robi zieht jetzt alle Zahnräder an!' },
+      { id: 'raketen', name: '🚀 Raketen-Düsen', cost: 1500, desc: 'Doppelsprung immer: in der Luft noch mal springen.',
+        buy: 'In der Luft noch mal springen – mit Raketen!' },
+      { id: 'schildgen', name: '🛡️ Schild-Generator', cost: 2000, desc: 'Nach jeder Station ein neuer Schutzschild.',
+        buy: 'Robi hat jetzt immer einen Schutzschild!' },
+      { id: 'verdoppler', name: '💰 Zahnrad-Verdoppler', cost: 3000, desc: 'Jedes Zahnrad zählt doppelt.', buy: 'Ab jetzt zählt jedes Zahnrad doppelt!' }
     ] }
   ];
+  /* In der Werkstatt nach Preis sortiert (der kostenlose Standard bleibt vorn). */
+  SHOP.forEach(function (row) {
+    row.items = row.items.map(function (it, i) { return [it, i]; })
+      .sort(function (a, b) { return a[0].cost - b[0].cost || a[1] - b[1]; }).map(function (v) { return v[0]; });
+  });
   function shopItem(part, id) {
     var row = SHOP.filter(function (r) { return r.part === part; })[0];
     return row.items.filter(function (it) { return it.id === id; })[0] || row.items[0];
   }
-  /* bank = Zahnräder auf dem Konto, own = gekaufte Teile, wear = was Robi gerade trägt. */
-  var store = { best: {}, mute: false, bank: 0, own: [], wear: {}, lvl: {}, again: {}, music: true };
+  /* bank = Zahnräder auf dem Konto, own = gekaufte Teile, wear = was Robi gerade trägt,
+     off = gekaufte Superkräfte, die gerade ausgeschaltet sind. */
+  var store = { best: {}, mute: false, bank: 0, own: [], wear: {}, off: [], lvl: {}, again: {}, music: true };
   try {
     var raw = JSON.parse(localStorage.getItem(SAVE));
     if (raw && typeof raw === 'object') {
@@ -246,6 +292,7 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
       store.bank = Math.max(0, Math.floor(Number(raw.bank)) || 0);
       if (Array.isArray(raw.own)) store.own = raw.own.filter(function (v) { return typeof v === 'string'; });
       if (raw.wear && typeof raw.wear === 'object') store.wear = raw.wear;
+      if (Array.isArray(raw.off)) store.off = raw.off.filter(function (v) { return typeof v === 'string'; });
       if (raw.lvl && typeof raw.lvl === 'object') {
         Object.keys(raw.lvl).forEach(function (k) { var v = Math.floor(Number(raw.lvl[k])); if (v >= 1 && v <= 5) store.lvl[k] = v; });
       }
@@ -268,9 +315,12 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
   function owns(it) { return it.cost === 0 || store.own.indexOf(it.id) >= 0; }
   /* Robi trägt nur, was es gibt und was gekauft ist – sonst den Standard. */
   SHOP.forEach(function (row) {
+    if (row.multi) return;
     var it = shopItem(row.part, store.wear[row.part]);
     store.wear[row.part] = owns(it) ? it.id : row.items[0].id;
   });
+  /* Superkraft gekauft und eingeschaltet? */
+  function kraft(id) { return store.own.indexOf(id) >= 0 && store.off.indexOf(id) < 0; }
   /* Zusätzlich an die App melden: Sie speichert den Stand pro Spieler in Supabase (game-test.js). */
   function persist() {
     try { localStorage.setItem(SAVE, JSON.stringify(store)); } catch (e) {}
@@ -300,6 +350,7 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
   }
   var sfx = {
     jump: function () { tone(330, 0.16, 'square', 0.05, 620); },
+    boing: function () { tone(180, 0.22, 'sine', 0.07, 520); },
     gear: function () { tone(988, 0.07, 'square', 0.05); tone(1319, 0.12, 'square', 0.05, 0, 0.07); },
     right: function () { tone(523, 0.1, 'triangle', 0.12); tone(659, 0.1, 'triangle', 0.12, 0, 0.1); tone(784, 0.2, 'triangle', 0.12, 0, 0.2); },
     wrong: function () { tone(220, 0.2, 'sawtooth', 0.05, 150); },
@@ -895,19 +946,21 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
 
   /* ---------- Spielzustand ---------- */
   var G = null;
-  var input = { left: false, right: false, jumpPressed: false };
+  var input = { left: false, right: false, jumpPressed: false, jumpHeld: false };
   var touch = false;
   try { touch = window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window; } catch (e) {}
 
   function newGame(topic, mode) {
-    var saved = store.lvl[topic];
+    var saved = store.lvl[topic], k = {};
+    SHOP.filter(function (r) { return r.multi; })[0].items.forEach(function (it) { k[it.id] = kraft(it.id); });
     var g = {
+      k: k,                                                   /* eingeschaltete Superkräfte aus der Werkstatt */
       mode: mode, topic: topic, L: buildLevel(), theme: pickTheme(), time: 0, cam: 0, fade: 0,
       p: { x: 3 * T, y: GY - 40, w: 26, h: 40, vx: 0, vy: 0, face: 1, onGround: true, floor: null, coy: 0, buf: 0, inv: 0, dead: 0 },
       check: { x: 3 * T, y: GY - 40 }, cur: null,
       solved: 0, first: 0, gears: 0, parts: [], zap: null, winT: 0,
       fehler: 0, start: Date.now(),                           /* Game-Test: Fehlversuche und Zeit für die Bestenliste */
-      streak: 0, nextPower: 0, power: { shield: false, magnet: false, double: false },
+      streak: 0, nextPower: 0, power: { shield: k.schildgen, magnet: k.supermagnet, double: k.raketen },
       /* skill = Schwierigkeit 1 bis 5, steigt mit richtigen Antworten. Start: eine Stufe unter der zuletzt erreichten. */
       skill: saved ? Math.max(1, saved - 1) : 1, used: {},
       missed: [],                                             /* Aufgaben, die in diesem Spiel nicht gleich klappten */
@@ -1063,7 +1116,8 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
     } else {
       o.solved = true; G.solved++;
       o.msg = '✅ Richtig! ' + o.q.exp;
-      G.power.magnet = false; G.power.double = false;     /* halten bis zur nächsten gelösten Station */
+      G.power.magnet = G.k.supermagnet; G.power.double = G.k.raketen;   /* halten bis zur nächsten gelösten Station – */
+      if (G.k.schildgen) G.power.shield = true;                          /* außer sie sind Superkräfte aus der Werkstatt */
       var nx = G.L.stations[o.idx + 1] || G.L.boss;
       setQ(nx, nextQ(G, nx));   /* die nächste Aufgabe richtet sich nach der neuen Stufe */
     }
@@ -1079,11 +1133,16 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
   function grantPower() {
     var pw, n = 0;
     do { pw = POWERS[G.nextPower++ % POWERS.length]; } while (G.power[pw.id] && ++n < POWERS.length);
-    G.power[pw.id] = true;
     sfx.power();
     burst(G.p.x + 13, G.p.y + 10, 20, ['#fff59d', '#7df9ff', '#ffffff'], 200);
+    if (G.power[pw.id]) {                    /* alle Kräfte schon da (Superkräfte): Zahnräder als Bonus */
+      G.gears += 5 * gearValue();
+      return '⭐ 3 in Folge! Robi hat schon alle Kräfte – dafür gibt es Extra-Zahnräder.';
+    }
+    G.power[pw.id] = true;
     return '⭐ 3 in Folge! Robi bekommt ' + pw.text + '.';
   }
+  function gearValue() { return G.k.verdoppler ? 2 : 1; }
 
   function respawn() {
     var p = G.p;
@@ -1137,21 +1196,32 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
       if (p.dead <= 0) respawn();
     } else {
       var dir = G.winT > 0 ? 0 : (input.right ? 1 : 0) - (input.left ? 1 : 0);
-      var want = dir * RUN, acc = (p.onGround ? 2000 : 1300) * dt;
+      /* Superkräfte: Turbo-Räder laufen schneller, Sprungfedern springen höher. */
+      var want = dir * RUN * (G.k.turbo ? 1.35 : 1), acc = (p.onGround ? 2000 : 1300) * (G.k.turbo ? 1.3 : 1) * dt;
+      var jv = JUMP * (G.k.federn ? 1.22 : 1);
       if (p.vx < want) p.vx = Math.min(want, p.vx + acc); else if (p.vx > want) p.vx = Math.max(want, p.vx - acc);
       if (dir) p.face = dir;
       if (input.jumpPressed) { p.buf = 0.12; input.jumpPressed = false; }
       if (p.onGround) { p.coy = 0.1; p.air2 = false; }
-      if (p.buf > 0 && p.coy > 0 && G.winT <= 0) { p.vy = -JUMP; p.buf = 0; p.coy = 0; sfx.jump(); }
+      if (p.buf > 0 && p.coy > 0 && G.winT <= 0) {
+        p.vy = -jv; p.buf = 0; p.coy = 0; sfx.jump();
+        if (G.k.federn) { sfx.boing(); burst(p.x + 13, p.y + p.h, 5, ['#cfd8e3', '#ffffff'], 70); }
+      }
       else if (p.buf > 0 && G.power.double && !p.air2 && G.winT <= 0) {      /* Doppelsprung: einmal in der Luft */
-        p.vy = -JUMP * 0.9; p.buf = 0; p.air2 = true; sfx.jump();
-        burst(p.x + 13, p.y + p.h, 6, ['#ffffff', '#cfe8fb'], 80);
+        p.vy = -jv * 0.9; p.buf = 0; p.air2 = true; sfx.jump();
+        burst(p.x + 13, p.y + p.h, 6, G.k.raketen ? ['#ffb703', '#ff5d5d', '#fff59d'] : ['#ffffff', '#cfe8fb'], 80);
+        p.boost = G.k.raketen ? 0.35 : 0;
       }
       p.buf -= dt; p.coy -= dt;
+      if (p.boost > 0) p.boost -= dt;
       p.vy = Math.min(p.vy + GRAV * dt, 900);
+      /* Gleitschirm: Sprung-Knopf in der Luft festhalten → langsam herabschweben. */
+      p.glide = G.k.schirm && input.jumpHeld && !p.onGround && p.vy > 95 && G.winT <= 0;
+      if (p.glide) p.vy = 95;
       var belt = (p.onGround && p.floor && p.floor.belt) ? p.floor.belt * 70 : 0;
       moveX(p, (p.vx + belt) * dt, L.solids);
       moveY(p, p.vy * dt, L.solids);
+      if (p.y < 0) { p.y = 0; if (p.vy < 0) p.vy = 0; }      /* oben ist die Welt zu Ende */
       if (p.x < 0) p.x = 0;
       if (p.x > L.length - p.w) p.x = L.length - p.w;
       if (p.inv > 0) p.inv -= dt;
@@ -1163,10 +1233,11 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
     L.gears.forEach(function (g) {
       if (!g.got && G.power.magnet && p.dead <= 0) {      /* Magnet zieht nahe Zahnräder an */
         var mx = cx - g.x, my = p.y + 20 - g.y, md = Math.sqrt(mx * mx + my * my);
-        if (md < 140 && md > 1) { g.x += mx / md * 420 * dt; g.y += my / md * 420 * dt; }
+        var reach = G.k.supermagnet ? 220 : 140, pull = G.k.supermagnet ? 520 : 420;
+        if (md < reach && md > 1) { g.x += mx / md * pull * dt; g.y += my / md * pull * dt; }
       }
       if (!g.got && Math.abs(g.x - cx) < 24 && Math.abs(g.y - (p.y + 20)) < 30 && p.dead <= 0) {
-        g.got = true; G.gears++; sfx.gear();
+        g.got = true; G.gears += gearValue(); sfx.gear();
       }
     });
 
@@ -1178,7 +1249,7 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
       if (e.x + e.w > e.max) { e.x = e.max - e.w; e.vx = -Math.abs(e.vx); }
       if (p.dead > 0 || !hits(p, e)) return;
       if (p.vy > 60 && p.y + p.h - e.y < 18) {
-        e.alive = false; e.squash = 0.5; p.vy = -420; G.gears++;
+        e.alive = false; e.squash = 0.5; p.vy = -420; G.gears += gearValue();
         sfx.stomp(); burst(e.x + e.w / 2, e.y + e.h / 2, 8, ['#a0522d', '#9aa7b4']);
       } else hurt();
     });
@@ -1518,51 +1589,185 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
     ctx.beginPath(); ctx.arc(x + 60, GY - 226 + bob, 5, 0, Math.PI * 2); ctx.fillStyle = '#ffb703'; ctx.fill();
   }
 
-  var HAT_H = { ohne: 0, kappe: 5, zylinder: 14, helm: 6, krone: 8 };
+  /* Höhe des Huts: Die Antenne sitzt oben drauf (beim Raumhelm auf der Glaskugel). Unter dem Zauberhut ist sie versteckt. */
+  var HAT_H = { ohne: 0, kappe: 5, zylinder: 14, helm: 6, krone: 8, party: 17, muetze: 12, cowboy: 11, pirat: 9, astronaut: 13 };
+  /* Regenbogen-Robi: Die Farben wandern langsam durch alle Töne. */
+  function robiColors(it) {
+    if (!it.rainbow) return it.c;
+    var h = Math.round((G ? G.time : 0) * 70) % 360;
+    return ['hsl(' + h + ',90%,62%)', 'hsl(' + ((h + 25) % 360) + ',85%,46%)', 'hsl(' + ((h + 50) % 360) + ',95%,80%)', 'hsl(' + h + ',70%,24%)'];
+  }
+  function starPath(x, y, r1, r2) {
+    ctx.beginPath();
+    for (var i = 0; i < 10; i++) {
+      var r = i % 2 ? r2 : r1, a = -Math.PI / 2 + i * Math.PI / 5;
+      ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
+    }
+    ctx.closePath();
+  }
+  function heartPath(x, y, r) {
+    ctx.beginPath(); ctx.arc(x - r * 0.5, y, r * 0.55, 0, Math.PI * 2); ctx.arc(x + r * 0.5, y, r * 0.55, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(x - r * 1.02, y + r * 0.2); ctx.lineTo(x + r * 1.02, y + r * 0.2); ctx.lineTo(x, y + r * 1.15); ctx.closePath();
+  }
+  function drawChute() {
+    var cols = ['#ff5d5d', '#ffffff', '#4cc9f0', '#ffffff'], i;
+    ctx.strokeStyle = 'rgba(40,40,50,.55)'; ctx.lineWidth = 1;
+    ctx.beginPath();
+    [-24, -8, 8, 24].forEach(function (x) { ctx.moveTo(x, -74); ctx.lineTo(x < 0 ? -12 : 12, -20); });
+    ctx.stroke();
+    for (i = 0; i < 4; i++) {
+      ctx.beginPath(); ctx.moveTo(0, -74);
+      ctx.arc(0, -74, 24, Math.PI + i * Math.PI / 4, Math.PI + (i + 1) * Math.PI / 4);
+      ctx.closePath(); ctx.fillStyle = cols[i]; ctx.fill();
+    }
+    ctx.beginPath(); ctx.arc(0, -74, 24, Math.PI, 0); ctx.closePath();
+    ctx.strokeStyle = '#7d1420'; ctx.lineWidth = 1.5; ctx.stroke();
+  }
   function drawRobi(p) {
-    var c = shopItem('farbe', store.wear.farbe).c, hat = store.wear.hut, ant = store.wear.antenne, i;
+    var col = shopItem('farbe', store.wear.farbe), c = robiColors(col), i, t = G ? G.time : 0;
+    var hat = store.wear.hut, ant = store.wear.antenne, face = store.wear.gesicht;
+    var fed = kraft('federn'), tur = kraft('turbo'), rak = kraft('raketen'), mag = kraft('supermagnet');
     ctx.save();
     ctx.translate(p.x + p.w / 2, p.y + p.h);
     if (p.dead > 0) { ctx.translate(0, -20); ctx.rotate((0.7 - p.dead) * 8); ctx.translate(0, 20); }
     if (p.face < 0) ctx.scale(-1, 1);
-    if (p.inv > 0 && Math.floor(G.time * 12) % 2) ctx.globalAlpha = 0.35;
-    var grounded = p.onGround || p.coy > 0.03, run = grounded && Math.abs(p.vx) > 30, ph = G.time * 16;
-    var f1 = run ? Math.sin(ph) * 4 : 0, f2 = run ? -Math.sin(ph) * 4 : 0, up = grounded ? 0 : 3;
+    if (p.inv > 0 && Math.floor(t * 12) % 2) ctx.globalAlpha = 0.35;
+    var grounded = p.onGround || p.coy > 0.03, run = grounded && Math.abs(p.vx) > 30, ph = t * 16;
+    var f1 = run ? Math.sin(ph) * 4 : 0, f2 = run ? -Math.sin(ph) * 4 : 0, up = grounded ? 0 : 3, lift = fed ? 3 : 0;
+    if (p.glide) drawChute();
+    /* Raketen-Düsen auf dem Rücken, in der Luft mit Flamme */
+    if (rak) {
+      if (!grounded) {
+        var fl = (p.boost > 0 ? 16 : 6) + Math.random() * 4;
+        ctx.beginPath(); ctx.moveTo(-19, -12); ctx.lineTo(-15.5, -12 + fl); ctx.lineTo(-12, -12); ctx.closePath();
+        ctx.fillStyle = '#ff8a1f'; ctx.fill();
+        ctx.beginPath(); ctx.moveTo(-17.5, -12); ctx.lineTo(-15.5, -12 + fl * 0.6); ctx.lineTo(-13.5, -12); ctx.closePath();
+        ctx.fillStyle = '#fff59d'; ctx.fill();
+      }
+      box(-20, -29, 8, 17, 3, '#d6dde6', '#4a5563', 1.5);
+      ctx.fillStyle = '#e63946'; ctx.fillRect(-19, -28, 6, 3);
+      box(-19, -14, 6, 3, 1, '#4a5563');
+    }
+    /* Turbo-Räder: Fahrtwind beim Laufen */
+    if (tur && run) {
+      ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+      for (i = 0; i < 3; i++) {
+        var lx = -18 - ((t * 90 + i * 7) % 12);
+        ctx.beginPath(); ctx.moveTo(lx, -24 + i * 7); ctx.lineTo(lx - 8, -24 + i * 7); ctx.stroke();
+      }
+      ctx.lineCap = 'butt';
+    }
+    /* Füße – mit Sprungfedern stehen sie auf Spiralen */
+    var fy = -7 - up - lift;
+    if (fed) {
+      ctx.strokeStyle = '#9aa7b4'; ctx.lineWidth = 1.8;
+      [-6 + f1, 6 + f2].forEach(function (sx) {
+        var top = fy + 6, len = lift + (grounded ? 1 : 6);
+        ctx.beginPath(); ctx.moveTo(sx, top);
+        for (var k = 1; k <= 4; k++) ctx.lineTo(sx + (k % 2 ? 3 : -3), top + len * k / 4);
+        ctx.stroke();
+      });
+    }
     ctx.fillStyle = '#2a323d';
-    rr(-11 + f1, -7 - up, 10, 7, 3); ctx.fill();
-    rr(1 + f2, -7 - up, 10, 7, 3); ctx.fill();
+    rr(-11 + f1, fy, 10, 7, 3); ctx.fill();
+    rr(1 + f2, fy, 10, 7, 3); ctx.fill();
+    if (tur) { ctx.fillStyle = '#ffd60a'; ctx.fillRect(-8 + f1, fy + 2, 4, 2); ctx.fillRect(4 + f2, fy + 2, 4, 2); }
     box(-14, -22 + (run ? Math.sin(ph) * 2 : 0), 5, 11, 2, c[1], c[3], 1.5);
     box(-11, -27, 22, 21, 5, c[0], c[3], 2);
     box(-5, -22, 12, 8, 2, '#1d3557');
-    ctx.fillStyle = Math.floor(G.time * 2) % 2 ? '#4dff88' : '#4cc9f0'; ctx.fillRect(-3, -20, 3, 4);
+    ctx.fillStyle = Math.floor(t * 2) % 2 ? '#4dff88' : '#4cc9f0'; ctx.fillRect(-3, -20, 3, 4);
     ctx.fillStyle = '#ff5d5d'; ctx.fillRect(2, -20, 3, 4);
-    box(9, -22 + (run ? -Math.sin(ph) * 2 : 0) - (grounded ? 0 : 6), 5, 11, 2, c[1], c[3], 1.5);
+    var armY = -22 + (run ? -Math.sin(ph) * 2 : 0) - (grounded ? 0 : 6);
+    box(9, armY, 5, 11, 2, c[1], c[3], 1.5);
+    /* Super-Magnet in der Hand */
+    if (mag) {
+      ctx.lineWidth = 3.2; ctx.strokeStyle = '#e63946';
+      ctx.beginPath(); ctx.arc(14, armY + 12, 3.6, Math.PI / 2, Math.PI * 1.5); ctx.stroke();
+      ctx.fillStyle = '#d6dde6'; ctx.fillRect(14, armY + 6.8, 3, 3.2); ctx.fillRect(14, armY + 14, 3, 3.2);
+    }
     /* Antenne: sitzt auf dem Kopf oder oben auf dem Hut */
     var ay = -43 - (HAT_H[hat] || 0);
     ctx.strokeStyle = c[3]; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(-3, ay + 2); ctx.lineTo(-3, ay - 7); ctx.stroke();
-    if (ant === 'stern') {
-      ctx.beginPath();
-      for (i = 0; i < 10; i++) {
-        var sr = i % 2 ? 2.8 : 6.5, sa = -Math.PI / 2 + i * Math.PI / 5;
-        ctx.lineTo(-3 + Math.cos(sa) * sr, ay - 10 + Math.sin(sa) * sr);
-      }
-      ctx.closePath(); ctx.fillStyle = '#ffe14a'; ctx.fill(); ctx.strokeStyle = '#a8750a'; ctx.lineWidth = 1.5; ctx.stroke();
+    if (hat === 'zauber') { /* versteckt */ }
+    else if (ant === 'stern') {
+      starPath(-3, ay - 10, 6.5, 2.8);
+      ctx.fillStyle = '#ffe14a'; ctx.fill(); ctx.strokeStyle = '#a8750a'; ctx.lineWidth = 1.5; ctx.stroke();
     } else if (ant === 'herz') {
-      ctx.fillStyle = '#ff4d6d';
-      ctx.beginPath(); ctx.arc(-6, ay - 11, 3.4, 0, Math.PI * 2); ctx.arc(0, ay - 11, 3.4, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(-9.2, ay - 9.6); ctx.lineTo(3.2, ay - 9.6); ctx.lineTo(-3, ay - 3.5); ctx.fill();
+      ctx.fillStyle = '#ff4d6d'; heartPath(-3, ay - 11, 6); ctx.fill();
     } else if (ant === 'propeller') {
-      var pw = Math.cos(G.time * 18) * 11;
+      var pw = Math.cos(t * 18) * 11;
       ctx.strokeStyle = '#4cc9f0'; ctx.lineWidth = 3.5; ctx.lineCap = 'round';
       ctx.beginPath(); ctx.moveTo(-3 - pw, ay - 8); ctx.lineTo(-3 + pw, ay - 8); ctx.stroke(); ctx.lineCap = 'butt';
       ctx.beginPath(); ctx.arc(-3, ay - 8, 2.5, 0, Math.PI * 2); ctx.fillStyle = '#2a323d'; ctx.fill();
+    } else if (ant === 'blitz') {
+      ctx.beginPath();
+      [[0, -19], [-7.5, -10], [-3.5, -10], [-6.5, -2], [1.5, -12], [-2.5, -12], [1, -19]].forEach(function (v) { ctx.lineTo(v[0], ay + v[1]); });
+      ctx.closePath(); ctx.fillStyle = '#ffe14a'; ctx.fill(); ctx.strokeStyle = '#a8750a'; ctx.lineWidth = 1.2; ctx.stroke();
+    } else if (ant === 'blume') {
+      ctx.fillStyle = '#ff8fc1';
+      for (i = 0; i < 5; i++) {
+        var ba = t * 1.5 + i * Math.PI * 2 / 5;
+        ctx.beginPath(); ctx.arc(-3 + Math.cos(ba) * 3.8, ay - 11 + Math.sin(ba) * 3.8, 2.8, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.beginPath(); ctx.arc(-3, ay - 11, 2.4, 0, Math.PI * 2); ctx.fillStyle = '#ffd60a'; ctx.fill();
+    } else if (ant === 'mond') {
+      ctx.beginPath();
+      ctx.arc(-3, ay - 11, 6, Math.PI * 0.35, Math.PI * 1.65);
+      ctx.arc(-0.5, ay - 11, 4.6, Math.PI * 1.5, Math.PI * 0.5, true);
+      ctx.closePath(); ctx.fillStyle = '#ffe9a8'; ctx.fill(); ctx.strokeStyle = '#b08a1e'; ctx.lineWidth = 1.2; ctx.stroke();
+    } else if (ant === 'flamme') {
+      var fs = 1 + Math.sin(t * 22) * 0.12, fs2 = 1 + Math.cos(t * 17) * 0.1;
+      ctx.beginPath(); ctx.moveTo(-3, ay - 3);
+      ctx.quadraticCurveTo(-11, ay - 9, -5, ay - 20 * fs);
+      ctx.quadraticCurveTo(-3, ay - 13, 1, ay - 16 * fs2);
+      ctx.quadraticCurveTo(5, ay - 8, -3, ay - 3);
+      ctx.fillStyle = '#ff7a00'; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-3, ay - 4);
+      ctx.quadraticCurveTo(-7, ay - 8, -4, ay - 14 * fs2);
+      ctx.quadraticCurveTo(0, ay - 8, -3, ay - 4);
+      ctx.fillStyle = '#fff176'; ctx.fill();
+    } else if (ant === 'kristall') {
+      ctx.beginPath(); ctx.moveTo(-3, ay - 20); ctx.lineTo(2.5, ay - 11); ctx.lineTo(-3, ay - 3); ctx.lineTo(-8.5, ay - 11); ctx.closePath();
+      ctx.fillStyle = '#7fe3ff'; ctx.fill(); ctx.strokeStyle = '#2a6f8f'; ctx.lineWidth = 1.3; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-8.5, ay - 11); ctx.lineTo(2.5, ay - 11); ctx.moveTo(-3, ay - 20); ctx.lineTo(-3, ay - 3); ctx.stroke();
+      var tw = Math.sin(t * 4);
+      if (tw > 0) { var ga = ctx.globalAlpha; ctx.globalAlpha = ga * tw; starPath(1, ay - 17, 3.5, 1); ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.globalAlpha = ga; }
     } else {
       ctx.beginPath(); ctx.arc(-3, ay - 9, 3.5, 0, Math.PI * 2); ctx.fillStyle = '#ff5d5d'; ctx.fill();
     }
     box(-12, -44, 24, 18, 6, c[2], c[3], 2);
     box(-6, -40, 17, 10, 3, '#1d3557');
-    if ((G.time % 3.2) > 0.12) { ctx.fillStyle = '#7df9ff'; ctx.fillRect(0, -38, 3, 5); ctx.fillRect(6, -38, 3, 5); }
+    if ((t % 3.2) > 0.12) { ctx.fillStyle = '#7df9ff'; ctx.fillRect(0, -38, 3, 5); ctx.fillRect(6, -38, 3, 5); }
+    /* Gesicht */
+    if (face === 'sonnenbrille') {
+      ctx.strokeStyle = '#111'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(-1, -37.5); ctx.lineTo(-12, -38.5); ctx.stroke();
+      ctx.fillStyle = '#111'; rr(-2.5, -40.5, 7, 6, 2); ctx.fill(); rr(4.5, -40.5, 7, 6, 2); ctx.fill();
+      ctx.fillRect(3, -39, 2, 1.5);
+      ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.fillRect(-1, -39.5, 2, 1.2); ctx.fillRect(6, -39.5, 2, 1.2);
+    } else if (face === 'herzbrille') {
+      ctx.fillStyle = '#ff4d6d';
+      heartPath(1, -37.5, 3.6); ctx.fill(); heartPath(8, -37.5, 3.6); ctx.fill();
+      ctx.fillRect(3.5, -38, 2.5, 1.2);
+    } else if (face === 'augenklappe') {
+      ctx.strokeStyle = '#111'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(-12, -41); ctx.lineTo(12, -33); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(7.5, -35.5, 3.8, 3.4, 0, 0, Math.PI * 2); ctx.fillStyle = '#111'; ctx.fill();
+    } else if (face === 'taucher') {
+      ctx.fillStyle = '#2a323d'; ctx.fillRect(-12, -38, 24, 3);
+      box(-7, -42.5, 19, 13, 4, 'rgba(150,220,255,.45)', '#fb8500', 2.2);
+      ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.fillRect(-4, -41, 4, 1.5);
+    } else if (face === 'bart') {
+      ctx.fillStyle = '#5a3418'; ctx.beginPath();
+      ctx.moveTo(4.5, -30.5);
+      ctx.quadraticCurveTo(-0.5, -31.5, -2, -27);
+      ctx.quadraticCurveTo(1.5, -28.8, 4.5, -28.8);
+      ctx.quadraticCurveTo(7.5, -28.8, 11, -27);
+      ctx.quadraticCurveTo(9.5, -31.5, 4.5, -30.5);
+      ctx.fill();
+    }
+    /* Hüte */
     if (hat === 'kappe') {
       box(-12, -50, 24, 9, 5, '#e63946', '#7d1420', 2);
       box(6, -45, 13, 4, 2, '#e63946', '#7d1420', 1.5);
@@ -1580,8 +1785,63 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
       ctx.closePath(); ctx.fillStyle = '#ffd700'; ctx.fill(); ctx.strokeStyle = '#8a6200'; ctx.lineWidth = 1.5; ctx.stroke();
       ctx.fillStyle = '#e63946'; ctx.fillRect(-1.5, -48, 3, 3);
       ctx.fillStyle = '#4cc9f0'; ctx.fillRect(-8, -46.5, 2.5, 2.5); ctx.fillRect(5.5, -46.5, 2.5, 2.5);
+    } else if (hat === 'party') {
+      ctx.beginPath(); ctx.moveTo(-9, -43); ctx.lineTo(9, -43); ctx.lineTo(0, -61); ctx.closePath();
+      ctx.fillStyle = '#ff4d6d'; ctx.fill(); ctx.strokeStyle = '#8a1f57'; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = '#ffd166';
+      [[-3, -47], [3, -49], [0, -54]].forEach(function (d) { ctx.beginPath(); ctx.arc(d[0], d[1], 1.6, 0, Math.PI * 2); ctx.fill(); });
+      ctx.fillStyle = '#4cc9f0'; ctx.beginPath(); ctx.arc(0, -62, 3, 0, Math.PI * 2); ctx.fill();
+    } else if (hat === 'muetze') {
+      ctx.beginPath(); ctx.moveTo(-12, -45); ctx.quadraticCurveTo(-2, -66, 16, -56); ctx.quadraticCurveTo(6, -56, 12, -45); ctx.closePath();
+      ctx.fillStyle = '#e63946'; ctx.fill(); ctx.strokeStyle = '#7d1420'; ctx.lineWidth = 1.5; ctx.stroke();
+      box(-13, -48, 26, 5, 2.5, '#ffffff', '#c9d3dd', 1);
+      ctx.beginPath(); ctx.arc(16, -56, 3.5, 0, Math.PI * 2); ctx.fillStyle = '#ffffff'; ctx.fill();
+    } else if (hat === 'cowboy') {
+      box(-8, -55, 16, 11, 4, '#a0522d', '#5a2d0c', 1.5);
+      ctx.fillStyle = '#3a1d08'; ctx.fillRect(-8, -48, 16, 2.5);
+      ctx.beginPath(); ctx.ellipse(0, -44, 19, 3.5, 0, 0, Math.PI * 2);
+      ctx.fillStyle = '#a0522d'; ctx.fill(); ctx.strokeStyle = '#5a2d0c'; ctx.lineWidth = 1.5; ctx.stroke();
+    } else if (hat === 'pirat') {
+      ctx.beginPath(); ctx.moveTo(-16, -44); ctx.quadraticCurveTo(0, -64, 16, -44); ctx.quadraticCurveTo(0, -49, -16, -44); ctx.closePath();
+      ctx.fillStyle = '#1d1d29'; ctx.fill(); ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 1.3; ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, -52, 2.6, 0, Math.PI * 2); ctx.fillStyle = '#ffffff'; ctx.fill();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.moveTo(-3, -47.5); ctx.lineTo(3, -50.5); ctx.moveTo(3, -47.5); ctx.lineTo(-3, -50.5); ctx.stroke();
+    } else if (hat === 'zauber') {
+      ctx.beginPath(); ctx.moveTo(-10, -45); ctx.lineTo(10, -45); ctx.quadraticCurveTo(4, -58, 9, -71); ctx.quadraticCurveTo(-4, -61, -10, -45); ctx.closePath();
+      ctx.fillStyle = '#6b4fd1'; ctx.fill(); ctx.strokeStyle = '#2c1a66'; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = '#ffe14a';
+      starPath(-1, -52, 2.8, 1.2); ctx.fill(); starPath(4, -61, 2.2, 1); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(0, -44.5, 17, 3.5, 0, 0, Math.PI * 2);
+      ctx.fillStyle = '#5a3fb0'; ctx.fill(); ctx.strokeStyle = '#2c1a66'; ctx.stroke();
+    } else if (hat === 'einhorn') {
+      ctx.beginPath(); ctx.moveTo(1, -43); ctx.lineTo(9, -43); ctx.lineTo(7, -64); ctx.closePath();
+      ctx.fillStyle = '#ffe082'; ctx.fill(); ctx.strokeStyle = '#c79a00'; ctx.lineWidth = 1.3; ctx.stroke();
+      ctx.strokeStyle = '#ff8fc1'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(2, -47); ctx.lineTo(8.5, -50); ctx.moveTo(3.5, -53); ctx.lineTo(8, -55.5); ctx.moveTo(5, -58.5); ctx.lineTo(7.7, -60); ctx.stroke();
+    } else if (hat === 'astronaut') {
+      box(-13, -28, 26, 4, 2, '#d6dde6', '#4a5563', 1);
+      ctx.beginPath(); ctx.arc(0, -37, 18, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(190,235,255,.25)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, -37, 13.5, Math.PI * 1.1, Math.PI * 1.45);
+      ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.stroke(); ctx.lineCap = 'butt';
+    }
+    /* Diamant-Robi funkelt */
+    if (col.sparkle) {
+      var ga2 = ctx.globalAlpha;
+      [[-15, -40], [14, -16], [-9, -10], [12, -48]].forEach(function (d, k) {
+        var a = Math.sin(t * 3 + k * 1.7);
+        if (a <= 0) return;
+        ctx.globalAlpha = ga2 * a; starPath(d[0], d[1], 3.6, 1); ctx.fillStyle = '#ffffff'; ctx.fill();
+      });
+      ctx.globalAlpha = ga2;
     }
     ctx.restore();
+  }
+  function drawShield(x, y, tm, r) {
+    ctx.beginPath(); ctx.arc(x, y, (r || 34) + Math.sin(tm * 5) * 1.5, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(125,249,255,.16)'; ctx.fill();
+    ctx.strokeStyle = 'rgba(125,249,255,.9)'; ctx.lineWidth = 2.5; ctx.stroke();
   }
 
   function draw() {
@@ -1601,11 +1861,7 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
     drawBoss(L.boss);
     L.enemies.forEach(drawEnemy);
     drawRobi(G.p);
-    if (G.power.shield && G.p.dead <= 0) {
-      ctx.beginPath(); ctx.arc(G.p.x + 13, G.p.y + 16, 34 + Math.sin(G.time * 5) * 1.5, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(125,249,255,.16)'; ctx.fill();
-      ctx.strokeStyle = 'rgba(125,249,255,.9)'; ctx.lineWidth = 2.5; ctx.stroke();
-    }
+    if (G.power.shield && G.p.dead <= 0) drawShield(G.p.x + 13, G.p.y + 16, G.time);
     G.parts.forEach(function (q) {
       ctx.globalAlpha = Math.min(1, q.life * 2); ctx.fillStyle = q.color;
       ctx.fillRect(q.x - q.size / 2, q.y - q.size / 2, q.size, q.size);
@@ -1633,7 +1889,7 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
     else if (G.solved >= STATIONS) progress = 'Endgegner ' + Math.min(BOSS_HP - B.hp + 1, BOSS_HP) + ' / ' + BOSS_HP;
     else progress = 'Aufgabe ' + (G.solved + 1) + ' / ' + STATIONS;
     setText('progress', progress);
-    setText('gears', '⚙️ ' + G.gears);
+    setText('gears', '⚙️ ' + G.gears + (G.k.verdoppler ? ' ×2' : ''));
     setText('streak', 'Stufe ' + stufe(G) + ' · Serie ' + '★★★'.slice(0, G.streak) + '☆☆☆'.slice(G.streak) +
       POWERS.map(function (pw) { return G.power[pw.id] ? ' ' + pw.icon : ''; }).join(''));
     var on = !!cur && !!cur.q && !G.L.goal.hit;
@@ -1671,7 +1927,7 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
   }
   function startGame(topic) {
     audioOn(); musicStart();
-    input.left = input.right = input.jumpPressed = false;
+    input.left = input.right = input.jumpPressed = input.jumpHeld = false;
     G = newGame(topic, 'play');
     resize();
     screen('play');
@@ -1718,33 +1974,53 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
     list.innerHTML = '';
     SHOP.forEach(function (row) {
       var part = document.createElement('div'), h = document.createElement('h2'), items = document.createElement('div');
-      part.className = 'part'; items.className = 'items'; h.textContent = row.title;
+      part.className = 'part'; items.className = 'items' + (row.multi ? ' wide' : ''); h.textContent = row.title;
+      part.appendChild(h);
+      if (row.multi) {
+        var hint = document.createElement('p');
+        hint.className = 'hint';
+        hint.textContent = 'Ganz besondere Teile – damit kann Robi mehr! Du kannst mehrere gleichzeitig benutzen und jede an- und ausschalten.';
+        part.appendChild(hint);
+      }
       row.items.forEach(function (it) {
         var b = document.createElement('button'), info = document.createElement('small');
-        var have = owns(it), on = store.wear[row.part] === it.id;
-        b.className = 'item' + (on ? ' on' : have ? ' have' : store.bank < it.cost ? ' dear' : '');
-        if (it.c) { var dot = document.createElement('span'); dot.className = 'dot'; dot.style.background = it.c[0]; b.appendChild(dot); }
+        var have = owns(it), on = row.multi ? kraft(it.id) : store.wear[row.part] === it.id;
+        b.className = 'item' + (row.multi ? ' kraft' : '') + (on ? ' on' : have ? ' have' : store.bank < it.cost ? ' dear' : '');
+        if (it.c) {
+          var dot = document.createElement('span');
+          dot.className = 'dot' + (it.rainbow ? ' rainbow' : ''); dot.style.background = it.c[0];
+          b.appendChild(dot);
+        }
         b.appendChild(document.createTextNode(it.name));
-        info.textContent = on ? '✓ an' : have ? 'anziehen' : '⚙️ ' + it.cost;
+        if (it.desc) { var d = document.createElement('div'); d.className = 'desc'; d.textContent = it.desc; b.appendChild(d); }
+        if (row.multi) info.textContent = on ? '✓ an – tippen zum Ausschalten' : have ? 'aus – tippen zum Einschalten' : '⚙️ ' + it.cost;
+        else info.textContent = on ? '✓ an' : have ? 'anziehen' : '⚙️ ' + it.cost;
         b.appendChild(info);
         b.setAttribute('data-item', it.id);
-        b.addEventListener('click', function () { shopPick(row.part, it); });
+        b.addEventListener('click', function () { shopPick(row, it); });
         items.appendChild(b);
       });
-      part.appendChild(h); part.appendChild(items); list.appendChild(part);
+      part.appendChild(items); list.appendChild(part);
     });
   }
-  function shopPick(part, it) {
+  function shopPick(row, it) {
+    var bought = false;
     if (!owns(it)) {
       if (store.bank < it.cost) {
         $('shopMsg').textContent = 'Dafür fehlen dir noch ' + (it.cost - store.bank) + ' Zahnräder. Spiel noch eine Runde!';
         return;
       }
-      store.bank -= it.cost; store.own.push(it.id);
+      store.bank -= it.cost; store.own.push(it.id); bought = true;
       audioOn(); sfx.right();
-      $('shopMsg').textContent = 'Gekauft! Das steht Robi gut.';
+      if (it.cost >= 500) { sfx.power(); }
+      $('shopMsg').textContent = it.buy ? '🎉 Gekauft! ' + it.buy : 'Gekauft! Das steht Robi gut.';
     } else $('shopMsg').textContent = '';
-    store.wear[part] = it.id;
+    if (row.multi) {                         /* Superkraft: an- und ausschalten */
+      var i = store.off.indexOf(it.id);
+      if (bought) { if (i >= 0) store.off.splice(i, 1); }
+      else if (i >= 0) { store.off.splice(i, 1); $('shopMsg').textContent = it.name + ' ist wieder an.'; }
+      else { store.off.push(it.id); $('shopMsg').textContent = it.name + ' ist jetzt aus.'; }
+    } else store.wear[row.part] = it.id;
     persist();
     shopFill();
     var again = document.querySelector('[data-item="' + it.id + '"]');
@@ -1763,8 +2039,10 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
     ctx = pctx;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
-    ctx.setTransform(dpr * 1.8, 0, 0, dpr * 1.8, 0, 0);
-    drawRobi({ x: w / 3.6 - 13, y: h / 1.8 - 43, w: 26, h: 40, vx: 0, face: 1, onGround: true, coy: 1, inv: 0, dead: 0 });
+    var z = 1.6, px = w / 2 / z - 13, py = h / z - 46;     /* klein genug, dass auch hohe Hüte ins Bild passen */
+    ctx.setTransform(dpr * z, 0, 0, dpr * z, 0, 0);
+    if (kraft('schildgen')) drawShield(px + 13, py + 14, G ? G.time : 0, 27);
+    drawRobi({ x: px, y: py, w: 26, h: 40, vx: 0, face: 1, onGround: true, coy: 1, inv: 0, dead: 0 });
     ctx = main;
   }
   $('shopBtn').addEventListener('click', function () { showShop('start'); });
@@ -1777,10 +2055,13 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
   window.addEventListener('keydown', function (e) {
     if (!G || G.mode !== 'play') return;
     if (KEYS[e.key]) { input[KEYS[e.key]] = true; e.preventDefault(); }
-    else if (JUMPKEYS[e.key]) { if (!e.repeat) input.jumpPressed = true; e.preventDefault(); }
+    else if (JUMPKEYS[e.key]) { if (!e.repeat) input.jumpPressed = true; input.jumpHeld = true; e.preventDefault(); }
   });
-  window.addEventListener('keyup', function (e) { if (KEYS[e.key]) input[KEYS[e.key]] = false; });
-  window.addEventListener('blur', function () { input.left = input.right = false; });
+  window.addEventListener('keyup', function (e) {
+    if (KEYS[e.key]) input[KEYS[e.key]] = false;
+    else if (JUMPKEYS[e.key]) input.jumpHeld = false;
+  });
+  window.addEventListener('blur', function () { input.left = input.right = input.jumpHeld = false; });
 
   var dpad = $('dpad'), jump = $('jump');
   function dpadSet(e) {
@@ -1796,8 +2077,10 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
   });
   dpad.addEventListener('pointermove', function (e) { if (dpad.hasAttribute('data-dir')) dpadSet(e); });
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (n) { dpad.addEventListener(n, dpadOff); });
-  jump.addEventListener('pointerdown', function (e) { e.preventDefault(); input.jumpPressed = true; jump.classList.add('on'); });
-  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (n) { jump.addEventListener(n, function () { jump.classList.remove('on'); }); });
+  jump.addEventListener('pointerdown', function (e) { e.preventDefault(); input.jumpPressed = input.jumpHeld = true; jump.classList.add('on'); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (n) {
+    jump.addEventListener(n, function () { input.jumpHeld = false; jump.classList.remove('on'); });
+  });
   $('stage').addEventListener('contextmenu', function (e) { e.preventDefault(); });
   /* Wer zum ersten Mal den Bildschirm berührt, bekommt die Knöpfe – auch am Laptop mit Touch. */
   window.addEventListener('touchstart', function () {
@@ -1846,7 +2129,7 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
   import('../shared/kit/kit.js').then(function (m) {
     kit = m.startKit({
       key: 'mathe-robi', orientation: 'any', saveKey: 'mathe_robi_v1',
-      pause: function () { angehalten = true; music.on = false; input.left = input.right = false; },
+      pause: function () { angehalten = true; music.on = false; input.left = input.right = input.jumpHeld = false; },
       resume: function () {
         angehalten = false; last = performance.now();
         music.on = !!G && G.mode === 'play' && !G.L.goal.hit;

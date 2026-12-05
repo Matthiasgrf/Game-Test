@@ -30,7 +30,22 @@ Lernen:
 
 Belohnungen:
 - Robis Werkstatt: Die gesammelten Zahnräder kommen nach jedem geschafften Level aufs Konto. Damit kaufen
-  die Kinder neue Farben, Hüte und Antennen für Robi (Knopf „🔧 Werkstatt“ auf Start- und Gewinn-Bildschirm).
+  die Kinder neue Farben (u. a. 🌈 Regenbogen für 500, 💎 Diamant für 1000), Hüte (bis zum Raumhelm für 600),
+  Antennen und Gesichter (Brillen, Schnurrbart) für Robi (Knopf „🔧 Werkstatt“ auf Start- und Gewinn-Bildschirm).
+  In der Werkstatt sind die Teile nach Preis sortiert.
+- Superkräfte (Reihe „⭐ Superkräfte“, 500 bis 3000 Zahnräder): mehrere gleichzeitig, jede an- und ausschaltbar
+  (ausgeschaltete stehen im Spielstand unter `off`). An Robi sieht man sie: Federn unter den Füßen, Raketen auf dem
+  Rücken, Magnet in der Hand, Fahrtwind beim Laufen.
+  - 🦘 Sprungfedern (500): springt 22 % höher – Robi kommt damit auch oben auf die Antwort-Blöcke (ging mit dem
+    Doppelsprung schon vorher)
+  - ⚡ Turbo-Räder (750): läuft 35 % schneller
+  - 🪂 Gleitschirm (1000): Sprung-Knopf in der Luft festhalten → schwebt langsam herab
+  - 🧲 Super-Magnet (1200): Zahnrad-Magnet immer an, mit größerer Reichweite
+  - 🚀 Raketen-Düsen (1500): Doppelsprung immer an
+  - 🛡️ Schild-Generator (2000): Schutzschild zu Beginn und nach jeder gelösten Station
+  - 💰 Zahnrad-Verdoppler (3000): jedes Zahnrad zählt doppelt (Anzeige „⚙️ 12 ×2“)
+  Hat Robi Schild, Magnet und Doppelsprung schon durch Superkräfte, gibt der Serien-Bonus stattdessen 5 Extra-Zahnräder.
+  Die Superkräfte ändern nichts an der Bestenliste (Fehlversuche), höchstens etwas an der Zeit.
 - Serien-Bonus: Drei Aufgaben in Folge beim ersten Versuch richtig geben eine Extra-Kraft, der Reihe nach
   Schutzschild (fängt einen Gegner-Treffer ab), Zahnrad-Magnet und Doppelsprung. Magnet und Doppelsprung
   halten bis zur nächsten gelösten Station, der Schild, bis er gebraucht wird. Die Serie steht oben rechts.
@@ -46,9 +61,10 @@ Hinweise:
 - Keine Leben: Nach einem Gegner oder einer Grube geht es am letzten Fähnchen weiter.
 - Sterne am Ende: 3 Sterne ab 12 von 13 Aufgaben beim ersten Versuch, 2 Sterne ab 8, sonst 1.
 - Spielstand im Browser unter `mathe_robi_v1`: beste Sterne pro Thema (`best`), Ton an/aus (`mute`),
-  Zahnräder auf dem Konto (`bank`), gekaufte Teile (`own`), was Robi trägt (`wear`), Musik an/aus (`music`),
+  Zahnräder auf dem Konto (`bank`), gekaufte Teile (`own`), was Robi trägt (`wear`), ausgeschaltete Superkräfte (`off`), Musik an/aus (`music`),
   Stufe pro Thema (`lvl`) und Aufgaben zum Wiederholen pro Thema (`again`).
-- Neue Teile für die Werkstatt kommen in die Tabelle `SHOP`, neue Farbwelten in `THEMES`
+- Neue Teile für die Werkstatt kommen in die Tabelle `SHOP` (Superkräfte in die Reihe mit `multi: true`, ihre Wirkung
+  über `G.k.<id>`), neue Farbwelten in `THEMES`
   (zum Ansehen: `?test&welt=<nr>`).
 - Grafik und Töne entstehen im Code, es werden keine Bilder oder fremden Dateien geladen.
 - Neue Abschnitte kommen in `buildLevel` in die Listen `EASY`, `MID` oder `HARD`. Mit `?test&alle` enthält

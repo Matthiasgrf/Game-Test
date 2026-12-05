@@ -3,7 +3,66 @@
    Ein kleiner Bot (wie im Test von 3c-Lernspiele) läuft durch das Level, antwortet an Station 1 einmal
    falsch und sonst richtig. Geprüft wird: Gewinn-Bildschirm mit 1 Fehlversuch und Zeit, gespeichertes
    Ergebnis, Link zurück zur Übersicht, gespeicherter Spielstand (Zahnräder) und dass ein Spielstand
-   vom Server beim nächsten Start in der Werkstatt ankommt. */
+   vom Server beim nächsten Start in der Werkstatt ankommt. Dazu die Werkstatt mit Superkräften (Handy hoch) und
+   ein ganzes Level mit allen Superkräften (Handy quer). */
+/* Bot: läuft durchs Level, antwortet an Station 1 einmal falsch (wrongFirst) und sonst richtig. */
+async function bot(game, wrongFirst) {
+  await game.evaluate((wrongFirst) => {
+    const R = window.ROBI, bot = window.BOT = { deaths: 0, wrongDone: !wrongFirst, lastFade: 0 };
+    R.speed = 8;
+    R.step = function () {
+      const G = R.game(), p = G.p, L = G.L, inp = R.input;
+      if (G.mode !== 'play') { inp.left = inp.right = false; return; }
+      if (G.fade > 0.9 && bot.lastFade < 0.5) bot.deaths++;
+      bot.lastFade = G.fade;
+      const cx = p.x + p.w / 2, cur = G.cur;
+      inp.left = inp.right = false;
+      if (cur && !cur.solved && !cur.dead) {               /* Aufgabe: unter den richtigen Block laufen und springen */
+        if (cur.locked || !cur.q) return;
+        /* mit Sprungfedern oder Doppelsprung landet Robi manchmal oben auf einem Block: links herunterlaufen */
+        if (p.onGround && p.floor && p.floor.kind === 'block') { inp.left = true; return; }
+        let b = cur.blocks.find(b => b.value === cur.q.ans && b.state === 'open');
+        if (cur.idx === 0 && !bot.wrongDone) b = cur.blocks.find(b => b.value !== cur.q.ans && b.state === 'open') || b;
+        if (!b) return;
+        const bx = b.x + b.w / 2;
+        if (Math.abs(cx - bx) > 6) inp[cx < bx ? 'right' : 'left'] = true;
+        else if (p.onGround && Math.abs(p.vx) < 5) { inp.jumpPressed = true; if (b.value !== cur.q.ans) bot.wrongDone = true; }
+        return;
+      }
+      if (!p.onGround) { inp.right = true; return; }
+      const fx = p.x + p.w + 12, feet = p.y + p.h;
+      const floor = L.solids.some(s => !s.off && s.kind !== 'gate' && s.kind !== 'wall' && fx >= s.x && fx <= s.x + s.w && s.y >= feet - 22 && s.y <= feet + 45);
+      const foe = L.enemies.some(e => e.alive && e.x - (p.x + p.w) > 0 && e.x - (p.x + p.w) < 60 && Math.abs(e.y + e.h - feet) < 30);
+      const onMover = p.floor && p.floor.move;
+      const moverAhead = L.movers.some(m => {
+        const lo = m.move.x0 + Math.min(0, m.move.dx), hi = m.move.x0 + Math.max(0, m.move.dx) + m.w;
+        return fx >= lo - 5 && fx <= hi + 5;
+      });
+      if (floor) { inp.right = true; if (foe) inp.jumpPressed = true; }
+      else if (!onMover && !moverAhead) { inp.right = true; inp.jumpPressed = true; }
+      /* sonst: warten, bis die Plattform da ist */
+    };
+  }, wrongFirst);
+}
+/* Wartet auf den Gewinn-Bildschirm. Ergebnis: { s, why } */
+async function bisZumZiel(game) {
+  const start = Date.now();
+  let s, lastX = -1, lastMove = Date.now(), why = '';
+  for (;;) {
+    s = await game.evaluate(() => {
+      const G = ROBI.game(), p = G.p;
+      return { mode: G.mode, x: Math.round(p.x / 40), solved: G.solved,
+        info: `x=${Math.round(p.x)} y=${Math.round(p.y)} vx=${Math.round(p.vx)} vy=${Math.round(p.vy)} Boden=${p.onGround} Station=${G.cur ? G.cur.idx : '-'}` };
+    });
+    if (s.mode === 'win') break;
+    if (s.x !== lastX) { lastX = s.x; lastMove = Date.now(); }
+    if (Date.now() - lastMove > 12000) { why = `steckt fest bei Feld ${s.x} nach Station ${s.solved} (${s.info})`; break; }
+    if (Date.now() - start > 180000) { why = `zu langsam, Feld ${s.x}`; break; }
+    await game.waitForTimeout(200);
+  }
+  return { s, why };
+}
+
 export default async function (t) {
   const page = await t.newPage(t.DESK);
   await page.goto(t.url, { waitUntil: 'load' });
@@ -14,50 +73,8 @@ export default async function (t) {
   t.check('Start mit „🏠 Alle Spiele“', await visibleHome());
   await game.click('[data-topic="mal"]');
   t.check('„🏠 Alle Spiele“ während des Spiels', await visibleHome());
-    await game.evaluate(() => {
-      const R = window.ROBI, bot = window.BOT = { deaths: 0, wrongDone: false, lastFade: 0 };
-      R.speed = 8;
-      R.step = function () {
-        const G = R.game(), p = G.p, L = G.L, inp = R.input;
-        if (G.mode !== 'play') { inp.left = inp.right = false; return; }
-        if (G.fade > 0.9 && bot.lastFade < 0.5) bot.deaths++;
-        bot.lastFade = G.fade;
-        const cx = p.x + p.w / 2, cur = G.cur;
-        inp.left = inp.right = false;
-        if (cur && !cur.solved && !cur.dead) {               /* Aufgabe: unter den richtigen Block laufen und springen */
-          if (cur.locked || !cur.q) return;
-          let b = cur.blocks.find(b => b.value === cur.q.ans && b.state === 'open');
-          if (cur.idx === 0 && !bot.wrongDone) b = cur.blocks.find(b => b.value !== cur.q.ans && b.state === 'open') || b;
-          if (!b) return;
-          const bx = b.x + b.w / 2;
-          if (Math.abs(cx - bx) > 6) inp[cx < bx ? 'right' : 'left'] = true;
-          else if (p.onGround && Math.abs(p.vx) < 5) { inp.jumpPressed = true; if (b.value !== cur.q.ans) bot.wrongDone = true; }
-          return;
-        }
-        if (!p.onGround) { inp.right = true; return; }
-        const fx = p.x + p.w + 12, feet = p.y + p.h;
-        const floor = L.solids.some(s => !s.off && s.kind !== 'gate' && s.kind !== 'wall' && fx >= s.x && fx <= s.x + s.w && s.y >= feet - 22 && s.y <= feet + 45);
-        const foe = L.enemies.some(e => e.alive && e.x - (p.x + p.w) > 0 && e.x - (p.x + p.w) < 60 && Math.abs(e.y + e.h - feet) < 30);
-        const onMover = p.floor && p.floor.move;
-        const moverAhead = L.movers.some(m => {
-          const lo = m.move.x0 + Math.min(0, m.move.dx), hi = m.move.x0 + Math.max(0, m.move.dx) + m.w;
-          return fx >= lo - 5 && fx <= hi + 5;
-        });
-        if (floor) { inp.right = true; if (foe) inp.jumpPressed = true; }
-        else if (!onMover && !moverAhead) { inp.right = true; inp.jumpPressed = true; }
-        /* sonst: warten, bis die Plattform da ist */
-      };
-    });
-  const start = Date.now();
-  let s, lastX = -1, lastMove = Date.now(), why = '';
-  for (;;) {
-    s = await game.evaluate(() => { const G = ROBI.game(); return { mode: G.mode, x: Math.round(G.p.x / 40), solved: G.solved }; });
-    if (s.mode === 'win') break;
-    if (s.x !== lastX) { lastX = s.x; lastMove = Date.now(); }
-    if (Date.now() - lastMove > 12000) { why = `steckt fest bei Feld ${s.x} nach Station ${s.solved}`; break; }
-    if (Date.now() - start > 180000) { why = `zu langsam, Feld ${s.x}`; break; }
-    await game.waitForTimeout(200);
-  }
+  await bot(game, true);
+  const { s, why } = await bisZumZiel(game);
   t.check('Level bis zum Gewinn-Bildschirm durchgespielt', s.mode === 'win', why);
   if (s.mode !== 'win') { await t.shot(page, 'haengt'); return; }
   await game.waitForSelector('#winResult', { state: 'visible' });
@@ -99,4 +116,60 @@ export default async function (t) {
   t.check('Stand eines anderen Kinds wird nicht übernommen', /⚙️ 0\b/.test(fremd), fremd);
   const alt = await local(null);
   t.check('Alter Stand ohne Besitzer wird übernommen', /999/.test(alt), alt);
+
+  /* Werkstatt mit Superkräften (Handy hoch): Stand vom Server mit allen Kräften, Gleitschirm aus. */
+  const KRAEFTE = ['federn', 'turbo', 'schirm', 'supermagnet', 'raketen', 'schildgen', 'verdoppler'];
+  const page3 = await t.newPage(t.PHONE, { states: { 'mathe-robi': {
+    bank: 700, own: KRAEFTE.concat(['regenbogen', 'zauber']), off: ['schirm'], wear: { farbe: 'regenbogen', hut: 'zauber', gesicht: 'sonnenbrille' } } } });
+  await page3.goto(t.url, { waitUntil: 'load' });
+  const game3 = await t.frame(page3);
+  await game3.goto(`${game3.url().split('?')[0]}?test`, { waitUntil: 'load' });
+  await game3.waitForFunction(() => window.ROBI);
+  await game3.click('#shopBtn');
+  t.check('Werkstatt zeigt 7 Superkräfte', (await game3.locator('.item.kraft').count()) === 7);
+  t.check('Gleitschirm aus, Sprungfedern an', (await game3.textContent('[data-item="schirm"]')).includes('aus') &&
+    (await game3.getAttribute('[data-item="federn"]', 'class')).includes(' on'));
+  t.check('Nicht gekaufte Sonnenbrille wird nicht getragen', (await game3.getAttribute('[data-item="gesicht-ohne"]', 'class')).includes(' on'));
+  await game3.click('[data-item="schirm"]');
+  await game3.click('[data-item="astronaut"]');
+  const st3 = await game3.evaluate(() => JSON.parse(localStorage.getItem('mathe_robi_v1')));
+  t.check('Gleitschirm eingeschaltet und Raumhelm für 600 gekauft', st3.off.length === 0 && st3.bank === 100 && st3.own.includes('astronaut') && st3.wear.hut === 'astronaut', JSON.stringify({ off: st3.off, bank: st3.bank, hut: st3.wear.hut }));
+  await game3.click('[data-item="diamant"]');
+  t.check('Zu teuer: Hinweis, wie viele Zahnräder fehlen', /fehlen dir noch 900/.test(await game3.textContent('#shopMsg')));
+  await game3.locator('[data-item="raketen"]').scrollIntoViewIfNeeded();
+  await t.shot(page3, 'werkstatt-handy');
+
+  /* Ein ganzes Level mit allen Superkräften (Handy quer). */
+  const page4 = await t.newPage(t.PHONE_QUER, { states: { 'mathe-robi': { bank: 0, own: KRAEFTE.concat(['diamant', 'kristall']), wear: { farbe: 'diamant', antenne: 'kristall' } } } });
+  await page4.goto(t.url, { waitUntil: 'load' });
+  const game4 = await t.frame(page4);
+  await game4.goto(`${game4.url().split('?')[0]}?test`, { waitUntil: 'load' });
+  await game4.waitForFunction(() => window.ROBI);
+  await game4.click('[data-topic="plus"]');
+  const k = await game4.evaluate(() => { const G = ROBI.game(); return { k: G.k, power: G.power }; });
+  t.check('Superkräfte im Spiel aktiv (Schild, Magnet, Doppelsprung von Anfang an)',
+    KRAEFTE.every((id) => k.k[id]) && k.power.shield && k.power.magnet && k.power.double, JSON.stringify(k));
+  /* Sprungfedern: Robi springt höher als ohne (ohne: etwa 140 Pixel). */
+  const hoch = await game4.evaluate(async () => {
+    const G = ROBI.game(), p = G.p, y0 = p.y;
+    let min = y0; ROBI.speed = 4; ROBI.input.jumpPressed = true;
+    ROBI.step = () => { min = Math.min(min, ROBI.game().p.y); };
+    await new Promise((r) => setTimeout(r, 400));
+    ROBI.step = null;
+    return Math.round(y0 - min);
+  });
+  t.check('Sprungfedern: Robi springt höher', hoch > 170, `${hoch} Pixel`);
+  await game4.evaluate(() => { ROBI.speed = 1; const G = ROBI.game(); G.p.x = G.L.stations[0].x0 - 80; G.p.y = 90; G.p.vy = 0; ROBI.input.jumpHeld = true; });
+  await game4.waitForTimeout(150);
+  const gleit = await game4.evaluate(() => { const p = ROBI.game().p; return { glide: p.glide, vy: Math.round(p.vy) }; });
+  t.check('Gleitschirm: Sprung-Knopf festhalten bremst den Fall', gleit.glide && gleit.vy <= 95, JSON.stringify(gleit));
+  await t.shot(page4, 'superkraefte-handy-quer');
+  await game4.evaluate(() => { ROBI.input.jumpHeld = false; });
+  await bot(game4, false);
+  const r4 = await bisZumZiel(game4);
+  t.check('Level mit allen Superkräften durchgespielt', r4.s.mode === 'win', r4.why);
+  if (r4.s.mode === 'win') {
+    const end = await game4.evaluate(() => ({ gears: ROBI.game().gears, bank: JSON.parse(localStorage.getItem('mathe_robi_v1')).bank }));
+    t.check('Zahnrad-Verdoppler: gerade Anzahl, landet auf dem Konto', end.gears > 0 && end.gears % 2 === 0 && end.bank === end.gears, JSON.stringify(end));
+  }
 }
