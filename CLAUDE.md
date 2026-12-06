@@ -76,7 +76,8 @@ neue Spiele kommen nie darauf. Reihenfolge der Umstellung: `docs/GAME_STANDARD.m
 - Dazu passend in der Tabelle `games`: `'high'` (mehr Punkte besser), `'low'` (weniger besser) oder `'none'`.
   `tools/check.js` prüft, dass games.json und Migrationen übereinstimmen.
 - `highscore`-Felder: `better` ("high"/"low"), `pointsLabel` (Spaltenüberschrift), `rule` (Erklärung),
-  optional `pointsIcon`, `showTime` (Spalte Zeit), `variants` (eigene Bestenliste je Stufe: `[{ id, label }]`).
+  optional `pointsIcon`, `showTime` (Spalte Zeit), `variants` (eigene Bestenliste je Stufe: `[{ id, label }]`;
+  `id: ""` zeigt Ergebnisse ohne Variante, z. B. „Ältere Ergebnisse“ von vor der Aufteilung).
 - Gleichstand entscheidet immer die kürzere Zeit (`seconds`). Pro Spieler zählt nur das beste Ergebnis.
 - Quiz-Spiele: Punkte = Fehlversuche (`low`), dazu die Zeit – „richtige Antworten“ taugen nicht, weil
   Kinder so lange probieren, bis es stimmt.

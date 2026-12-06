@@ -111,7 +111,8 @@ function checkEntry(g, where) {
   if (h.variants !== undefined) {
     if (!Array.isArray(h.variants) || !h.variants.length) err(where, 'highscore.variants muss eine nicht leere Liste sein.');
     else h.variants.forEach((v) => {
-      if (!v || !KEY_RE.test(v.id || '') || typeof v.label !== 'string') err(where, `Variante ${JSON.stringify(v)}: id (a-z 0-9 - _) und label nötig.`);
+      /* id "" = Ergebnisse ohne Variante, z. B. aus der Zeit, bevor das Spiel Varianten hatte („Ältere Ergebnisse“) */
+      if (!v || !(v.id === '' || KEY_RE.test(v.id || '')) || typeof v.label !== 'string') err(where, `Variante ${JSON.stringify(v)}: id (a-z 0-9 - _, oder "" für Ergebnisse ohne Variante) und label nötig.`);
     });
   }
 }
