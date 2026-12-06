@@ -1950,7 +1950,7 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
     /* Game-Test: Ergebnis zeigen und an die Bestenliste melden */
     var sek = Math.min(86400, Math.round((Date.now() - G.start) / 1000));
     $('winResult').textContent = 'Fehlversuche: ' + G.fehler + ' · Zeit: ' + (sek >= 60 ? Math.floor(sek / 60) + ' min ' + (sek % 60) + ' s' : sek + ' s');
-    if (window.GameTest) GameTest.reportScore({ points: G.fehler, seconds: sek });
+    if (window.GameTest) GameTest.reportScore({ points: G.fehler, seconds: sek, variant: G.topic });
     /* Rückblick: was nicht gleich klappte, mit Lösung */
     var review = $('review'), head = document.createElement('b');
     review.innerHTML = '';

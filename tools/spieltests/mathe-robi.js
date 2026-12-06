@@ -81,7 +81,7 @@ export default async function (t) {
   t.check('Gewinn-Bildschirm zeigt 1 Fehlversuch und Zeit', /Fehlversuche: 1 · Zeit: \d+/.test(await game.textContent('#winResult')));
   t.check('Gewinn mit „Nochmal spielen“ und „🏠 Alle Spiele“', (await game.isVisible('#againBtn')) && (await visibleHome()));
   await page.waitForSelector('.html-game-toast');
-  t.check('Ergebnis gespeichert', page.scores.length === 1 && page.scores[0].game_key === 'mathe-robi' && page.scores[0].points === 1 && page.scores[0].seconds >= 0, JSON.stringify(page.scores));
+  t.check('Ergebnis gespeichert (Bestenliste „Einmaleins“)', page.scores.length === 1 && page.scores[0].game_key === 'mathe-robi' && page.scores[0].points === 1 && page.scores[0].seconds >= 0 && page.scores[0].variant === 'mal', JSON.stringify(page.scores));
   await t.shot(page, 'ende-computer');
 
   /* Spielstand: Die App speichert ihn gesammelt nach etwa 1 Sekunde in game_states. */

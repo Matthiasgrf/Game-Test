@@ -178,7 +178,49 @@
       "better": "low",
       "pointsLabel": "Fehlversuche",
       "showTime": true,
-      "rule": "Bestes Ergebnis je Spieler: wenigste Fehlversuche, bei Gleichstand die schnellste Zeit."
+      "rule": "Eigene Bestenliste je Thema. Bestes Ergebnis je Spieler: wenigste Fehlversuche, bei Gleichstand die schnellste Zeit.",
+      "variants": [
+        {
+          "id": "mal",
+          "label": "✖️ Einmaleins"
+        },
+        {
+          "id": "geteilt",
+          "label": "➗ Teilen"
+        },
+        {
+          "id": "plus",
+          "label": "➕ Plus bis 1000"
+        },
+        {
+          "id": "minus",
+          "label": "➖ Minus bis 1000"
+        },
+        {
+          "id": "zehner",
+          "label": "🔟 Zehner-Einmaleins"
+        },
+        {
+          "id": "doppelt",
+          "label": "👥 Doppelt und Hälfte"
+        },
+        {
+          "id": "nachbar",
+          "label": "🎯 Nachbarn und Runden"
+        },
+        {
+          "id": "folgen",
+          "label": "🐾 Zahlenfolgen"
+        },
+        {
+          "id": "groessen",
+          "label": "⚖️ Größen umwandeln"
+        },
+        {
+          "id": "mix",
+          "label": "🎲 Bunt gemischt"
+        }
+      ]
     }
   },
   {
