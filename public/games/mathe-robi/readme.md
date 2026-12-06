@@ -82,6 +82,6 @@ Spielstand pro Spieler: `persist()` meldet den Stand zusätzlich mit `GameTest.s
 der Tabelle `game_states` und legt ihn vor dem nächsten Start wieder unter `mathe_robi_v1` ab (`"saveKey"` in games.json).
 So hat jedes Kind seine eigenen Zahnräder, Werkstatt-Teile, Stufen und Wiederholungs-Aufgaben – auf jedem Gerät.
 Highscore: Punkte = Fehlversuche (weniger ist besser), bei Gleichstand die kürzere Zeit. Jedes Thema hat eine eigene
-Bestenliste (`variant` = Thema, z. B. `mal`, `geteilt`, `plus`, `mix`; Liste `variants` in games.json). Fehlversuche und Zeit stehen auf dem Gewinn-Bildschirm.
+Bestenliste (`variant` = Thema, z. B. `mal`, `geteilt`, `plus`, `mix`; Liste `variants` in games.json). Ergebnisse von vor der Aufteilung (ohne Thema) stehen unter „📜 Ältere Ergebnisse“ (`id: ""`). Fehlversuche und Zeit stehen auf dem Gewinn-Bildschirm.
 
 Durchspiel-Test: `node tools/spieltest.js mathe-robi`

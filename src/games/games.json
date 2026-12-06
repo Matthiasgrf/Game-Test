@@ -219,6 +219,10 @@
         {
           "id": "mix",
           "label": "🎲 Bunt gemischt"
+        },
+        {
+          "id": "",
+          "label": "📜 Ältere Ergebnisse"
         }
       ]
     }
