@@ -105,15 +105,23 @@ export default async function (t) {
     /* Ketten aufziehen: jeden Schritt lösen, einmal daneben, Zwischenszenen überspringen */
     let daneben = false, foto = false, schritte = 0;
     const typen = new Set();
+    /* Abbruch erst, wenn sich 30 s lang nichts tut: mit echtem 3D (--zeichnen, ohne Grafikkarte) gibt es nur
+       wenige Bilder pro Sekunde, und je Bild läuft höchstens 0,05 s Spielzeit (maxDt) – eine feste Frist reicht dann nicht */
     const t0 = Date.now();
-    await game.evaluate(() => { SPIEL.gaborJetzt(); SPIEL.loop.timeScale = 4; });
-    while (Date.now() - t0 < 40000) {
+    let stand = '', seit = Date.now();
+    await game.evaluate(() => { SPIEL.gaborJetzt(); SPIEL.loop.timeScale = 8; });
+    while (Date.now() - seit < 30000 && Date.now() - t0 < 240000) {
       const s = await st();
       if (s.phase !== 'ketten') break;
-      if (s.anruf === 'klingelt') { if (touch) await game.click('#anruf [data-anruf="nein"]').catch(() => {}); else await page.keyboard.press('KeyN'); }
+      const neu = `${s.kettenFertig}|${schritte}|${s.cine}|${s.schritt?.typ}|${s.schritt?.zustand}|${s.anruf}|${s.gabor}`;
+      if (neu !== stand) { stand = neu; seit = Date.now(); }
+      if (s.anruf === 'klingelt') { if (touch) await game.click('#anruf [data-anruf="nein"]', { timeout: 5000 }).catch(() => {}); else await page.keyboard.press('KeyN'); }
       if (s.gabor && !foto) {
+        /* fürs Foto normale Zeit, sonst ist Gabors Bild fertig (und der Knopf weg), bevor ein langsamer Browser tippt */
+        await game.evaluate(() => { SPIEL.loop.timeScale = 1; });
         await warte(() => !document.querySelector('#foto-links').hidden, null, 5000).catch(() => {});
-        if (touch) await game.click('#foto-links .gt-ctl').catch(() => {}); else await page.keyboard.press('KeyF');
+        if (touch) await game.click('#foto-links .gt-ctl', { timeout: 5000 }).catch(() => {}); else await page.keyboard.press('KeyF');
+        await game.evaluate(() => { SPIEL.loop.timeScale = 8; });
         foto = (await st()).fotos > 0;
         /* gleich das nächste Bild anfangen: so malt Gabor oft noch, wenn die Ketten fertig sind */
         if (foto) await game.evaluate(() => SPIEL.gaborJetzt());
@@ -143,7 +151,7 @@ export default async function (t) {
     t.check(`${size}: Gabor hat gemalt, Foto gemacht`, s.kunst >= 1 && s.fotos >= 1, `${s.kunst} Bilder, ${s.fotos} Fotos`);
 
     /* Etappe 2 mit Ketten bis zu Gregors Hütte */
-    await warte(() => SPIEL.state().phase === 'fahrt3', null, 15000);
+    await warte(() => SPIEL.state().phase === 'fahrt3', null, 60000);
     t.check(`${size}: Etappe 2 – kein 📸 und kein Aktionsknopf mehr`, await game.locator('#foto-links').isHidden() && await game.locator('#aktion-rechts').isHidden() && await game.locator('#mini').isHidden());
     t.check(`${size}: Etappe 2 – Knöpfe überdecken sich nicht`, !(await ueberlappung()).length, (await ueberlappung()).join(', '));
     if (size === 'handy-quer') await t.shot(page, `etappe2-${size}`);
