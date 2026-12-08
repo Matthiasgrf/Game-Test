@@ -565,6 +565,9 @@ function setPhase(phase) {
   const fahren = phase === 'fahrt1' || phase === 'glatt' || phase === 'fahrt3';
   $('steuer-links').hidden = $('steuer-rechts').hidden = !fahren;
   $('tempo').hidden = !fahren;
+  /* Knöpfe des Kettenaufziehens gehören nur in diese Phase – sonst lägen 📸 und Aktion über den Fahrknöpfen
+     (z. B. wenn Gabor noch malt, während der GLS schon weiterfährt) */
+  if (phase !== 'ketten') { $('foto-links').hidden = true; miniWeg(); }
   if (!fahren) ton.stopMotor();
 }
 
@@ -1344,6 +1347,9 @@ input.on('foto', () => {
 function etappe3() {
   $('blende').classList.add('an');
   S.ketten.step = null;
+  /* malt Gabor noch, wird sein Bild fertig (ohne Foto-Knopf in der Fahrt) */
+  const g = S.ketten.gabor;
+  if (g) { zeichneKunst(g, 1); S.ketten.gabor = null; figuren.Gabor.pose = 'stehen'; }
   for (const n of FREUNDE) verstecke(n);
   verstecke('Notarzt');
   car.ketten = true;
@@ -1467,7 +1473,19 @@ function update(dt) {
   if (spiel && quality) quality.frame(dt);
   overlayUpdate(dt);
 }
+/* Platz unter der oberen Reihe (Anzeigen links, Leiste rechts): Namen und Blasen bleiben darunter */
+function obereReihe() {
+  let unten = 0;
+  for (const el of [$('hud'), document.querySelector('.gt-bar')]) {
+    if (!el || el.hidden) continue;
+    const r = el.getBoundingClientRect();
+    if (r.height) unten = Math.max(unten, r.bottom);
+  }
+  return unten + 6;
+}
+const ueberlappt = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
 function overlayUpdate(dt) {
+  const oben = obereReihe();
   /* Namen nur beim Kettenaufziehen und im Ziel */
   const namen = S.phase === 'ketten' || S.phase === 'ziel';
   for (const [name, f] of Object.entries(figuren)) {
@@ -1476,9 +1494,15 @@ function overlayUpdate(dt) {
     const v = bild(new THREE.Vector3(f.x, f.p.root.position.y + PERSONEN[name].groesse + 0.25, f.z));
     if (!v) { el.hidden = true; continue; }
     el.hidden = false;
-    el.style.left = `${v.x}px`; el.style.top = `${v.y}px`;
+    el.style.left = `${v.x}px`; el.style.top = `${Math.max(v.y, oben + el.offsetHeight)}px`;
     const verb = name === 'Dani' && S.dani ? ` 🩹${S.dani > 1 ? '×' + S.dani : ''}` : '';
     if (el.dataset.t !== name + verb) { el.dataset.t = name + verb; el.textContent = (name === 'Polizist' ? '👮 Polizei' : name === 'Notarzt' ? '🚑 Notarzt' : name) + verb; }
+  }
+  /* Blasen weichen dem Banner, der Anruf-Karte, Hinweisen (Toast) und einander aus */
+  const belegt = [];
+  for (const e of [$('banner'), $('anruf'), ...document.querySelectorAll('.gt-toast.gt-show')]) {
+    const r = e.hidden ? null : e.getBoundingClientRect();
+    if (r && r.height) belegt.push(r);
   }
   for (let i = blasen.length - 1; i >= 0; i--) {
     const b = blasen[i];
@@ -1490,9 +1514,18 @@ function overlayUpdate(dt) {
     const v = bild(pos);
     if (!v) { b.el.style.display = 'none'; continue; }
     b.el.style.display = '';
-    const w = b.el.offsetWidth / 2 + 8;
-    b.el.style.left = `${clamp(v.x, w, innerWidth - w)}px`;
-    b.el.style.top = `${clamp(v.y, b.el.offsetHeight + 60, kit.viewport.height - 20)}px`;
+    const w = b.el.offsetWidth / 2 + 8, h = b.el.offsetHeight;
+    const x = clamp(v.x, w, innerWidth - w);
+    let y = clamp(v.y, oben + h + 4, kit.viewport.height - 20);
+    for (let n = 0; n < 4; n++) {
+      const r = { left: x - w, right: x + w, top: y - h, bottom: y + 8 };
+      const im = belegt.find((o) => ueberlappt(r, o));
+      if (!im) break;
+      y = Math.min(im.bottom + h + 12, kit.viewport.height - 20);
+    }
+    belegt.push({ left: x - w, right: x + w, top: y - h, bottom: y + 8 });
+    b.el.style.left = `${x}px`;
+    b.el.style.top = `${y}px`;
   }
 }
 function render() {

@@ -16,6 +16,18 @@ export default async function (t) {
     await game.waitForFunction(() => window.SPIEL);
     const st = () => game.evaluate(() => SPIEL.state());
     const warte = (fn, arg, timeout = 30000) => game.waitForFunction(fn, arg, { timeout });
+    /* sichtbare Knöpfe und Fenster über der Szene dürfen sich nicht überdecken (📸 lag einmal auf ◀) */
+    const ueberlappung = () => game.evaluate(() => {
+      const els = [...document.querySelectorAll('.gt-ctl, .haken, #mini, #anruf, #skip, .gt-bar, .gt-hud .gt-pill')]
+        .filter((e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden');
+      const r = els.map((e) => [e.closest('[id]')?.id || e.className, e.getBoundingClientRect()]);
+      const treffer = [];
+      for (let i = 0; i < r.length; i++) for (let j = i + 1; j < r.length; j++) {
+        const [a, A] = r[i], [b, B] = r[j];
+        if (A.left < B.right - 1 && B.left < A.right - 1 && A.top < B.bottom - 1 && B.top < A.bottom - 1) treffer.push(`${a} ↔ ${b}`);
+      }
+      return treffer;
+    });
 
     if (size === 'handy') {
       /* hochkant: das Kit bittet ums Drehen, sonst nur Start-Bildschirm */
@@ -71,12 +83,15 @@ export default async function (t) {
       t.check(`${size}: Pfeiltasten steuern den GLS`, ok);
     }
     await game.evaluate(() => { SPIEL.autopilot = true; });
+    t.check(`${size}: Fahrt – Knöpfe überdecken sich nicht`, !(await ueberlappung()).length, (await ueberlappung()).join(', '));
     await t.shot(page, `fahrt-${size}`);
 
     /* Gregor ruft beim Fahren an – abheben gibt Punkte */
     await game.evaluate(() => SPIEL.anruf('fahrt'));
     await warte(() => SPIEL.state().anruf === 'klingelt');
     t.check(`${size}: Gregor ruft an`, await game.locator('#anruf').isVisible());
+    t.check(`${size}: Anruf – überdeckt keine Knöpfe`, !(await ueberlappung()).length, (await ueberlappung()).join(', '));
+    if (size === 'handy-quer') await t.shot(page, `anruf-${size}`);
     if (touch) await game.click('#anruf [data-anruf="ja"]'); else await page.keyboard.press('KeyJ');
     t.check(`${size}: Anruf abgehoben (+Punkte)`, (await st()).posten.gregor?.summe > 0, JSON.stringify((await st()).posten.gregor));
 
@@ -100,6 +115,8 @@ export default async function (t) {
         await warte(() => !document.querySelector('#foto-links').hidden, null, 5000).catch(() => {});
         if (touch) await game.click('#foto-links .gt-ctl').catch(() => {}); else await page.keyboard.press('KeyF');
         foto = (await st()).fotos > 0;
+        /* gleich das nächste Bild anfangen: so malt Gabor oft noch, wenn die Ketten fertig sind */
+        if (foto) await game.evaluate(() => SPIEL.gaborJetzt());
         if (foto && size === 'handy-quer') await t.shot(page, `gabor-${size}`);
       }
       if (s.cine) {
@@ -109,6 +126,7 @@ export default async function (t) {
         if (schritte === 0 && size === 'handy-quer') {
           const box = await game.locator('#aktion-rechts .gt-ctl').boundingBox();
           t.check(`${size}: Aktionsknopf groß genug`, box && box.width >= 56 && box.height >= 56, box && `${Math.round(box.width)}×${Math.round(box.height)}`);
+          t.check(`${size}: Ketten – Knöpfe überdecken sich nicht`, !(await ueberlappung()).length, (await ueberlappung()).join(', '));
           await t.shot(page, `ketten-${size}`);
         }
         if (!daneben && s.schritt.typ === 'ueberwerfen' && s.schritt.wer !== 'Dani') daneben = await game.evaluate(() => SPIEL.daneben());
@@ -126,6 +144,9 @@ export default async function (t) {
 
     /* Etappe 2 mit Ketten bis zu Gregors Hütte */
     await warte(() => SPIEL.state().phase === 'fahrt3', null, 15000);
+    t.check(`${size}: Etappe 2 – kein 📸 und kein Aktionsknopf mehr`, await game.locator('#foto-links').isHidden() && await game.locator('#aktion-rechts').isHidden() && await game.locator('#mini').isHidden());
+    t.check(`${size}: Etappe 2 – Knöpfe überdecken sich nicht`, !(await ueberlappung()).length, (await ueberlappung()).join(', '));
+    if (size === 'handy-quer') await t.shot(page, `etappe2-${size}`);
     await game.evaluate(() => { SPIEL.setzeAuto(SPIEL.strecke.ziel - 25); SPIEL.loop.timeScale = 4; });
     await warte(() => ['ziel', 'ende'].includes(SPIEL.state().phase), null, 30000);
     t.check(`${size}: bei Gregors Hütte angekommen`, true);
