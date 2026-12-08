@@ -498,5 +498,24 @@
       "rule": "Punkte wie beim echten Känguru: Start mit 24 (Training 12) Punkten, richtig +3/4/5, falsch −¼ davon, auslassen 0. Bestes Ergebnis je Spieler: meiste Punkte, bei Gleichstand die kürzere Zeit."
     },
     "saveKey": "kaenguru_v1"
+  },
+  {
+    "key": "schneeketten",
+    "type": "html",
+    "title": "GLS-Schneeketten-Chaos",
+    "description": "Mit dem GLS durch den Schnee nach Fiss, Schneeketten aufziehen, Polizei, Notarzt und Gregors Tipps überstehen.",
+    "age": "ab 18 Jahren",
+    "zielgruppe": "erwachsene",
+    "orientation": "landscape",
+    "status": "live",
+    "emoji": "🚙⛓️",
+    "color": "linear-gradient(135deg, #a5d8ff, #1c3d6e)",
+    "highscore": {
+      "better": "high",
+      "pointsLabel": "Punkte",
+      "pointsIcon": "🏆",
+      "showTime": true,
+      "rule": "Bestes Ergebnis je Spieler: meiste Punkte, bei Gleichstand die kürzere Zeit."
+    }
   }
 ]
