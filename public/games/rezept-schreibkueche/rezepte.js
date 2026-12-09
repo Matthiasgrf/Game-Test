@@ -17,11 +17,63 @@
      schluss: { r: guter Schlusssatz, f: [[falscher Schluss, warum], …] }
      tipp:    Beispiel für den eigenen Tipp */
 
+/* Satzanfänge wie auf dem Arbeitsblatt „Sätze formulieren in Rezepten“ (Klasse 3c) */
 export const SATZANFAENGE = {
-  anfang: ['Zuerst'],
-  mitte: ['Dann', 'Danach', 'Anschließend', 'Nun'],
-  ende: ['Zum Schluss'],
+  anfang: ['Zuerst', 'Als Erstes', 'Zunächst'],
+  mitte: ['Dann', 'Danach', 'Anschließend', 'Etwas später', 'Im Anschluss daran', 'Inzwischen', 'Jetzt', 'Nun'],
+  ende: ['Schließlich', 'Zuletzt', 'Zu guter Letzt', 'Zum Schluss'],
 };
+
+/* Satz-Werkstatt: die 12 Stichwort-Aufgaben vom Arbeitsblatt „Sätze formulieren in Rezepten“.
+   Aus den Stichwörtern wird ein Satz in der Wir-Form: „<Satzanfang> <v> wir <mitte …> <ende>.“
+     stich: Stichwörter wie auf dem Blatt
+     v:     Verb in der Wir-Form, f: [du-Form, Vergangenheit (wir)], inf: Grundform bei geteilten Verben (ab|schmecken)
+     mitte: Satzbausteine, Reihenfolge frei
+     ende:  Baustein, der ans Satzende gehört (Verbteil wie „bereit“, „zu einer glatten Masse“) – optional
+     falle: [[Stichwort-Form, Hinweis]] – Bausteine ohne Begleiter/Verhältniswort, die so nicht in den Satz passen
+   Jeder Satzanfang darf höchstens 2× vorkommen. */
+export const WERKSTATT_MAX = 2;
+const STICHWORT = 'klingt noch wie ein Stichwort.';
+export const WERKSTATT = [
+  { stich: 'Zutaten, Küchengeräte, bereitstellen', v: 'stellen', f: ['stellst', 'stellten'], inf: 'bereitstellen',
+    mitte: ['die Zutaten und die Küchengeräte'], ende: 'bereit',
+    falle: [['Zutaten, Küchengeräte', `„Zutaten, Küchengeräte“ ${STICHWORT} Im Satz heißt es: die Zutaten und die Küchengeräte.`]] },
+  { stich: '250 g Butter, Rührschüssel, schaumig rühren, Handmixer', v: 'rühren', f: ['rührst', 'rührten'],
+    mitte: ['250 g Butter', 'in der Rührschüssel', 'mit dem Handmixer'], ende: 'schaumig',
+    falle: [['Handmixer', `„Handmixer“ ${STICHWORT} Womit rühren wir? Mit dem Handmixer.`]] },
+  { stich: 'Restliche Zutaten, Rührschüssel, hinzufügen', v: 'fügen', f: ['fügst', 'fügten'], inf: 'hinzufügen',
+    mitte: ['die restlichen Zutaten', 'in die Rührschüssel'], ende: 'hinzu',
+    falle: [['restliche Zutaten', `„restliche Zutaten“ ${STICHWORT} Mit Begleiter heißt es: die restlichen Zutaten.`]] },
+  { stich: 'Alle Zutaten, glatte Masse, verrühren, Kochlöffel', v: 'verrühren', f: ['verrührst', 'verrührten'],
+    mitte: ['alle Zutaten', 'mit dem Kochlöffel'], ende: 'zu einer glatten Masse',
+    falle: [['glatte Masse', `„glatte Masse“ ${STICHWORT} Wozu verrühren wir die Zutaten? Zu einer glatten Masse.`]] },
+  { stich: '4 Eier, trennen in Eiweiß und Eigelb', v: 'trennen', f: ['trennst', 'trennten'],
+    mitte: ['4 Eier'], ende: 'in Eiweiß und Eigelb',
+    falle: [['Eiweiß, Eigelb', `„Eiweiß, Eigelb“ ${STICHWORT} Wir trennen die Eier in Eiweiß und Eigelb.`]] },
+  { stich: 'Eiweiß in Rührschüssel geben und unterheben', v: 'geben', f: ['gibst', 'gaben'],
+    mitte: ['das Eiweiß', 'in die Rührschüssel'], ende: 'und heben es unter',
+    falle: [['und unterheben es', '„unterheben“ wird im Satz geteilt: Wir heben es unter.'],
+      ['in Rührschüssel', 'Hier fehlt ein kleines Wort: in die Rührschüssel.']] },
+  { stich: '500 g gemischtes Obst, Messer, schneiden, kleine Stücke', v: 'schneiden', f: ['schneidest', 'schnitten'],
+    mitte: ['500 g gemischtes Obst', 'mit dem Messer'], ende: 'in kleine Stücke',
+    falle: [['Messer', `„Messer“ ${STICHWORT} Womit schneiden wir? Mit dem Messer.`]] },
+  { stich: '1 Zwiebel, hacken, scharfes Messer, Küchenbrett, kleine Stücke', v: 'hacken', f: ['hackst', 'hackten'],
+    mitte: ['eine Zwiebel', 'mit einem scharfen Messer', 'auf dem Küchenbrett'], ende: 'in kleine Stücke',
+    falle: [['scharfes Messer', `„scharfes Messer“ ${STICHWORT} Im Satz heißt es: mit einem scharfen Messer.`]] },
+  { stich: 'Pfanne, zwei Esslöffel Öl, erhitzen', v: 'erhitzen', f: ['erhitzt', 'erhitzten'],
+    mitte: ['zwei Esslöffel Öl', 'in der Pfanne'],
+    falle: [['Pfanne', `„Pfanne“ ${STICHWORT} Wo erhitzen wir das Öl? In der Pfanne.`]] },
+  { stich: '2 Becher Sahne, 1 Becher Schmand, 1 Prise Salz, Rührschüssel, Schneebesen, glatter Masse, vermengen',
+    v: 'vermengen', f: ['vermengst', 'vermengten'],
+    mitte: ['2 Becher Sahne, 1 Becher Schmand und 1 Prise Salz', 'in der Rührschüssel', 'mit dem Schneebesen'], ende: 'zu einer glatten Masse',
+    falle: [['glatter Masse', `„glatter Masse“ ${STICHWORT} Richtig heißt es: zu einer glatten Masse.`]] },
+  { stich: 'Teig, 1 Prise Salz, abschmecken', v: 'schmecken', f: ['schmeckst', 'schmeckten'], inf: 'abschmecken',
+    mitte: ['den Teig', 'mit 1 Prise Salz'], ende: 'ab',
+    falle: [['Teig', `„Teig“ ${STICHWORT} Hier fehlt der Begleiter: den Teig.`]] },
+  { stich: 'Alle Zutaten, glatter Teig, kneten', v: 'kneten', f: ['knetest', 'kneteten'],
+    mitte: ['alle Zutaten'], ende: 'zu einem glatten Teig',
+    falle: [['glatter Teig', `„glatter Teig“ ${STICHWORT} Wozu kneten wir die Zutaten? Zu einem glatten Teig.`]] },
+];
 
 const ZU_LANG = 'Das ist viel zu lang. Eine Überschrift ist kurz.';
 const PASST_NICHT = 'Diese Überschrift passt nicht zu deinem Rezept.';

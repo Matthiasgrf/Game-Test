@@ -101,6 +101,18 @@
 .rs-satz .rs-luecke { display: inline-block; min-width: 3.2em; border-bottom: 3px solid var(--gt-accent); text-align: center; color: #c2611d; }
 .rs-satz .rs-luecke.rs-voll { border-color: var(--gt-good); color: var(--rs-tinte); }
 .rs-satz .rs-luecke.rs-aktiv { background: #fff1c9; }
+/* Satz-Werkstatt: Stichwort-Karte, Bausteine, verbrauchte Satzanfänge */
+.rs-stichkarte {
+  margin: 4px 0 6px; padding: 6px 12px; border-radius: 12px; background: #eef6ff; border: 2px solid #b9d6f2;
+  font-size: 18px; font-weight: 800; line-height: 1.35; color: #24456e;
+}
+.rs-stichkarte small { display: block; font-size: 12px; font-weight: 900; letter-spacing: .5px; text-transform: uppercase; color: #5b7fa8; }
+.rs-satz .rs-nw { white-space: nowrap; }
+.rs-optionen [hidden] { display: none; }
+.rs-satz .rs-baustein { color: var(--rs-tinte); background: #e6f6e0; border-radius: 6px; padding: 0 3px; }
+.rs-raster .gt-option .rs-rest { font-size: 10px; letter-spacing: 1px; color: #e07b24; font-weight: 900; }
+.rs-raster .gt-option.rs-verbraucht { text-decoration: line-through; opacity: .45; }
+.rs-raster:not(.rs-klein) .gt-option:not(:has(b)) { justify-content: center; text-align: center; }
 /* Reihenfolge: schon geordnete Schritte */
 .rs-plan { margin: 6px 0 4px; padding-left: 28px; font-size: 16px; font-weight: 800; color: var(--gt-good); line-height: 1.4; }
 /* eigener Tipp */
@@ -119,14 +131,28 @@
 /* fliegende Zutat */
 .rs-flug { position: fixed; z-index: 70; font-size: 30px; pointer-events: none; }
 
+/* Start: zwei Spielarten nebeneinander (schmal: untereinander) */
+.rs-arten { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 10px 0 4px; }
+.rs-art { flex: 1 1 210px; max-width: 280px; display: flex; flex-direction: column; align-items: center; }
+.rs-art .gt-btn { margin-top: 8px; }
+.rs-art .rs-thema {
+  margin: 0; width: 100%; box-sizing: border-box; display: grid; grid-template-columns: auto 1fr; column-gap: 10px;
+  align-items: center; text-align: left; padding: 8px 12px;
+}
+.rs-art .rs-thema > small:first-child { grid-column: 1 / -1; text-align: center; }
+.rs-art .rs-thema .rs-thema-emoji { grid-row: span 2; font-size: 44px; }
+.rs-art .rs-thema b { font-size: 22px; line-height: 1.15; }
+@media (max-height: 500px) {
+  [data-screen="start"] .gt-emoji, [data-screen="start"] .rs-intro { display: none; }
+  .rs-arten { margin-top: 4px; }
+}
+.rs-art .rs-werk { background: linear-gradient(#eef6ff, #d6e9fb); box-shadow: inset 0 0 0 3px #a8cdf0; }
 /* Start: Thema */
 .rs-thema { margin: 10px auto; padding: 10px 14px; max-width: 380px; border-radius: 20px; background: linear-gradient(#fff6dc, #ffe2b0); box-shadow: inset 0 0 0 3px #ffd08a; }
 .rs-thema .rs-thema-emoji { font-size: 54px; line-height: 1.1; }
 .rs-thema b { display: block; font-size: 26px; }
 .rs-thema small { display: block; font-size: 15px; color: var(--gt-ink-soft); font-weight: 700; }
 .rs-buch { margin: 6px 0; font-size: 22px; letter-spacing: 2px; }
-.rs-ablauf { margin: 6px auto; padding: 0; list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 470px; }
-.rs-ablauf li { padding: 3px 10px; border-radius: 999px; background: var(--gt-option-bg); border: 2px solid var(--gt-option-border); font-size: 14px; font-weight: 800; }
 
 /* Ende: fertiges Rezept */
 .rs-ende-blatt { margin: 8px 0; text-align: left; max-height: none; overflow: visible; flex: none; }
@@ -214,19 +240,28 @@
   <div class="gt-card">
     <div class="gt-emoji" aria-hidden="true">🧑‍🍳📝</div>
     <h1>Rezept-Schreibküche</h1>
-    <p>Koch Krümel braucht ein Rezept. Schreib es mit ihm – Schritt für Schritt!</p>
-    <div class="rs-thema" aria-live="polite">
-      <small>Dein Thema heute:</small>
-      <div class="rs-thema-emoji" id="start-emoji" aria-hidden="true">🍓</div>
-      <b id="start-thema">Obstsalat</b>
-      <small id="start-art">Kochrezept</small>
+    <p class="rs-intro">Koch Krümel braucht ein Rezept. Schreib es mit ihm – Schritt für Schritt!</p>
+    <div class="rs-arten">
+      <div class="rs-art">
+        <div class="rs-thema" aria-live="polite">
+          <small>Rezept schreiben – dein Thema:</small>
+          <div class="rs-thema-emoji" id="start-emoji" aria-hidden="true">🍓</div>
+          <b id="start-thema">Obstsalat</b>
+          <small id="start-art">Kochrezept</small>
+        </div>
+        <button type="button" class="gt-btn" data-action="start">▶ Rezept schreiben</button>
+      </div>
+      <div class="rs-art">
+        <div class="rs-thema rs-werk">
+          <small>Sätze formulieren:</small>
+          <div class="rs-thema-emoji" aria-hidden="true">✏️</div>
+          <b>Satz-Werkstatt</b>
+          <small id="werk-info">12 Stichwort-Aufgaben vom Arbeitsblatt</small>
+        </div>
+        <button type="button" class="gt-btn" data-action="werkstatt">✏️ Sätze bauen</button>
+      </div>
     </div>
-    <ul class="rs-ablauf" aria-label="So ist ein Rezept aufgebaut">
-      <li>1 Überschrift</li><li>2 Zutaten</li><li>3 Mengen</li><li>4 Geräte</li>
-      <li>5 Reihenfolge</li><li>6 Sätze</li><li>7 Schluss</li><li>8 Dein Tipp</li>
-    </ul>
     <p class="gt-small" id="buch-info"></p>
-    <div class="gt-row"><button type="button" class="gt-btn" data-action="start">▶ Los geht's!</button></div>
     <div class="gt-row">
       <button type="button" class="gt-btn gt-alt" data-action="anderes">🎲 Anderes Thema</button>
       <a class="gt-btn gt-alt" href="../../#/" target="_top">🏠 Alle Spiele</a>
@@ -237,7 +272,7 @@
 <section class="gt-screen" data-screen="ende" hidden>
   <div class="gt-card">
     <div class="rs-sterne" id="ende-sterne" aria-hidden="true">⭐⭐⭐</div>
-    <h1>Dein Rezept ist fertig!</h1>
+    <h1 id="ende-titel">Dein Rezept ist fertig!</h1>
     <p id="ende-text"></p>
     <p id="ergebnis"></p>
     <p class="gt-small" id="rekord"></p>
@@ -246,7 +281,7 @@
       <button type="button" class="gt-btn gt-alt" data-action="menue">↩ Zum Start</button>
       <a class="gt-btn gt-alt" href="../../#/" target="_top">🏠 Alle Spiele</a>
     </div>
-    <p>✍️ Schreib dein Rezept jetzt schön in dein Heft ab!</p>
+    <p id="ende-heft">✍️ Schreib dein Rezept jetzt schön in dein Heft ab!</p>
     <div class="rs-blatt rs-ende-blatt" id="ende-blatt"></div>
   </div>
 </section>

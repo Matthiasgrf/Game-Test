@@ -453,7 +453,7 @@
     "key": "rezept-schreibkueche",
     "type": "html",
     "title": "Rezept-Schreibküche",
-    "description": "Schreib ein Rezept wie ein Profi: Überschrift, Zutaten, Geräte und die Schritte mit guten Satzanfängen.",
+    "description": "Schreib ein Rezept wie ein Profi und bau in der Satz-Werkstatt aus Stichwörtern schöne Rezeptsätze.",
     "age": "3. Klasse",
     "zielgruppe": "kinder",
     "orientation": "any",
@@ -465,7 +465,17 @@
       "better": "low",
       "pointsLabel": "Fehlversuche",
       "showTime": true,
-      "rule": "Bestes Ergebnis je Spieler: wenigste Fehlversuche, bei Gleichstand die schnellste Zeit."
+      "rule": "Bestes Ergebnis je Spieler: wenigste Fehlversuche, bei Gleichstand die schnellste Zeit.",
+      "variants": [
+        {
+          "id": "",
+          "label": "🧑‍🍳 Rezept schreiben"
+        },
+        {
+          "id": "werkstatt",
+          "label": "✏️ Satz-Werkstatt"
+        }
+      ]
     }
   },
   {
