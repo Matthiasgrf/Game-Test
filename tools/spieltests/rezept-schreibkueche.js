@@ -3,7 +3,9 @@
    Geprüft: die Rezept-Daten (Mengen, Reihenfolge, Verben), Start-Bildschirm mit Thema, Leiste und Pause des Kits,
    je Größe ein ganzes Rezept mit allen 8 Schritten (Überschrift und ein Satzanfang zuerst falsch), das
    Rezeptblatt, der eigene Tipp mit Prüfliste, Gewinn-Bildschirm mit fertigem Rezept, gespeichertes Ergebnis,
-   Rezeptbuch (Spielstand), „Nochmal spielen“. Die laufende Szene wird auf Handy hoch und quer fotografiert. */
+   Rezeptbuch (Spielstand), „Nochmal spielen“. Satz-Werkstatt je Größe: alle 12 Sätze, Satzanfang höchstens 2×,
+   Grundform, Stichwort-Falle und Ende-Baustein zu früh als Fehler, Ergebnis mit Variante „werkstatt“.
+   Die laufende Szene wird auf Handy hoch und quer fotografiert. */
 export default async function (t) {
   const plan = [
     ['computer', t.DESK, 'pfannkuchen'],
@@ -15,7 +17,11 @@ export default async function (t) {
     await page.goto(t.url, { waitUntil: 'load' });
     const game = await t.frame(page);
     await game.waitForFunction(() => window.SPIEL);
-    if (size === 'computer') pruefeDaten(t, await game.evaluate(() => ({ rezepte: SPIEL.rezepte, anfaenge: SPIEL.satzanfaenge })));
+    if (size === 'computer') {
+      const daten = await game.evaluate(() => ({ rezepte: SPIEL.rezepte, anfaenge: SPIEL.satzanfaenge, werkstatt: SPIEL.werkstatt, max: SPIEL.werkstattMax }));
+      pruefeDaten(t, daten);
+      pruefeWerkstattDaten(t, daten);
+    }
 
     t.check(`${size}: Start-Bildschirm mit Thema und „🏠 Alle Spiele“`,
       await game.locator('[data-screen="start"] a[href="../../#/"][target="_top"]').isVisible() && (await game.textContent('#start-thema')).length > 2);
@@ -146,7 +152,92 @@ export default async function (t) {
         return s.phase === 'play' && s.station === 'titel' && s.fehler === 0 && SPIEL.rezept().id !== id;
       }, thema));
     }
+    await page.close();
+    await werkstattRunde(t, size, options);
   }
+}
+
+/* Satz-Werkstatt: alle 12 Sätze vom Arbeitsblatt */
+async function werkstattRunde(t, size, options) {
+  const page = await t.newPage(options);
+  await page.goto(t.url, { waitUntil: 'load' });
+  const game = await t.frame(page);
+  await game.waitForFunction(() => window.SPIEL);
+  const { werkstatt, anfaenge } = await game.evaluate(() => ({ werkstatt: SPIEL.werkstatt, anfaenge: SPIEL.satzanfaenge }));
+  await game.click('[data-action="werkstatt"]');
+  await game.waitForFunction(() => SPIEL.state().phase === 'play' && SPIEL.state().modus === 'werkstatt');
+  const opt = (wert) => game.locator(`#optionen .rs-raster button[data-wert="${wert}"]`);
+  const fb = () => game.textContent('#rueckmeldung');
+  const n = werkstatt.length;
+  for (let k = 0; k < n; k++) {
+    const w = werkstatt[k];
+    /* Satzanfang: erster Satz „Zuerst“, letzter „Zum Schluss“, dazwischen jedes Mitte-Wort genau 2× */
+    const anfang = k === 0 ? 'Zuerst' : k === n - 1 ? 'Zum Schluss' : anfaenge.mitte[Math.floor((k - 1) / 2)];
+    if (k === 1) {
+      await opt('Zum Schluss').click();
+      t.check(`${size} Werkstatt: falscher Satzanfang → Hinweis`, (await fb()).startsWith('🤔'));
+    }
+    if (k === 3) t.check(`${size} Werkstatt: „${anfaenge.mitte[0]}“ nach 2× gesperrt`, await opt(anfaenge.mitte[0]).isDisabled());
+    await opt(anfang).click();
+    /* Verb: beim ersten Satz zuerst die Grundform (falsch) */
+    if (k === 0) {
+      await opt(w.inf).click();
+      t.check(`${size} Werkstatt: Grundform → Hinweis auf geteiltes Verb`, (await fb()).includes('geteilt'), await fb());
+    }
+    await opt(w.v).click();
+    /* Satzteile: beim ersten Satz zuerst die Stichwort-Falle und den Ende-Baustein zu früh */
+    if (k === 0) {
+      await opt(w.falle[0][0]).click();
+      t.check(`${size} Werkstatt: Stichwort-Form → Hinweis`, (await fb()).includes('Stichwort'), await fb());
+      await opt(w.ende).click();
+      t.check(`${size} Werkstatt: Verbteil zu früh → Hinweis`, (await fb()).includes('ganz ans Ende'), await fb());
+    }
+    if (k === 1 && size !== 'computer') {
+      await opt(w.mitte[0]).click();
+      await t.shot(page, `werkstatt-${size}`);
+      for (const m of w.mitte.slice(1)) await opt(m).click();
+    } else for (const m of w.mitte) await opt(m).click();
+    if (w.ende) await opt(w.ende).click();
+    await game.waitForFunction(() => SPIEL.state().fertig);
+    const satz = `${anfang} ${w.v} wir ${[...w.mitte, ...(w.ende ? [w.ende] : [])].join(' ')}.`;
+    const aufBlatt = (await game.textContent(`#blatt [data-k="w:${k}"]`)).trim();
+    if (k === 0 || k === n - 1) t.check(`${size} Werkstatt: Satz ${k + 1} steht auf dem Blatt`, aufBlatt === satz, aufBlatt);
+    else if (aufBlatt !== satz) t.check(`${size} Werkstatt: Satz ${k + 1} steht auf dem Blatt`, false, aufBlatt);
+    await game.click('[data-action="weiter"]');
+  }
+  await game.waitForSelector('[data-screen="ende"]', { state: 'visible' });
+  const ergebnis = await game.textContent('#ergebnis');
+  t.check(`${size} Werkstatt: Gewinn-Bildschirm mit 4 Fehlversuchen`, /Fehlversuche: 4 · Zeit: \d+ s/.test(ergebnis), ergebnis);
+  t.check(`${size} Werkstatt: alle 12 Sätze zum Abschreiben`, (await game.locator('#ende-blatt li:not(.rs-stich)').count()) === n);
+  await page.waitForSelector('.html-game-toast');
+  t.check(`${size} Werkstatt: Ergebnis gespeichert (Variante werkstatt)`,
+    page.scores.length === 1 && page.scores[0].points === 4 && page.scores[0].variant === 'werkstatt', JSON.stringify(page.scores));
+  const gespeichert = () => page.states.some((x) => x.game_key === t.game.key && x.data?.werkstatt >= 1);
+  for (let i = 0; i < 40 && !gespeichert(); i++) await page.waitForTimeout(100);
+  t.check(`${size} Werkstatt: beste Sterne gespeichert`, gespeichert(), JSON.stringify(page.states.at(-1)));
+  if (size === 'computer') {
+    await game.click('[data-action="nochmal"]');
+    t.check('computer Werkstatt: „Nochmal spielen“ startet die Werkstatt neu', await game.evaluate(() => {
+      const s = SPIEL.state();
+      return s.phase === 'play' && s.modus === 'werkstatt' && s.sub === 0 && s.werk.length === 0;
+    }));
+  }
+  await page.close();
+}
+
+/* Werkstatt-Daten: Wir-Form, geteilte Verben, Fallen */
+function pruefeWerkstattDaten(t, { werkstatt, anfaenge, max }) {
+  const fehler = [];
+  werkstatt.forEach((w, i) => {
+    if (!w.stich || !w.v || w.f?.length !== 2 || new Set([w.v, ...w.f]).size !== 3) fehler.push(`${i}: Stichwörter oder Verbformen fehlen`);
+    if (!w.mitte?.length || [...w.mitte, w.ende ?? ''].some((x) => /[.!?]$/.test(x))) fehler.push(`${i}: Satzteile fehlen oder enden mit Satzzeichen`);
+    if (w.inf && w.inf !== `${w.ende}${w.v}`) fehler.push(`${i}: Grundform ${w.inf} ≠ ${w.ende}${w.v}`);
+    if (!w.falle?.length || w.falle.some(([x, h]) => !x || !h || w.mitte.includes(x) || x === w.ende)) fehler.push(`${i}: Falle fehlt oder ist ein richtiger Baustein`);
+    if (/\b(du|dir|dich|dein\w*)\b/i.test([...w.mitte, w.ende].join(' '))) fehler.push(`${i}: nicht in der Wir-Form`);
+  });
+  const mitteSaetze = werkstatt.length - 2;
+  if (anfaenge.mitte.length * max < mitteSaetze) fehler.push('zu wenige Satzanfänge für die Mitte');
+  t.check(`Satz-Werkstatt: ${werkstatt.length} Aufgaben mit stimmigen Verben und Satzteilen`, werkstatt.length === 12 && fehler.length === 0, fehler.join(' | '));
 }
 
 /* Rezept-Daten prüfen – damit neue Rezepte in rezepte.js keine Fehler einschleppen */

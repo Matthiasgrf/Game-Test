@@ -4,9 +4,12 @@
    auf dem Rezeptblatt: 1 Überschrift · 2 Zutaten · 3 Mengen · 4 Geräte · 5 Reihenfolge (Schreibplan mit
    Stichwörtern) · 6 Sätze (Satzanfang + Verb in der Wir-Form, Gegenwart) · 7 Schlusssatz · 8 eigener Tipp
    (selbst geschrieben, zählt nicht als Fehler). Am Ende steht das ganze Rezept zum Abschreiben ins Heft da.
-   Bestenliste: Fehlversuche (weniger ist besser), bei Gleichstand die Zeit. Spielstand: geschriebene Rezepte. */
+   Zweite Spielart „Satz-Werkstatt“ (Arbeitsblatt „Sätze formulieren in Rezepten“): 12 Stichwort-Aufgaben werden
+   zu Sätzen in der Wir-Form – Satzanfang (jeder höchstens 2×), Verb, dann die Satzbausteine der Reihe nach.
+   Bestenliste: Fehlversuche (weniger ist besser), bei Gleichstand die Zeit; je Spielart eine eigene Liste
+   (Rezept: ohne Variante, Werkstatt: Variante „werkstatt“). Spielstand: geschriebene Rezepte, beste Werkstatt. */
 import { startKit, createLoop, fitCanvas } from '../shared/kit/kit.js';
-import { REZEPTE, SATZANFAENGE } from './rezepte.js';
+import { REZEPTE, SATZANFAENGE, WERKSTATT, WERKSTATT_MAX } from './rezepte.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('szene');
@@ -38,6 +41,7 @@ const bewegungArm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* ---------- Zustand ---------- */
 const S = {
   phase: 'menu',      // menu | play | ende
+  modus: 'rezept',    // rezept | werkstatt
   rezept: REZEPTE[0],
   station: 0,
   sub: 0,             // Teil-Aufgabe (Mengen: Zutat, Sätze: Schritt)
@@ -50,7 +54,7 @@ const S = {
 /* Was schon auf dem Rezeptblatt steht */
 let R = neuesBlatt();
 function neuesBlatt() {
-  return { titel: null, zutaten: [], mengen: [], geraete: [], plan: [], saetze: [], schluss: null, tipp: null, jetzt: null };
+  return { titel: null, zutaten: [], mengen: [], geraete: [], plan: [], saetze: [], schluss: null, tipp: null, jetzt: null, werk: [] };
 }
 let view = { width: 1, height: 1, dpr: 1 };
 
@@ -58,6 +62,10 @@ let view = { width: 1, height: 1, dpr: 1 };
 function ladeBuch() {
   const p = storage.loadProgress();
   return p && typeof p.buch === 'object' && p.buch ? p.buch : {};
+}
+function ladeWerkstatt() {
+  const p = storage.loadProgress();
+  return p && Number.isInteger(p.werkstatt) ? p.werkstatt : 0;
 }
 function themaWaehlen(ausser) {
   const buch = ladeBuch();
@@ -72,6 +80,8 @@ function zeigeThema() {
   $('start-thema').textContent = r.thema;
   $('start-art').textContent = r.art;
   const buch = ladeBuch();
+  const w = ladeWerkstatt();
+  $('werk-info').textContent = w ? `Bestes Ergebnis: ${'⭐'.repeat(w)}` : `${WERKSTATT.length} Stichwort-Aufgaben vom Arbeitsblatt`;
   const n = REZEPTE.filter((x) => buch[x.id]).length;
   $('buch-info').textContent = n
     ? `📖 Dein Rezeptbuch: ${n} von ${REZEPTE.length} Rezepten geschrieben ${REZEPTE.filter((x) => buch[x.id]).map((x) => x.emoji).join('')}`
@@ -248,9 +258,20 @@ function blattHtml(fuerEnde = false) {
     ${R.tipp ? `<p data-k="tipp"><b>Tipp:</b> ${esc(R.tipp)}</p>` : ''}`;
 }
 
+/* Satz-Werkstatt: die 12 Sätze – fertige als Satz, offene als Stichwörter */
+function werkBlattHtml(fuerEnde = false) {
+  const zeilen = WERKSTATT.map((w, k) => (R.werk[k]
+    ? `<li data-k="w:${k}">${esc(R.werk[k].satz)}</li>`
+    : `<li data-k="w:${k}" class="rs-stich"><span class="${!fuerEnde && k === S.sub ? 'rs-jetzt' : ''}">${esc(w.stich)}</span></li>`)).join('');
+  return `
+    <h2>Sätze für Rezepte</h2>
+    <h3>✏️ Meine Rezeptsätze${R.werk.length === WERKSTATT.length ? '<span class="rs-haken">✓</span>' : ''}</h3>
+    <ol>${zeilen}</ol>`;
+}
+
 function zeigeBlatt(neu) {
   const blatt = $('blatt');
-  blatt.innerHTML = blattHtml();
+  blatt.innerHTML = S.modus === 'werkstatt' ? werkBlattHtml() : blattHtml();
   const el = neu && blatt.querySelector(`[data-k="${CSS.escape(neu)}"]`);
   const ziel = el || blatt.querySelector('.rs-jetzt');
   if (el && !bewegungArm) el.classList.add('rs-neu');
@@ -282,8 +303,10 @@ const optionen = $('optionen');
 const weiterBtn = document.querySelector('[data-action="weiter"]');
 
 function aufgabe({ auftrag, merke = '' }) {
-  const st = STATIONEN[S.station];
-  $('schritt-name').textContent = `Schritt ${S.station + 1} von ${STATIONEN.length} · ${st.name}`;
+  const werk = S.modus === 'werkstatt';
+  $('schritt-name').textContent = werk
+    ? `Satz-Werkstatt · Satz ${S.sub + 1} von ${WERKSTATT.length}`
+    : `Schritt ${S.station + 1} von ${STATIONEN.length} · ${STATIONEN[S.station].name}`;
   $('auftrag').textContent = auftrag;
   $('merke').textContent = merke;
   $('merke').hidden = !merke;
@@ -291,7 +314,7 @@ function aufgabe({ auftrag, merke = '' }) {
   optionen.innerHTML = '';
   weiterBtn.hidden = true;
   S.fertig = false;
-  $('fortschritt').textContent = `${S.rezept.emoji} ${S.station + 1} / ${STATIONEN.length}`;
+  $('fortschritt').textContent = werk ? `✏️ ${S.sub + 1} / ${WERKSTATT.length}` : `${S.rezept.emoji} ${S.station + 1} / ${STATIONEN.length}`;
   $('aufgabe').scrollTop = 0;
 }
 function knopf(text, emoji, onClick, parent = optionen) {
@@ -493,9 +516,12 @@ const STATION = {
         anfang = a;
         b.classList.add('gt-good');
         box1.querySelectorAll('button').forEach((x) => { x.disabled = true; });
+        /* Satzanfang steht im Satz – die Auswahl macht Platz für die Verben */
+        box1.hidden = true; l1.hidden = true;
+        l2.hidden = false; box2.hidden = false;
         zeigeSatz();
-        if (!verb) { gut('👍 Guter Satzanfang! Jetzt das Verb.'); box2.querySelector('button:not(:disabled)')?.focus({ preventScroll: true, focusVisible: false }); }
-        fertig();
+        gut('👍 Guter Satzanfang! Jetzt das Verb.');
+        box2.querySelector('button:not(:disabled)')?.focus({ preventScroll: true, focusVisible: false });
       }, box1);
       if (benutzt.includes(a)) { b.disabled = true; b.title = 'schon benutzt'; b.style.textDecoration = 'line-through'; }
     }
@@ -511,10 +537,10 @@ const STATION = {
         b.classList.add('gt-good');
         box2.querySelectorAll('button').forEach((x) => { x.disabled = true; });
         zeigeSatz();
-        if (!anfang) gut('👍 Richtiges Verb! Jetzt fehlt noch der Satzanfang.');
         fertig();
       }, box2);
     }
+    l2.hidden = true; box2.hidden = true;
   },
 
   schluss() {
@@ -591,6 +617,115 @@ const STATION = {
   },
 };
 
+/* ---------- Satz-Werkstatt: ein Satz aus Stichwörtern ---------- */
+function werkSatz() {
+  const k = S.sub;
+  const n = WERKSTATT.length;
+  const w = WERKSTATT[k];
+  const stelle = k === 0 ? 'anfang' : k === n - 1 ? 'ende' : 'mitte';
+  aufgabe({
+    auftrag: 'Bau aus den Stichwörtern einen Satz in der Wir-Form.',
+    merke: `💡 Jeden Satzanfang höchstens ${WERKSTATT_MAX}×. Danach kommt gleich das Verb: Zuerst stellen wir …`,
+  });
+  R.jetzt = null;
+  zeigeBlatt();
+  let anfang = null, verb = null;
+  const teile = [];
+
+  const karte = document.createElement('p');
+  karte.className = 'rs-stichkarte';
+  karte.innerHTML = `<small>Stichwörter</small>${esc(w.stich)}`;
+  const satz = document.createElement('p');
+  satz.className = 'rs-satz';
+  satz.setAttribute('aria-live', 'polite');
+  const zeigeSatz = () => {
+    const luecke = (wert, aktiv) => `<span class="rs-luecke${wert ? ' rs-voll' : aktiv ? ' rs-aktiv' : ''}">${wert ? esc(wert) : '?'}</span>`;
+    const rest = teile.length ? ` ${teile.map((t) => `<span class="rs-baustein">${esc(t)}</span>`).join(' ')}` : '';
+    const offen = teile.length < w.mitte.length + (w.ende ? 1 : 0);
+    satz.innerHTML = `${luecke(anfang, true)} ${luecke(verb, !!anfang)} wir${rest} <span class="rs-nw">${offen ? luecke(null, !!verb) : ''}.</span>`;
+  };
+  const label = Object.assign(document.createElement('p'), { className: 'rs-label' });
+  const box = document.createElement('div');
+  optionen.append(karte, satz, label, box);
+  zeigeSatz();
+  const neuesRaster = (text, klein) => {
+    label.textContent = text;
+    box.innerHTML = '';
+    box.className = `rs-raster${klein ? ' rs-klein' : ''}`;
+    return box;
+  };
+
+  /* 1. Satzanfang – jeder höchstens WERKSTATT_MAX-mal */
+  const schritt1 = () => {
+    neuesRaster('1. Satzanfang', true);
+    for (const a of ALLE_ANFAENGE) {
+      const frei = WERKSTATT_MAX - R.werk.filter((x) => x.anfang === a).length;
+      const b = knopf(a, '', () => {
+        const art = SATZANFAENGE.anfang.includes(a) ? 'anfang' : SATZANFAENGE.ende.includes(a) ? 'ende' : 'mitte';
+        if (art !== stelle) {
+          return falsch(b, stelle === 'anfang' ? 'Das ist der erste Satz. Mit welchem Wort fängst du an?'
+            : stelle === 'ende' ? 'Das ist der letzte Satz. Welches Wort passt zum Schluss?'
+              : `„${a}“ passt hier nicht. Nimm ein Wort für die Mitte, zum Beispiel „Dann“.`);
+        }
+        anfang = a;
+        zeigeSatz();
+        gut('👍 Guter Satzanfang! Jetzt das Verb.');
+        schritt2();
+      }, box);
+      b.insertAdjacentHTML('beforeend', ` <small class="rs-rest" aria-label="noch ${Math.max(0, frei)}-mal">${'●'.repeat(Math.max(0, frei))}${'○'.repeat(WERKSTATT_MAX - Math.max(0, frei))}</small>`);
+      if (frei <= 0) { b.disabled = true; b.title = 'schon 2× benutzt'; b.classList.add('rs-verbraucht'); }
+    }
+  };
+
+  /* 2. Verb in der Wir-Form (bei geteilten Verben auch die Grundform zur Auswahl) */
+  const schritt2 = () => {
+    neuesRaster('2. Verb (Tunwort) für „wir“', true);
+    for (const v of mischen([w.v, ...w.f, ...(w.inf ? [w.inf] : [])])) {
+      const b = knopf(v, '', () => {
+        if (v === w.inf) return falsch(b, `„${v}“ ist die Grundform. Im Satz wird das Verb geteilt: wir ${w.v} … ${w.ende}.`);
+        if (v === w.f[0]) return falsch(b, `„${v}“ passt zu „du“. Wir schreiben in der Wir-Form: wir …`);
+        if (v !== w.v) return falsch(b, `„${v}“ ist Vergangenheit. Ein Rezept schreiben wir in der Gegenwart.`);
+        verb = v;
+        zeigeSatz();
+        gut('👍 Richtiges Verb! Jetzt die Satzteile der Reihe nach.');
+        schritt3();
+      }, box);
+    }
+    ersterFokus();
+  };
+
+  /* 3. Satzbausteine der Reihe nach – der Ende-Baustein kommt zuletzt, Stichwort-Formen passen nicht */
+  const schritt3 = () => {
+    neuesRaster('3. Satzteile – tippe sie der Reihe nach an', false);
+    const alle = mischen([
+      ...w.mitte.map((t) => ({ t })),
+      ...(w.ende ? [{ t: w.ende, ende: true }] : []),
+      ...(w.falle || []).map(([t, h]) => ({ t, h })),
+    ]);
+    for (const x of alle) {
+      const b = knopf(x.t, '', () => {
+        if (x.h) return falsch(b, x.h);
+        if (x.ende && teile.length < w.mitte.length) {
+          S.fehler++;
+          $('rueckmeldung').textContent = `🤔 „${x.t}“ kommt ganz ans Ende des Satzes.${w.inf ? ` Das Verb hat zwei Teile: wir ${w.v} … ${w.ende}.` : ''}`;
+          sound.falsch();
+          koch('rs-wackel');
+          return;
+        }
+        teile.push(x.t);
+        b.classList.add('rs-fertig'); b.disabled = true;
+        zeigeSatz();
+        if (teile.length < w.mitte.length + (w.ende ? 1 : 0)) return gut('👍 Richtig!');
+        R.werk[k] = { anfang, satz: `${anfang} ${verb} wir ${teile.join(' ')}.` };
+        zeigeBlatt(`w:${k}`);
+        geschafft(k === n - 1 ? 'Wunderbar! Alle Stichwörter sind jetzt schöne Sätze.' : 'Schöner Satz! Er steht jetzt auf deinem Blatt.');
+      }, box);
+    }
+    ersterFokus();
+  };
+  schritt1();
+}
+
 /* ---------- Ablauf ---------- */
 function setPhase(phase) {
   S.phase = phase;
@@ -601,21 +736,26 @@ function setPhase(phase) {
   $('arbeit').hidden = phase !== 'play';
 }
 
-function starten() {
+function starten(modus = 'rezept') {
   R = neuesBlatt();
-  Object.assign(S, { station: 0, sub: 0, fehler: 0, start: performance.now() });
+  Object.assign(S, { modus, station: 0, sub: 0, fehler: 0, start: performance.now() });
   kit.show(null);
   setPhase('play');
   station();
 }
 
 function station() {
-  STATION[STATIONEN[S.station].id]();
+  if (S.modus === 'werkstatt') werkSatz();
+  else STATION[STATIONEN[S.station].id]();
   ersterFokus();
 }
 
 function weiter() {
   if (!S.fertig) return;
+  if (S.modus === 'werkstatt') {
+    if (S.sub < WERKSTATT.length - 1) { S.sub++; return station(); }
+    return beenden();
+  }
   const id = STATIONEN[S.station].id;
   if (id === 'mengen' && S.sub < S.rezept.mengen.length - 1) { S.sub++; return station(); }
   if (id === 'saetze' && S.sub < S.rezept.schritte.length - 1) { S.sub++; return station(); }
@@ -626,23 +766,30 @@ function weiter() {
 
 async function beenden() {
   const sekunden = Math.round((performance.now() - S.start) / 1000);
-  const sterne = S.fehler <= 1 ? 3 : S.fehler <= 4 ? 2 : 1;
+  const werk = S.modus === 'werkstatt';
+  const sterne = werk ? (S.fehler <= 2 ? 3 : S.fehler <= 6 ? 2 : 1) : (S.fehler <= 1 ? 3 : S.fehler <= 4 ? 2 : 1);
+  const lob = sterne === 3 ? (werk ? 'Wie ein echter Rezept-Profi!' : 'Wie ein echter Profi-Koch!') : sterne === 2 ? 'Sehr gut gemacht!' : 'Geschafft! Beim nächsten Mal klappt es noch besser.';
   $('ende-sterne').textContent = '⭐'.repeat(sterne);
-  $('ende-text').textContent = `${S.rezept.art} „${R.titel}“: ${sterne === 3 ? 'Wie ein echter Profi-Koch!' : sterne === 2 ? 'Sehr gut gemacht!' : 'Geschafft! Beim nächsten Mal klappt es noch besser.'}`;
+  $('ende-titel').textContent = werk ? 'Alle 12 Sätze sind fertig!' : 'Dein Rezept ist fertig!';
+  $('ende-text').textContent = werk ? `Satz-Werkstatt: ${lob}` : `${S.rezept.art} „${R.titel}“: ${lob}`;
+  $('ende-heft').textContent = werk ? '✍️ Schreib deine Sätze jetzt schön in dein Heft ab!' : '✍️ Schreib dein Rezept jetzt schön in dein Heft ab!';
   $('ergebnis').textContent = `Fehlversuche: ${S.fehler} · Zeit: ${sekunden} s`;
-  $('ende-blatt').innerHTML = blattHtml(true);
+  $('ende-blatt').innerHTML = werk ? werkBlattHtml(true) : blattHtml(true);
   /* Ergebnis für die Bestenliste (weniger Fehlversuche sind besser, bei Gleichstand zählt die Zeit) */
-  storage.saveScore({ points: S.fehler, seconds: sekunden });
-  /* Rezeptbuch: bestes Ergebnis je Thema */
+  const variant = werk ? 'werkstatt' : '';
+  storage.saveScore({ points: S.fehler, seconds: sekunden, ...(werk ? { variant } : {}) });
+  /* Rezeptbuch: bestes Ergebnis je Thema, Werkstatt: beste Sterne */
   const buch = ladeBuch();
-  buch[S.rezept.id] = Math.max(buch[S.rezept.id] || 0, sterne);
-  storage.saveProgress({ buch });
+  let werkstatt = ladeWerkstatt();
+  if (werk) werkstatt = Math.max(werkstatt, sterne);
+  else buch[S.rezept.id] = Math.max(buch[S.rezept.id] || 0, sterne);
+  storage.saveProgress({ buch, ...(werkstatt ? { werkstatt } : {}) });
   sound.gewonnen();
   setPhase('ende');
   kit.show('ende');
   $('rekord').textContent = '';
   try {
-    const alle = await storage.getScores();
+    const alle = await storage.getScores({ variant });
     const best = alle.reduce((b, x) => (b == null || x.points < b ? x.points : b), null);
     if (best != null) $('rekord').textContent = `🏅 Dein Rekord: ${best} Fehlversuche`;
   } catch { /* ohne Verbindung */ }
@@ -662,13 +809,17 @@ function vorlesen() {
 
 /* ---------- Eingaben ---------- */
 input.on('aktion', () => {
-  if (S.phase === 'menu') starten();
+  if (S.phase === 'menu') starten('rezept');
   else if (S.phase === 'play' && S.fertig) weiter();
 });
-document.querySelector('[data-action="start"]').addEventListener('click', starten);
+document.querySelector('[data-action="start"]').addEventListener('click', () => starten('rezept'));
+document.querySelector('[data-action="werkstatt"]').addEventListener('click', () => starten('werkstatt'));
 document.querySelector('[data-action="anderes"]').addEventListener('click', () => themaWaehlen(S.rezept.id));
 weiterBtn.addEventListener('click', weiter);
-document.querySelector('[data-action="nochmal"]').addEventListener('click', () => { themaWaehlen(S.rezept.id); starten(); });
+document.querySelector('[data-action="nochmal"]').addEventListener('click', () => {
+  if (S.modus === 'rezept') themaWaehlen(S.rezept.id);
+  starten(S.modus);
+});
 document.querySelector('[data-action="menue"]').addEventListener('click', () => { themaWaehlen(S.rezept.id); setPhase('menu'); kit.show('start'); });
 const vorleseBtn = document.querySelector('[data-action="vorlesen"]');
 vorleseBtn.hidden = !('speechSynthesis' in window);
@@ -681,9 +832,11 @@ kit.viewport.onResize(() => { view = fitCanvas(canvas); tisch = null; loop.rende
 window.SPIEL = {
   rezepte: REZEPTE,
   satzanfaenge: SATZANFAENGE,
+  werkstatt: WERKSTATT,
+  werkstattMax: WERKSTATT_MAX,
   loop,
   rezept: () => S.rezept,
-  state: () => ({ phase: S.phase, station: STATIONEN[S.station]?.id, nr: S.station, sub: S.sub, fehler: S.fehler, fertig: S.fertig, plan: [...R.plan], saetze: [...R.saetze], titel: R.titel }),
+  state: () => ({ modus: S.modus, werk: R.werk.map((x) => x.satz), phase: S.phase, station: STATIONEN[S.station]?.id, nr: S.station, sub: S.sub, fehler: S.fehler, fertig: S.fertig, plan: [...R.plan], saetze: [...R.saetze], titel: R.titel }),
   /* Thema festlegen (vor dem Start) */
   thema(id) { S.rezept = REZEPTE.find((r) => r.id === id); zeigeThema(); },
 };
