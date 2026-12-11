@@ -145,6 +145,7 @@ function startFenster() {
     b.classList.toggle('an', an);
     b.setAttribute('aria-pressed', an);
   }));
+  $('spieler-wahl').hidden = S.modus === 'zaehler';
   $('regeln-kurz').textContent = `· ${R.einstieg ? `Einstieg ${R.einstieg}` : 'ohne Einstieg'} · Straße ${R.strasse} · 3 Paare ${R.paare || '–'}`;
   const box = $('namen');
   box.querySelectorAll('input').forEach((f, i) => { S.namen[i] = f.value; });
@@ -306,6 +307,7 @@ function zeichneTisch(a) {
 /* ---------- Anzeigen ---------- */
 function zeichne() {
   if (S.phase === 'menu') return;
+  if (S.phase === 'zaehler') { zeichneZaehler(); return; }
   const a = auswertung();
   zeichneBlock(a);
   if (S.modus === 'app') zeichneTisch(a);
@@ -368,20 +370,24 @@ function setPhase(phase) {
   S.phase = phase;
   kit.setState(phase === 'menu' ? 'menu' : phase === 'fertig' ? 'end' : 'play');
   $('hud').hidden = phase === 'menu';
-  $('spiel').hidden = phase === 'menu';
+  $('spiel').hidden = phase === 'menu' || phase === 'zaehler';
+  $('zaehler').hidden = phase !== 'zaehler';
+  $('zurueck').hidden = phase === 'zaehler';
   $('spiel').classList.toggle('echt', S.modus === 'echt');
   $('tisch').hidden = phase === 'menu' || S.modus !== 'app';
   $('leiste').hidden = phase !== 'play' || S.modus !== 'echt';
-  wachBleiben(phase === 'play');
+  wachBleiben(phase === 'play' || phase === 'zaehler');
 }
 
 function starten() {
+  if (S.modus === 'zaehler') { zaehlerStarten(); return; }
   $('namen').querySelectorAll('input').forEach((f, i) => { S.namen[i] = f.value; });
   S.spieler = Array.from({ length: S.anzahl }, (_, i) => ({ name: S.namen[i].trim() || `Spieler ${i + 1}`, farbe: FARBEN[i] }));
   neuesSpiel();
 }
 
 function neuesSpiel() {
+  if (S.modus === 'zaehler') { zaehlerStarten(); return; }
   clearTimeout(endeTimer);
   S.zuege = [];
   S.zug = neuerZug();
@@ -674,6 +680,121 @@ function aufschreiben() {
   zugFertig(summe);
 }
 
+/* ---------- Nur Zähler: echte Würfel antippen, die App rechnet die Punkte eines Wurfs ---------- */
+const Z = { wuerfel: [], zug: [] };   // angetippte Würfel, Punkte der gemerkten Würfe im Zug
+
+/* Welche der angetippten Würfel zählen, und wie viele Punkte bringen sie? */
+function zaehlerPunkte() {
+  const zaehlen = new Set(wertende(Z.wuerfel));
+  return { zaehlen, punkte: zaehlen.size ? wertung(Z.wuerfel.filter((_, i) => zaehlen.has(i))) : 0 };
+}
+
+function zaehlerStarten() {
+  clearTimeout(endeTimer);
+  Z.wuerfel = [];
+  Z.zug = [];
+  kit.show(null);
+  setPhase('zaehler');
+  zeichne();
+}
+
+function zaehlerBauen() {
+  const pad = $('z-pad');
+  for (let n = 1; n <= 6; n++) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.innerHTML = wuerfelSvg(n);
+    b.dataset.augen = n;
+    b.setAttribute('aria-label', `Würfel mit ${n} dazu`);
+    b.addEventListener('click', () => zaehlerDazu(n));
+    pad.appendChild(b);
+  }
+  $('z-weg').addEventListener('click', () => { if (Z.wuerfel.length) { Z.wuerfel.pop(); sound.beep(420, 0.05, 'triangle', 0.08); zeichne(); } });
+  $('z-leeren').addEventListener('click', () => { Z.wuerfel = []; sound.beep(380, 0.06, 'triangle', 0.08); zeichne(); });
+  $('z-merken').addEventListener('click', zaehlerMerken);
+  $('z-zug-neu').addEventListener('click', () => {
+    Z.zug = [];
+    Z.wuerfel = [];
+    sound.beep(500, 0.07, 'triangle', 0.1);
+    kit.toast('🔄 Neuer Zug', 1100);
+    zeichne();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (S.phase !== 'zaehler' || fensterOffen() || kit.paused) return;
+    if (/^[1-6]$/.test(e.key)) { e.preventDefault(); zaehlerDazu(Number(e.key)); }
+    else if (e.key === 'Backspace') { e.preventDefault(); $('z-weg').click(); }
+  });
+}
+
+let zLetzte = -1;
+function zaehlerDazu(n) {
+  if (S.phase !== 'zaehler' || Z.wuerfel.length >= 6) return;
+  Z.wuerfel.push(n);
+  sound.beep(500 + n * 60, 0.04, 'square', 0.05);
+  zeichne();
+}
+
+function zaehlerMerken() {
+  const { punkte } = zaehlerPunkte();
+  if (S.phase !== 'zaehler' || !punkte) return;
+  Z.zug.push(punkte);
+  Z.wuerfel = [];
+  sound.melody([[740, 0.06], [988, 0.1]], 'sine', 0.14);
+  kit.toast(`➕ ${punkte} – Zug ${Z.zug.reduce((a, b) => a + b, 0)}`, 1300);
+  zeichne();
+}
+
+function zeichneZaehler() {
+  const { zaehlen, punkte } = zaehlerPunkte();
+  const w = Z.wuerfel;
+  const el = $('z-punkte');
+  el.textContent = String(punkte);
+  el.classList.toggle('z-niete', w.length > 0 && !punkte);
+  if (punkte !== zLetzte) { el.classList.remove('neu'); void el.offsetWidth; el.classList.add('neu'); zLetzte = punkte; }
+
+  /* Hinweis: was zählt, was nicht */
+  const h = $('z-hinweis');
+  const ohne = w.filter((_, i) => !zaehlen.has(i));
+  const c = [0, 0, 0, 0, 0, 0, 0];
+  w.forEach((x) => c[x]++);
+  let text = 'Tippe unten die Würfel an, die du gewürfelt hast.';
+  let art = '';
+  if (w.length && !punkte) { text = Z.zug.length ? '💥 Niete! Der Zug ist weg – 🔄 neuer Zug.' : '💥 Niete! Kein Würfel bringt Punkte.'; art = 'falsch'; }
+  else if (w.length === 6 && zaehlen.size === 6 && c.slice(1).every((x) => x === 1)) { text = '🤩 Straße!'; art = 'gut'; }
+  else if (w.length === 6 && zaehlen.size === 6 && R.paare && c.slice(1).filter((x) => x === 2).length === 3) { text = '🤩 3 Paare!'; art = 'gut'; }
+  else if (ohne.length) { text = `${[...new Set(ohne)].sort().join(', ')} ${ohne.length === 1 ? 'zählt' : 'zählen'} nicht.`; art = 'falsch'; }
+  else if (w.length) { text = w.length === 6 ? '🔥 Alle 6 zählen – mit allen 6 weiter!' : 'Alle Würfel zählen.'; art = 'gut'; }
+  h.textContent = text;
+  h.className = `z-hinweis ${art}`;
+
+  /* angetippte Würfel (antippen = wieder weg) */
+  const gew = $('z-gewaehlt');
+  gew.innerHTML = '';
+  w.forEach((n, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.innerHTML = wuerfelSvg(n, true);
+    b.classList.toggle('zaehlt-nicht', !zaehlen.has(i));
+    b.setAttribute('aria-label', `${n}${zaehlen.has(i) ? '' : ', zählt nicht'} – antippen zum Entfernen`);
+    b.addEventListener('click', () => { Z.wuerfel.splice(i, 1); sound.beep(420, 0.05, 'triangle', 0.08); zeichne(); });
+    gew.appendChild(b);
+  });
+  for (let i = w.length; i < 6; i++) gew.insertAdjacentHTML('beforeend', '<span class="platz" aria-hidden="true"></span>');
+
+  /* Zug: gemerkte Würfe zusammen */
+  const summe = Z.zug.reduce((a, b) => a + b, 0);
+  $('z-zug').textContent = summe;
+  $('z-verlauf').textContent = Z.zug.length ? Z.zug.map((p) => `+${p}`).join(' ') : '➕ zählt Würfe zusammen';
+  $('z-zug-neu').disabled = !Z.zug.length && !w.length;
+
+  $('z-pad').querySelectorAll('button').forEach((b) => { b.disabled = w.length >= 6; });
+  $('z-weg').disabled = !w.length;
+  $('z-leeren').disabled = !w.length;
+  $('z-merken').disabled = !punkte;
+  $('z-merken-text').textContent = punkte ? `+${punkte} → ${summe + punkte}` : w.length ? 'Niete' : 'erst antippen';
+  $('status').textContent = '🧮 Zähler';
+}
+
 /* ---------- Punkte-Tabelle ---------- */
 let tabelleZurueck = null;
 function zeigeTabelle() {
@@ -755,6 +876,7 @@ $('block-liste').addEventListener('click', (e) => {
 });
 const fensterOffen = () => [...document.querySelectorAll('[data-screen]')].some((s) => !s.hidden);
 input.on('aktion', () => {
+  if (S.phase === 'zaehler' && !fensterOffen() && !kit.paused) { zaehlerMerken(); return; }
   if (fensterOffen() || kit.paused || S.modus !== 'app' || S.phase !== 'play') return;
   if (S.zug.niete) nieteWeiter(); else wuerfeln();
 });
@@ -764,6 +886,7 @@ document.addEventListener('keydown', (e) => {
   if (/^[1-6]$/.test(e.key) && S.zug?.wurf && Number(e.key) <= S.zug.wuerfel.length) antippen(Number(e.key) - 1);
 });
 tastenBauen();
+zaehlerBauen();
 
 /* Zugang für den Durchspiel-Test (tools/spieltests/zehntausend.js) – ändert nichts am Spiel */
 window.SPIEL = {
@@ -793,6 +916,7 @@ window.SPIEL = {
     $('niete').hidden = true;
     nachWurf();
   },
+  zaehler: () => ({ wuerfel: [...Z.wuerfel], punkte: zaehlerPunkte().punkte, zug: Z.zug.reduce((a, b) => a + b, 0), wuerfe: [...Z.zug] }),
   /* nächsten Wurf festlegen (statt Zufall) */
   naechsterWurf: (w) => { testWuerfe.push([...w]); },
   /* Zug eintragen (Punkte für den, der dran ist) */

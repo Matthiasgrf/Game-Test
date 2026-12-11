@@ -223,4 +223,68 @@ export default async function (t) {
     t.check(`${size}: „Nochmal spielen“ – leerer Block, gleiche Namen`, s3.phase === 'play' && s3.zuege.length === 0 && JSON.stringify(s3.namen) === JSON.stringify(namen));
     await page.close();
   }
+
+  /* Nur Zähler: echte Würfel antippen, die App rechnet die Punkte eines Wurfs – ohne Spieler und Block */
+  for (const [size, options] of [['handy-zaehler', t.PHONE], ['handy-quer-zaehler', t.PHONE_QUER], ['computer-zaehler', t.DESK]]) {
+    const page = await t.newPage(options);
+    await page.goto(t.url, { waitUntil: 'load' });
+    const game = await t.frame(page);
+    await game.waitForFunction(() => window.SPIEL);
+    await game.click('#modus [data-modus="zaehler"]');
+    t.check(`${size}: ohne Anzahl und Namen`, await game.locator('#spieler-wahl').isHidden());
+    await game.click('[data-action="start"]');
+    await game.waitForSelector('#zaehler', { state: 'visible' });
+    t.check(`${size}: kein Block, kein Würfeltisch`, await game.locator('#spiel').isHidden());
+    t.check(`${size}: Leiste mit Pause und Alle Spiele`, await game.locator('.gt-bar [aria-label="Pause"]').isVisible() && await game.locator('.gt-bar a[href="../../#/"][target="_top"]').isVisible());
+    const passt = await game.evaluate(() => [...document.querySelectorAll('.z-blatt, .z-tisch, .z-pad button, .z-knoepfe .gt-btn')]
+      .every((e) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight + 1 && r.left >= 0 && r.right <= innerWidth + 1; }));
+    t.check(`${size}: Zähler passt in den Bildschirm`, passt);
+    const wb = await game.locator('#z-pad button').first().boundingBox();
+    t.check(`${size}: Würfel zum Antippen groß genug`, wb.width >= 56, `${Math.round(wb.width)} px`);
+    const tippe = async (...w) => { for (const n of w) { if (size === 'computer-zaehler') await page.keyboard.press(String(n)); else await game.click(`#z-pad [data-augen="${n}"]`); } };
+    const z = () => game.evaluate(() => SPIEL.zaehler());
+    /* Wurf: 1, 1, 1, 5, 2, 3 → 1050, die 2 und 3 zählen nicht */
+    await tippe(1, 1, 1, 5, 2, 3);
+    let st = await z();
+    t.check(`${size}: 1-1-1-5 = 1050, 2 und 3 zählen nicht`, st.punkte === 1050 && (await game.textContent('#z-punkte')) === '1050'
+      && (await game.locator('#z-gewaehlt .zaehlt-nicht').count()) === 2 && (await game.textContent('#z-hinweis')).includes('zählen nicht'), JSON.stringify(st));
+    t.check(`${size}: höchstens 6 Würfel`, await game.locator('#z-pad button').first().isDisabled());
+    await t.shot(page, `zaehler-${size}`);
+    /* angetippten Würfel wieder weg */
+    await game.click('#z-gewaehlt button:nth-child(5)');
+    st = await z();
+    t.check(`${size}: Würfel antippen = wieder weg`, st.wuerfel.length === 5 && st.punkte === 1050);
+    /* zum Zug merken, nächster Wurf: Straße */
+    await game.click('#z-merken');
+    st = await z();
+    t.check(`${size}: 1050 im Zug, Wurf leer`, st.zug === 1050 && st.wuerfel.length === 0 && (await game.textContent('#z-zug')) === '1050');
+    await tippe(6, 2, 4, 1, 3, 5);
+    t.check(`${size}: Straße = 2000`, (await z()).punkte === 2000 && (await game.textContent('#z-hinweis')).includes('Straße'));
+    await game.click('#z-weg');
+    t.check(`${size}: ⌫ nimmt den letzten Würfel weg (1-2-4-6-3: nur die 1 = 100)`, (await z()).punkte === 100);
+    /* Niete */
+    await game.click('#z-leeren');
+    await tippe(2, 3, 4, 6);
+    st = await z();
+    if (size === 'handy-zaehler') await t.shot(page, `zaehler-niete-${size}`);
+    t.check(`${size}: Niete wird angezeigt, „Zum Zug“ gesperrt`, st.punkte === 0 && (await game.textContent('#z-hinweis')).includes('Niete') && await game.locator('#z-merken').isDisabled());
+    /* 4 gleiche, 3 Paare */
+    await game.click('#z-leeren');
+    await tippe(4, 4, 4, 4);
+    t.check(`${size}: 4 × 4 = 800`, (await z()).punkte === 800);
+    await game.click('#z-leeren');
+    await tippe(2, 2, 3, 3, 6, 6);
+    t.check(`${size}: 3 Paare = 1500`, (await z()).punkte === 1500);
+    /* neuer Zug */
+    await game.click('#z-zug-neu');
+    st = await z();
+    t.check(`${size}: 🔄 setzt Zug und Wurf auf 0`, st.zug === 0 && st.wuerfel.length === 0);
+    /* Pause, Neues Spiel → Start */
+    await game.click('.gt-bar [aria-label="Pause"]');
+    await game.locator('[data-gt="pause"] button', { hasText: 'Neues Spiel' }).click();
+    await game.click('[data-action="neu-andere"]');
+    t.check(`${size}: zurück zum Start`, await game.locator('[data-screen="start"]').isVisible() && await game.locator('#zaehler').isHidden());
+    t.check(`${size}: nichts gespeichert`, page.scores.length === 0 && Object.keys(page.states || {}).length === 0);
+    await page.close();
+  }
 }

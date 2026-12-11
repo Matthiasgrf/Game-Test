@@ -187,6 +187,75 @@ button.eintrag:focus-visible { outline: 3px solid var(--gt-ink); outline-offset:
 .niete .knall { animation: knall .5s ease-out; }
 @keyframes knall { 0% { transform: scale(.3); opacity: 0; } 70% { transform: scale(1.15); opacity: 1; } }
 
+/* ---------- Nur Zähler ---------- */
+.zaehler {
+  position: absolute; z-index: 10; left: var(--gt-left); right: var(--gt-right);
+  top: var(--top-space); bottom: var(--gt-bottom);
+  display: flex; flex-direction: column; gap: 10px; margin: 0 auto; max-width: 620px;
+}
+.zaehler[hidden] { display: none; }
+.z-blatt {
+  flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 4px; padding: 10px 12px; text-align: center; overflow: hidden;
+  background: linear-gradient(rgba(255, 255, 255, .6), rgba(255, 255, 255, 0) 40%), linear-gradient(var(--paper), var(--paper-2));
+  border-radius: 16px; box-shadow: 0 10px 26px rgba(0, 0, 0, .45), 0 2px 0 rgba(255, 255, 255, .7) inset;
+}
+.z-titel { margin: 0; font-weight: 900; font-size: 15px; color: var(--gt-ink-soft); text-transform: uppercase; letter-spacing: .06em; }
+.z-punkte {
+  display: block; pointer-events: none; font-family: "Segoe Print", "Bradley Hand", "Comic Sans MS", var(--gt-font); font-size: clamp(56px, 20vmin, 120px); line-height: 1;
+  font-weight: 900; color: var(--ink-pen); font-variant-numeric: tabular-nums;
+}
+.z-punkte.neu { animation: z-neu .35s ease-out; }
+@keyframes z-neu { 0% { transform: scale(1.18); opacity: .4; } 100% { transform: none; opacity: 1; } }
+.z-punkte.z-niete { color: var(--strike); }
+.z-hinweis { margin: 0; min-height: 22px; font-weight: 800; font-size: 16px; color: var(--gt-ink-soft); }
+.z-hinweis.gut { color: #2b8a3e; }
+.z-hinweis.falsch { color: var(--strike); }
+.z-gewaehlt { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; min-height: 52px; margin: 2px 0; }
+.z-gewaehlt button { all: unset; box-sizing: border-box; cursor: pointer; position: relative; width: 48px; height: 48px; border-radius: 22%; }
+.z-gewaehlt button svg { width: 100%; height: 100%; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .3)); }
+.z-gewaehlt button.zaehlt-nicht { opacity: .4; }
+.z-gewaehlt button.zaehlt-nicht::after { content: ""; position: absolute; left: -2px; right: -2px; top: 50%; height: 4px; border-radius: 2px; background: var(--strike); transform: rotate(-20deg); }
+.z-gewaehlt button:focus-visible { outline: 3px solid var(--gt-ink); outline-offset: 2px; }
+.z-gewaehlt .platz { width: 48px; height: 48px; border-radius: 22%; border: 2px dashed var(--line-strong); }
+.z-zug { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 4px; padding-top: 8px; border-top: 2px dashed var(--line); width: 100%; }
+.z-zug-text { font-weight: 900; font-size: 20px; }
+.z-zug-text b { color: var(--ink-pen); font-variant-numeric: tabular-nums; }
+.z-verlauf { font-size: 14px; font-weight: 800; color: #2b8a3e; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#z-zug-neu { width: 48px; height: 48px; min-height: 48px; font-size: 20px; }
+#z-zug-neu:disabled { opacity: .4; }
+.z-tisch {
+  flex: none; display: flex; flex-direction: column; gap: 10px; padding: 12px;
+  border-radius: 22px; background: radial-gradient(ellipse at 50% 30%, rgba(255, 255, 255, .1), transparent 70%), linear-gradient(#2a7a52, #155c3c);
+  box-shadow: inset 0 3px 12px rgba(0, 0, 0, .55), 0 8px 20px rgba(0, 0, 0, .45); border: 5px solid #7a4a22;
+}
+.z-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; justify-items: center; }
+.z-pad button {
+  all: unset; box-sizing: border-box; cursor: pointer; width: 100%; max-width: var(--zsize, 92px); aspect-ratio: 1; border-radius: 22%;
+  background: linear-gradient(145deg, #ffffff, #e7e3dc);
+  box-shadow: inset -3px -4px 0 rgba(0, 0, 0, .13), inset 2px 2px 0 rgba(255, 255, 255, .9), 0 6px 9px rgba(0, 0, 0, .45);
+  transition: transform var(--gt-fast);
+}
+.z-pad button svg { width: 100%; height: 100%; }
+.z-pad button:active { transform: scale(.9); }
+.z-pad button:disabled { opacity: .45; cursor: default; }
+.z-pad button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.z-knoepfe { display: grid; grid-template-columns: 64px 1fr 1.4fr; gap: 8px; }
+.z-knoepfe .gt-btn { margin: 0; min-height: 58px; padding: 6px 8px; font-size: 18px; line-height: 1.1; flex-direction: column; gap: 0; }
+.z-knoepfe .gt-btn small { font-size: 12px; font-weight: 800; opacity: .95; }
+.z-knoepfe .gt-btn:disabled { opacity: .5; filter: grayscale(.4); }
+@media (min-aspect-ratio: 6/5) {
+  .zaehler { flex-direction: row; max-width: 1080px; }
+  .z-blatt { flex: 1 1 0; }
+  .z-tisch { flex: 1 1 0; justify-content: center; }
+  .z-pad { --zsize: 100px; }
+}
+@media (min-aspect-ratio: 6/5) and (max-height: 500px) {
+  .z-pad { gap: 8px; --zsize: min(84px, calc((var(--gt-vh) - 230px) / 2)); }
+  .z-gewaehlt button, .z-gewaehlt .platz { width: 40px; height: 40px; }
+  .z-gewaehlt { min-height: 42px; }
+}
+
 /* ---------- Fenster ---------- */
 .gt-card { max-width: 540px; }
 .frage { margin: 10px 0 2px; font-weight: 900; font-size: 17px; text-align: left; }
@@ -206,6 +275,7 @@ button.eintrag:focus-visible { outline: 3px solid var(--gt-ink); outline-offset:
 @media (min-width: 480px) { .namen { grid-template-columns: 1fr 1fr; } }
 .modus { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 6px 0 8px; }
 .modus .gt-option { font-size: 17px; line-height: 1.2; }
+.modus .gt-option.breit { grid-column: 1 / -1; }
 .modus small, .regel-wahl small { display: block; font-size: 12px; font-weight: 700; color: var(--gt-ink-soft); }
 details.hausregeln { margin: 8px 0 4px; text-align: left; border-radius: 16px; background: #f6f3ec; border: 2px solid #e6dfcf; padding: 2px 10px; }
 details.hausregeln summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 6px; font-weight: 900; font-size: 16px; }
@@ -265,7 +335,7 @@ details.hausregeln summary small { font-weight: 700; color: var(--gt-ink-soft); 
 .konfetti i { position: absolute; top: -20px; width: 10px; height: 16px; border-radius: 3px; animation: fallen 2.6s linear forwards; }
 @keyframes fallen { to { transform: translateY(calc(var(--gt-vh) + 40px)) rotate(720deg); } }
 @media (prefers-reduced-motion: reduce) {
-  .eintrag.neu b, .wuerfel.rollt, .konfetti i, .niete .knall { animation: none; }
+  .z-punkte.neu, .eintrag.neu b, .wuerfel.rollt, .konfetti i, .niete .knall { animation: none; }
   .konfetti { display: none; }
 }
 </style>
@@ -300,6 +370,29 @@ details.hausregeln summary small { font-weight: 700; color: var(--gt-ink-soft); 
       <button type="button" class="gt-btn gt-alt" id="niete-knopf">💥 Niete</button>
     </div>
   </main>
+
+  <!-- Nur Zähler: echte Würfel antippen, die App rechnet die Punkte eines Wurfs -->
+  <section class="zaehler" id="zaehler" aria-label="Zähler" hidden>
+    <div class="z-blatt">
+      <p class="z-titel">Dieser Wurf</p>
+      <b class="z-punkte" id="z-punkte" aria-live="polite">0</b>
+      <p class="z-hinweis" id="z-hinweis"></p>
+      <div class="z-gewaehlt" id="z-gewaehlt" aria-label="Angetippte Würfel"></div>
+      <div class="z-zug">
+        <span class="z-zug-text">Zug <b id="z-zug">0</b></span>
+        <span class="z-verlauf" id="z-verlauf"></span>
+        <button type="button" class="gt-icon" id="z-zug-neu" aria-label="Neuer Zug" title="Zug auf 0 setzen">🔄</button>
+      </div>
+    </div>
+    <div class="z-tisch">
+      <div class="z-pad" id="z-pad" role="group" aria-label="Würfel antippen"></div>
+      <div class="z-knoepfe">
+        <button type="button" class="gt-btn gt-alt" id="z-weg" aria-label="Letzten Würfel weg">⌫</button>
+        <button type="button" class="gt-btn gt-alt" id="z-leeren">🗑 Leeren</button>
+        <button type="button" class="gt-btn" id="z-merken">➕ Zum Zug<small id="z-merken-text"></small></button>
+      </div>
+    </div>
+  </section>
 </div>
 
 <!-- Anzeigen oben links: Rückgängig, Punkte-Tabelle und wer dran ist (oben rechts liegt die Leiste des Kits) -->
@@ -314,6 +407,7 @@ details.hausregeln summary small { font-weight: 700; color: var(--gt-ink-soft); 
     <div class="gt-emoji" aria-hidden="true">🎲🎲🎲</div>
     <h1>10000</h1>
     <p>Würfeln, rauslegen, mutig sein! Wer zuerst 10000 Punkte hat, gewinnt.</p>
+    <div id="spieler-wahl">
     <p class="frage">Wie viele spielen mit?</p>
     <div class="anzahl" id="anzahl" role="group" aria-label="Anzahl Spieler">
       <button type="button" class="gt-option" data-n="1">1</button>
@@ -325,10 +419,12 @@ details.hausregeln summary small { font-weight: 700; color: var(--gt-ink-soft); 
     </div>
     <p class="frage">Wie heißt ihr?</p>
     <div class="namen" id="namen"></div>
+    </div>
     <p class="frage">Womit würfelt ihr?</p>
     <div class="modus" id="modus" role="group" aria-label="Würfel">
       <button type="button" class="gt-option" data-modus="echt">✋ Echte Würfel<small>Ihr tragt die Punkte ein</small></button>
       <button type="button" class="gt-option" data-modus="app">📱 In der App<small>Antippen zum Rauslegen</small></button>
+      <button type="button" class="gt-option breit" data-modus="zaehler">🧮 Nur Zähler<small>Echte Würfel antippen – die App rechnet die Punkte eines Wurfs aus, ohne Block</small></button>
     </div>
     <details class="hausregeln" id="hausregeln">
       <summary>⚙️ Hausregeln <small id="regeln-kurz"></small></summary>

@@ -9,6 +9,7 @@ App. Der Block rechnet alles aus, zeigt, wer vorne liegt, und am Ende die Rangli
 1. **Start:** Anzahl wählen (1 bis 6), Namen eintippen (leer = „Spieler 1“ …), dann „Womit würfelt ihr?“:
    - **✋ Echte Würfel:** Man würfelt am Tisch. Unten „✏️ Punkte eintragen“ öffnet ein Zahlenfeld, „💥 Niete“ trägt 0 ein.
    - **📱 In der App:** 6 Würfel auf einem grünen Würfeltisch (hochkant unter dem Block, quer rechts daneben).
+   - **🧮 Nur Zähler:** ohne Spieler und ohne Block (siehe unten). Anzahl und Namen werden dann nicht abgefragt.
    - **⚙️ Hausregeln** (aufklappen, werden auf dem Gerät gemerkt): Einstieg ohne / 350 / 500, Straße 1500 / 2000,
      3 Paare zählen nicht / 1500. Standard: ohne Einstieg, Straße 2000, 3 Paare 1500.
 2. **Block:** eine Spalte je Spieler mit Gesamtpunkten, Balken bis 10000 und 👑 für den, der vorne liegt; darunter
@@ -34,6 +35,19 @@ App. Der Block rechnet alles aus, zeigt, wer vorne liegt, und am Ende die Rangli
 - Sind alle 6 Würfel rausgelegt, geht es mit allen 6 weiter (🔥).
 - Punkte zählen nur innerhalb eines Wurfs (3 gleiche aus zwei Würfen sind kein Dreier).
 - Mit Einstieg zählt erst ein Zug mit mindestens 350 bzw. 500 Punkten (🔒 im Kopf des Blocks, bis man drin ist).
+
+## Nur Zähler
+
+Für alle, die mit echten Würfeln spielen und die Punkte selbst aufschreiben (oder im Kopf behalten) – die App rechnet
+nur die Punkte eines Wurfs aus.
+
+- Unten auf dem Würfeltisch die gewürfelten Augen antippen (1 bis 6, höchstens 6 Würfel). Oben steht groß, was der
+  Wurf bringt. Würfel, die nicht zählen, sind durchgestrichen („2, 3 zählen nicht.“); bringt keiner Punkte: 💥 Niete.
+  Straße, 3 Paare, 4/5/6 gleiche und die Hausregeln werden erkannt.
+- Oben angetippte Würfel antippen = wieder weg, ⌫ = letzten weg, 🗑 Leeren = neuer Wurf.
+- Optional: „➕ Zum Zug“ merkt sich die Punkte des Wurfs und zählt die Würfe eines Zugs zusammen („Zug 1150 · +1000
+  +150“), 🔄 setzt den Zug auf 0. Es gibt keinen Block, keine Spieler und keinen Gesamtstand.
+- Computer: Tasten 1–6 = Würfel antippen, Rücktaste = letzten weg, Leertaste/Enter = Zum Zug.
 
 ## Bedienung
 
