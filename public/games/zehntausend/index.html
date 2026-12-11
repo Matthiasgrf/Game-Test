@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<script src="../shared/zoom-schutz.js"></script>
+<script src="../shared/game-test.js"></script>
+<link rel="stylesheet" href="../shared/kit/theme.css">
+<title>10000</title>
+<style>
+/* 10000 – Würfelspiel mit 6 Würfeln für 1–6 Spieler (echte Würfel oder Würfel in der App).
+   Aufbau nach docs/GAME_STANDARD.md: Spieltisch (Filz) bildschirmfüllend in .gt-stage, darauf der Block als
+   Papier. Hochkant: Block oben, Würfeltisch bzw. Eintragen-Knopf unten; quer: nebeneinander.
+   Leiste, Pause und Fenster aus dem Kit, eigenes Aussehen nur über Variablen und Block/Tisch. */
+:root {
+  --gt-sky-1: #a8323f;
+  --gt-sky-2: #5c1420;
+  --gt-backdrop: rgba(40, 6, 12, .55);
+  --paper: #fffdf6;
+  --paper-2: #f7f1e1;
+  --line: #e7dcc3;
+  --line-strong: #cbb98f;
+  --ink-pen: #1b3a8a;          /* „Kugelschreiber“ für eingetragene Zahlen */
+  --strike: #c2410c;
+  --dran: rgba(255, 178, 63, .22);
+  --p0: #e8590c; --p1: #1c7ed6; --p2: #2f9e44; --p3: #9c36b5; --p4: #0c8599; --p5: #c2255c;
+  --top-space: calc(var(--gt-top) + 58px);
+  --wsize: 56px;
+  --spalte: 64px;
+}
+
+/* ---------- Spieltisch ---------- */
+.gt-stage {
+  background:
+    radial-gradient(ellipse 90% 70% at 50% 35%, rgba(255, 255, 255, .12), transparent 70%),
+    repeating-linear-gradient(45deg, rgba(0, 0, 0, .035) 0 2px, transparent 2px 5px),
+    repeating-linear-gradient(-45deg, rgba(255, 255, 255, .03) 0 2px, transparent 2px 6px),
+    radial-gradient(ellipse at 50% 40%, #a3303d, #6e1824 65%, #3d0b13);
+}
+.gt-stage::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  box-shadow: inset 0 0 60px rgba(0, 0, 0, .45), inset 0 0 0 6px rgba(70, 40, 15, .6);
+}
+
+/* ---------- Anzeigen oben links ---------- */
+.gt-hud { max-width: calc(100% - var(--gt-left) - var(--gt-right) - var(--gt-bar-space)); flex-wrap: nowrap; }
+.gt-hud .gt-icon { pointer-events: auto; flex: none; }
+.gt-hud .gt-icon:disabled { opacity: .45; }
+#status { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; font-size: 16px; }
+#status button { all: unset; cursor: pointer; }
+@media (max-width: 519px) { #tabelle-knopf { display: none; } }   /* schmal: Punkte-Tabelle im Pause-Fenster */
+.dot { display: inline-block; width: .7em; height: .7em; border-radius: 50%; margin-right: .3em; vertical-align: baseline;
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .2); flex: none; }
+
+/* ---------- Spielfläche: Block + Tisch ---------- */
+.spiel {
+  position: absolute; z-index: 10; left: var(--gt-left); right: var(--gt-right);
+  top: var(--top-space); bottom: var(--gt-bottom);
+  display: flex; flex-direction: column; gap: 8px; margin: 0 auto; max-width: 760px;
+}
+@media (min-aspect-ratio: 6/5) {
+  .spiel { flex-direction: row; max-width: 1180px; }
+  .spiel .block { flex: 1 1 0; }
+  .spiel .tisch { flex: 1.15 1 0; }
+  .spiel.echt { flex-direction: column; max-width: 860px; }
+}
+
+/* ---------- Der Block ---------- */
+.block {
+  position: relative; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column;
+  background:
+    linear-gradient(rgba(255, 255, 255, .6), rgba(255, 255, 255, 0) 40%),
+    linear-gradient(var(--paper), var(--paper-2));
+  border-radius: 16px; overflow: hidden;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .45), 0 2px 0 rgba(255, 255, 255, .7) inset;
+}
+.zeile { display: grid; grid-template-columns: 38px repeat(var(--n, 2), minmax(0, 1fr)); }
+.block-kopf { flex: none; border-bottom: 2px solid var(--line-strong); background: rgba(255, 255, 255, .55); }
+.block-liste {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y;
+  background: repeating-linear-gradient(transparent 0 calc(var(--row-h, 42px) - 1px), var(--line) calc(var(--row-h, 42px) - 1px) var(--row-h, 42px));
+}
+.block-liste .zeile { height: var(--row-h, 42px); }
+.nr { display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; color: var(--gt-ink-soft); }
+.kopf {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 1px; padding: 8px 3px 6px; min-width: 0; border-left: 1px solid var(--line);
+}
+.kopf::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 5px; background: var(--farbe); }
+.kopf .wer { max-width: 100%; font-weight: 900; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kopf .summe { font-weight: 900; font-size: 22px; line-height: 1.05; font-variant-numeric: tabular-nums; color: var(--ink-pen); }
+.kopf .balken { width: 86%; height: 6px; border-radius: 3px; background: rgba(0, 0, 0, .1); overflow: hidden; margin-top: 2px; }
+.kopf .balken i { display: block; height: 100%; width: var(--stand, 0%); background: linear-gradient(90deg, var(--farbe), #ffd43b); border-radius: 3px; transition: width .5s; }
+.kopf .schloss { font-size: 11px; font-weight: 800; color: var(--gt-ink-soft); white-space: nowrap; }
+.kopf.dran { background: linear-gradient(var(--dran), rgba(255, 178, 63, .35)); }
+.kopf.dran .wer::before { content: "👉 "; }
+.kopf.vorne::after { content: "👑"; position: absolute; top: 7px; right: 4px; font-size: 14px; line-height: 1; }
+.block.schmal .kopf .wer { font-size: 12px; }
+.block.schmal .kopf .summe { font-size: 18px; }
+
+.eintrag {
+  all: unset; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-width: 0; border-left: 1px solid var(--line); line-height: 1; position: relative;
+  font-family: "Segoe Print", "Bradley Hand", "Comic Sans MS", var(--gt-font); color: var(--ink-pen);
+}
+button.eintrag { cursor: pointer; }
+button.eintrag:active { background: rgba(255, 178, 63, .45); }
+button.eintrag:focus-visible { outline: 3px solid var(--gt-ink); outline-offset: -3px; }
+.eintrag b { font-size: min(19px, calc(var(--row-h, 42px) * .46)); font-weight: 900; font-variant-numeric: tabular-nums; }
+.eintrag small { font-family: var(--gt-font); font-size: 11px; font-weight: 800; color: #2b8a3e; }
+.eintrag small.minus { color: var(--strike); }
+.eintrag.dran { background: var(--dran); }
+.eintrag.dran::after { content: ""; position: absolute; inset: 4px 5px; border: 2px dashed rgba(232, 89, 12, .4); border-radius: 9px; }
+.eintrag.vorschau b { color: rgba(27, 58, 138, .5); font-style: italic; }
+.eintrag.neu b { animation: eintrag-neu .5s ease-out; display: inline-block; }
+@keyframes eintrag-neu { 0% { transform: scale(1.6); opacity: 0; } 60% { transform: scale(.92); opacity: 1; } }
+@media (hover: hover) and (pointer: fine) { button.eintrag:hover { background: rgba(255, 178, 63, .3); } }
+
+/* ---------- Echte Würfel: Eintragen unten ---------- */
+.leiste { flex: none; display: flex; gap: 8px; justify-content: center; }
+.leiste .gt-btn { margin: 0; min-height: 60px; font-size: 20px; }
+#eintragen-knopf { flex: 1 1 auto; min-width: 0; max-width: 440px; flex-direction: column; gap: 0; line-height: 1.1; }
+#eintragen-knopf small { max-width: 100%; font-size: 13px; font-weight: 800; opacity: .95; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#niete-knopf { flex: none; }
+
+/* ---------- Würfel in der App: Tisch ---------- */
+.tisch {
+  position: relative; flex: none; display: flex; flex-direction: column; gap: 6px; padding: 8px 10px 10px; min-height: 0;
+  border-radius: 22px; background:
+    radial-gradient(ellipse at 50% 30%, rgba(255, 255, 255, .1), transparent 70%),
+    linear-gradient(#2a7a52, #155c3c);
+  box-shadow: inset 0 3px 12px rgba(0, 0, 0, .55), 0 8px 20px rgba(0, 0, 0, .45); border: 5px solid #7a4a22;
+  outline: 2px solid rgba(255, 210, 150, .35); outline-offset: -9px;
+}
+.zug-info { display: flex; align-items: center; gap: 8px; min-height: 40px; color: #fff; }
+.zug-info .zug { flex: none; padding: 4px 12px; border-radius: 14px; background: rgba(0, 0, 0, .3); font-weight: 900; font-size: 20px; font-variant-numeric: tabular-nums; }
+.zug-info .zug small { font-size: 12px; font-weight: 800; opacity: .85; margin-right: 4px; }
+.zug-info .hinweis { flex: 1 1 auto; min-width: 0; font-weight: 800; font-size: 15px; line-height: 1.15; text-shadow: 0 1px 2px rgba(0, 0, 0, .5); }
+.zug-info .hinweis.gut { color: #b2f2bb; }
+.zug-info .hinweis.falsch { color: #ffc9c9; }
+#alle { flex: none; width: 48px; height: 48px; min-height: 48px; font-size: 20px; }
+.rausgelegt { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 34px; }
+.rausgelegt:empty::before { content: "Rausgelegt: noch nichts"; color: rgba(255, 255, 255, .55); font-size: 13px; font-weight: 700; }
+.gruppe { display: flex; align-items: center; gap: 2px; padding: 2px 6px 2px 3px; border-radius: 10px; background: rgba(0, 0, 0, .25); }
+.gruppe svg { width: 26px; height: 26px; }
+.gruppe.feuer { padding-left: 8px; }
+.gruppe span { color: #ffe066; font-weight: 900; font-size: 13px; margin-left: 3px; }
+.wurf-feld {
+  position: relative; flex: 1 1 auto; min-height: 0; display: flex; flex-wrap: wrap; align-content: center; justify-content: center;
+  gap: 12px 10px; padding: 14px 0 10px;
+}
+.wuerfel {
+  all: unset; box-sizing: border-box; position: relative; flex: none; width: var(--wsize); aspect-ratio: 1;
+  border-radius: 22%; cursor: pointer; display: flex;
+  background: linear-gradient(145deg, #ffffff, #e7e3dc);
+  box-shadow: inset -3px -4px 0 rgba(0, 0, 0, .13), inset 2px 2px 0 rgba(255, 255, 255, .9), 0 6px 9px rgba(0, 0, 0, .45);
+  transform: translate(var(--dx, 0), var(--dy, 0)) rotate(var(--rot, 0deg));
+  transition: transform var(--gt-fast), box-shadow var(--gt-fast);
+}
+.wuerfel svg { width: 100%; height: 100%; }
+.wuerfel.offen { background: linear-gradient(145deg, rgba(255, 255, 255, .3), rgba(255, 255, 255, .12)); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .35); cursor: default; }
+.wuerfel.raus { transform: translateY(-8px); box-shadow: 0 0 0 4px var(--gt-accent), 0 12px 14px rgba(0, 0, 0, .45); }
+.wuerfel.raus::after {
+  content: "raus"; position: absolute; left: 50%; bottom: -5px; transform: translate(-50%, 50%);
+  padding: 1px 7px; border-radius: 8px; background: var(--gt-accent); color: #fff; font-size: 11px; font-weight: 900;
+}
+.wuerfel.wertet:not(.raus) { box-shadow: inset -3px -4px 0 rgba(0, 0, 0, .13), inset 2px 2px 0 rgba(255, 255, 255, .9), 0 6px 9px rgba(0, 0, 0, .45), 0 0 0 3px rgba(255, 224, 102, .55); }
+.wuerfel.rollt { animation: rollen .5s ease-out; }
+.wuerfel:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+@keyframes rollen {
+  0% { transform: translateY(-22px) rotate(-220deg) scale(.8); }
+  60% { transform: translateY(4px) rotate(16deg); }
+  100% { transform: translate(var(--dx, 0), var(--dy, 0)) rotate(var(--rot, 0deg)); }
+}
+.tisch-knoepfe { flex: none; display: flex; gap: 8px; }
+.tisch-knoepfe .gt-btn { flex: 1 1 0; margin: 0; min-height: 58px; padding: 6px 8px; font-size: 18px; line-height: 1.1; flex-direction: column; gap: 0; }
+.tisch-knoepfe .gt-btn small { font-size: 12px; font-weight: 800; opacity: .95; }
+.tisch-knoepfe .gt-btn:disabled { opacity: .5; filter: grayscale(.4); }
+.niete {
+  position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 8px; padding: 12px; border-radius: 16px; background: rgba(40, 6, 12, .72); color: #fff; text-align: center;
+}
+.niete[hidden] { display: none; }
+.niete b { font-size: 34px; }
+.niete p { margin: 0; font-weight: 800; font-size: 17px; max-width: 360px; }
+.niete .gt-btn { margin: 4px 0 0; }
+.niete .knall { animation: knall .5s ease-out; }
+@keyframes knall { 0% { transform: scale(.3); opacity: 0; } 70% { transform: scale(1.15); opacity: 1; } }
+
+/* ---------- Fenster ---------- */
+.gt-card { max-width: 540px; }
+.frage { margin: 10px 0 2px; font-weight: 900; font-size: 17px; text-align: left; }
+.anzahl { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin: 6px 0 12px; }
+.anzahl .gt-option, .modus .gt-option, .regel-wahl .gt-option { margin: 0; padding: 8px 4px; }
+.anzahl .gt-option { font-size: 22px; }
+.gt-option.an { background: #fff1d6; border-color: var(--gt-primary-2); box-shadow: 0 0 0 2px var(--gt-primary-2) inset; }
+.namen { display: grid; gap: 8px; margin: 6px 0 12px; }
+.namen label { display: flex; align-items: center; gap: 8px; font-weight: 800; min-width: 0; }
+.namen input {
+  flex: 1; width: 100%; min-width: 0; min-height: var(--gt-tap); padding: 8px 12px; font: inherit; font-size: 18px; font-weight: 800;
+  color: var(--gt-ink); border-radius: 14px; border: 3px solid var(--gt-option-border); background: var(--gt-option-bg);
+  -webkit-user-select: text; user-select: text;
+}
+.namen input:focus { outline: none; border-color: var(--gt-secondary-1); background: #fff; }
+.namen .dot { width: 18px; height: 18px; margin: 0; }
+@media (min-width: 480px) { .namen { grid-template-columns: 1fr 1fr; } }
+.modus { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 6px 0 8px; }
+.modus .gt-option { font-size: 17px; line-height: 1.2; }
+.modus small, .regel-wahl small { display: block; font-size: 12px; font-weight: 700; color: var(--gt-ink-soft); }
+details.hausregeln { margin: 8px 0 4px; text-align: left; border-radius: 16px; background: #f6f3ec; border: 2px solid #e6dfcf; padding: 2px 10px; }
+details.hausregeln summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 6px; font-weight: 900; font-size: 16px; }
+details.hausregeln summary small { font-weight: 700; color: var(--gt-ink-soft); font-size: 13px; }
+.regel-wahl { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin: 2px 0 8px; }
+.regel-wahl.zwei { grid-template-columns: 1fr 1fr; }
+.regel-wahl .gt-option { font-size: 16px; line-height: 1.15; }
+.regel-name { margin: 6px 0 2px; font-weight: 800; font-size: 14px; }
+.gt-btn.klein { font-size: 16px; padding: 8px 16px; }
+
+/* Punkte eintragen (echte Würfel) */
+.tasten-card { max-width: 420px; }
+.tasten-card h2 { margin: 2px 0 2px; display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 22px; }
+.anzeige {
+  margin: 6px 0 4px; padding: 6px 14px; border-radius: 16px; background: #fff; border: 3px solid var(--gt-option-border);
+  font-family: "Segoe Print", "Bradley Hand", "Comic Sans MS", var(--gt-font); font-size: 36px; font-weight: 900;
+  color: var(--ink-pen); text-align: right; font-variant-numeric: tabular-nums; min-height: 60px;
+}
+.anzeige.leer { color: #b9b2a3; }
+.tasten-hinweis { min-height: 20px; margin: 0 0 6px; font-size: 14px; font-weight: 800; color: var(--gt-ink-soft); }
+.tasten-hinweis.falsch { color: var(--strike); }
+.tasten { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.tasten .gt-option { margin: 0; min-height: 52px; padding: 4px; font-size: 24px; font-variant-numeric: tabular-nums; }
+.tasten-card .inhalt { display: grid; grid-template-areas: "anzeige" "tasten" "knoepfe"; }
+.anzeige-box { grid-area: anzeige; }
+.tasten { grid-area: tasten; }
+.tasten-knoepfe { grid-area: knoepfe; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+.tasten-knoepfe .gt-btn { margin: 0; font-size: 18px; padding: 10px 8px; }
+.tasten-knoepfe .gt-btn:disabled { opacity: .5; }
+@media (min-aspect-ratio: 6/5) and (max-height: 620px) {
+  .tasten-card { max-width: 680px; }
+  .tasten-card .inhalt { grid-template-areas: "anzeige tasten" "knoepfe tasten"; grid-template-columns: 1fr 1fr; column-gap: 12px; align-items: center; }
+  .tasten .gt-option { min-height: 46px; font-size: 22px; }
+}
+
+/* Punkte-Tabelle */
+.tabelle { width: 100%; border-collapse: collapse; margin: 8px 0; text-align: left; font-size: 16px; }
+.tabelle td { padding: 5px 6px; border-bottom: 1px solid #eee4d0; vertical-align: middle; }
+.tabelle td:last-child { text-align: right; font-weight: 900; white-space: nowrap; color: var(--ink-pen); }
+.tabelle .klein-w { display: inline-flex; gap: 2px; vertical-align: middle; }
+.tabelle .klein-w svg { width: 22px; height: 22px; }
+.regeln-text { text-align: left; font-size: 15px; margin: 6px 0; }
+.regeln-text li { margin: 3px 0; }
+
+/* Ergebnis */
+.rangliste { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 8px; text-align: left; }
+.rangliste li {
+  display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 8px; padding: 8px 12px;
+  border-radius: 16px; background: var(--gt-option-bg); border: 3px solid var(--gt-option-border);
+}
+.rangliste li.sieger { background: #fff4d1; border-color: #ffc94a; }
+.rangliste .platz { font-size: 28px; text-align: center; font-weight: 900; }
+.rangliste .wer { font-weight: 900; font-size: 19px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rangliste .wer small { display: block; font-size: 12px; font-weight: 700; color: var(--gt-ink-soft); white-space: normal; }
+.rangliste .pkt { font-weight: 900; font-size: 26px; font-variant-numeric: tabular-nums; color: var(--ink-pen); }
+.konfetti { position: fixed; inset: 0; z-index: 85; pointer-events: none; overflow: hidden; }
+.konfetti i { position: absolute; top: -20px; width: 10px; height: 16px; border-radius: 3px; animation: fallen 2.6s linear forwards; }
+@keyframes fallen { to { transform: translateY(calc(var(--gt-vh) + 40px)) rotate(720deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .eintrag.neu b, .wuerfel.rollt, .konfetti i, .niete .knall { animation: none; }
+  .konfetti { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="gt-stage">
+  <main class="spiel" id="spiel" aria-label="10000" hidden>
+    <section class="block" id="block" aria-label="Block">
+      <div class="zeile block-kopf" id="block-kopf"></div>
+      <div class="block-liste" id="block-liste"></div>
+    </section>
+    <section class="tisch" id="tisch" aria-label="Würfeltisch" hidden>
+      <div class="zug-info">
+        <span class="zug" id="zug-punkte"><small>Zug</small>0</span>
+        <span class="hinweis" id="hinweis" aria-live="polite"></span>
+        <button type="button" class="gt-icon" id="alle" aria-label="Alle Würfel mit Punkten rauslegen" title="Alle Würfel mit Punkten rauslegen">✨</button>
+      </div>
+      <div class="rausgelegt" id="rausgelegt" aria-label="Rausgelegte Würfel"></div>
+      <div class="wurf-feld" id="wurf-feld"></div>
+      <div class="tisch-knoepfe">
+        <button type="button" class="gt-btn" id="wuerfeln">🎲 Würfeln<small id="wuerfeln-text">6 Würfel</small></button>
+        <button type="button" class="gt-btn gt-alt" id="schreiben">✍️ Aufschreiben<small id="schreiben-text"></small></button>
+      </div>
+      <div class="niete" id="niete" hidden>
+        <b class="knall" aria-hidden="true">💥</b>
+        <p id="niete-text"></p>
+        <button type="button" class="gt-btn" id="niete-weiter">🎲 Weiter</button>
+      </div>
+    </section>
+    <div class="leiste" id="leiste" hidden>
+      <button type="button" class="gt-btn" id="eintragen-knopf">✏️ Punkte eintragen</button>
+      <button type="button" class="gt-btn gt-alt" id="niete-knopf">💥 Niete</button>
+    </div>
+  </main>
+</div>
+
+<!-- Anzeigen oben links: Rückgängig, Punkte-Tabelle und wer dran ist (oben rechts liegt die Leiste des Kits) -->
+<div class="gt-hud" id="hud" hidden>
+  <button type="button" class="gt-icon" id="zurueck" aria-label="Rückgängig" title="Letzten Zug zurücknehmen">↶</button>
+  <button type="button" class="gt-icon" id="tabelle-knopf" aria-label="Punkte-Tabelle" title="Punkte-Tabelle">📜</button>
+  <span class="gt-pill" id="status" aria-live="polite"></span>
+</div>
+
+<section class="gt-screen" data-screen="start">
+  <div class="gt-card">
+    <div class="gt-emoji" aria-hidden="true">🎲🎲🎲</div>
+    <h1>10000</h1>
+    <p>Würfeln, rauslegen, mutig sein! Wer zuerst 10000 Punkte hat, gewinnt.</p>
+    <p class="frage">Wie viele spielen mit?</p>
+    <div class="anzahl" id="anzahl" role="group" aria-label="Anzahl Spieler">
+      <button type="button" class="gt-option" data-n="1">1</button>
+      <button type="button" class="gt-option" data-n="2">2</button>
+      <button type="button" class="gt-option" data-n="3">3</button>
+      <button type="button" class="gt-option" data-n="4">4</button>
+      <button type="button" class="gt-option" data-n="5">5</button>
+      <button type="button" class="gt-option" data-n="6">6</button>
+    </div>
+    <p class="frage">Wie heißt ihr?</p>
+    <div class="namen" id="namen"></div>
+    <p class="frage">Womit würfelt ihr?</p>
+    <div class="modus" id="modus" role="group" aria-label="Würfel">
+      <button type="button" class="gt-option" data-modus="echt">✋ Echte Würfel<small>Ihr tragt die Punkte ein</small></button>
+      <button type="button" class="gt-option" data-modus="app">📱 In der App<small>Antippen zum Rauslegen</small></button>
+    </div>
+    <details class="hausregeln" id="hausregeln">
+      <summary>⚙️ Hausregeln <small id="regeln-kurz"></small></summary>
+      <p class="regel-name">Einstieg: so viele Punkte braucht der erste Zug, der zählt</p>
+      <div class="regel-wahl" data-regel="einstieg" role="group" aria-label="Einstieg">
+        <button type="button" class="gt-option" data-wert="0">ohne</button>
+        <button type="button" class="gt-option" data-wert="350">350</button>
+        <button type="button" class="gt-option" data-wert="500">500</button>
+      </div>
+      <p class="regel-name">Straße 1-2-3-4-5-6</p>
+      <div class="regel-wahl zwei" data-regel="strasse" role="group" aria-label="Straße">
+        <button type="button" class="gt-option" data-wert="1500">1500</button>
+        <button type="button" class="gt-option" data-wert="2000">2000</button>
+      </div>
+      <p class="regel-name">3 Paare (z. B. 2-2-4-4-6-6)</p>
+      <div class="regel-wahl zwei" data-regel="paare" role="group" aria-label="3 Paare">
+        <button type="button" class="gt-option" data-wert="0">zählen nicht</button>
+        <button type="button" class="gt-option" data-wert="1500">1500</button>
+      </div>
+    </details>
+    <div class="gt-row"><button type="button" class="gt-btn" data-action="start">▶ Los geht's!</button></div>
+    <div class="gt-row">
+      <button type="button" class="gt-btn gt-alt" data-action="tabelle">📜 Punkte</button>
+      <a class="gt-btn gt-alt" href="../../#/" target="_top">🏠 Alle Spiele</a>
+    </div>
+  </div>
+</section>
+
+<section class="gt-screen" data-screen="tasten" hidden>
+  <div class="gt-card tasten-card" role="dialog" aria-labelledby="tasten-titel">
+    <h2 id="tasten-titel"></h2>
+    <div class="inhalt">
+      <div class="anzeige-box">
+        <div class="anzeige leer" id="anzeige" aria-live="polite">0</div>
+        <p class="tasten-hinweis" id="tasten-hinweis"></p>
+      </div>
+      <div class="tasten" id="tasten" role="group" aria-label="Zahlen"></div>
+      <div class="tasten-knoepfe">
+        <button type="button" class="gt-btn gt-alt" data-action="tasten-niete">💥 Niete</button>
+        <button type="button" class="gt-btn" id="tasten-ok">✓ Eintragen</button>
+      </div>
+    </div>
+    <div class="gt-row"><button type="button" class="gt-btn gt-alt klein" data-action="abbrechen">Abbrechen</button></div>
+  </div>
+</section>
+
+<section class="gt-screen" data-screen="tabelle" hidden>
+  <div class="gt-card" role="dialog" aria-labelledby="tabelle-titel">
+    <h2 id="tabelle-titel">📜 So gibt es Punkte</h2>
+    <table class="tabelle" id="tabelle"></table>
+    <ul class="regeln-text" id="regeln-text"></ul>
+    <div class="gt-row"><button type="button" class="gt-btn" data-action="tabelle-zu">✓ Alles klar</button></div>
+  </div>
+</section>
+
+<section class="gt-screen" data-screen="neu" hidden>
+  <div class="gt-card" role="dialog" aria-labelledby="neu-titel">
+    <div class="gt-emoji" aria-hidden="true">🔄</div>
+    <h2 id="neu-titel">Neues Spiel?</h2>
+    <p>Der Block wird dann gelöscht.</p>
+    <div class="gt-row"><button type="button" class="gt-btn" data-action="neu-gleich">🔄 Gleiche Spieler</button></div>
+    <div class="gt-row"><button type="button" class="gt-btn gt-alt" data-action="neu-andere">👥 Neue Spieler</button></div>
+    <div class="gt-row"><button type="button" class="gt-btn gt-alt" data-action="neu-nein">↩ Weiterspielen</button></div>
+  </div>
+</section>
+
+<section class="gt-screen" data-screen="ende" hidden>
+  <div class="gt-card">
+    <div class="gt-emoji" aria-hidden="true">🏆</div>
+    <h1 id="ende-titel">Geschafft!</h1>
+    <p id="ende-text"></p>
+    <ol class="rangliste" id="rangliste"></ol>
+    <div class="gt-row"><button type="button" class="gt-btn" data-action="nochmal">🔄 Nochmal spielen</button></div>
+    <div class="gt-row">
+      <button type="button" class="gt-btn gt-alt" data-action="block">📋 Block ansehen</button>
+      <button type="button" class="gt-btn gt-alt" data-action="neue-spieler">👥 Neue Spieler</button>
+    </div>
+    <div class="gt-row"><a class="gt-btn gt-alt" href="../../#/" target="_top">🏠 Alle Spiele</a></div>
+  </div>
+</section>
+
+<script type="module" src="game.js"></script>
+</body>
+</html>

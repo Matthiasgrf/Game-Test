@@ -527,5 +527,18 @@
       "showTime": true,
       "rule": "Bestes Ergebnis je Spieler: meiste Punkte, bei Gleichstand die kürzere Zeit."
     }
+  },
+  {
+    "key": "zehntausend",
+    "type": "html",
+    "title": "10000",
+    "description": "Das Würfelspiel 10000 für 1 bis 6 Spieler: würfeln, rauslegen, mutig sein – mit echten Würfeln oder in der App, der Block rechnet mit.",
+    "age": "ab 8 Jahren",
+    "zielgruppe": "erwachsene",
+    "orientation": "any",
+    "status": "live",
+    "emoji": "🎲🔥",
+    "color": "linear-gradient(135deg, #c92a3e, #6e1824)",
+    "highscore": null
   }
 ]
