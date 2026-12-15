@@ -103,7 +103,7 @@ export default async function (t) {
     t.check(`${size}: GLS steckt fest → Schneeketten aufziehen`, true);
 
     /* Ketten aufziehen: jeden Schritt lösen, einmal daneben, Zwischenszenen überspringen */
-    let daneben = false, foto = false, schritte = 0;
+    let daneben = false, foto = false, schritte = 0, fotoProblem = '';
     const typen = new Set();
     /* Abbruch erst, wenn sich 30 s lang nichts tut: mit echtem 3D (--zeichnen, ohne Grafikkarte) gibt es nur
        wenige Bilder pro Sekunde, und je Bild läuft höchstens 0,05 s Spielzeit (maxDt) – eine feste Frist reicht dann nicht */
@@ -119,10 +119,18 @@ export default async function (t) {
       if (s.gabor && !foto) {
         /* fürs Foto normale Zeit, sonst ist Gabors Bild fertig (und der Knopf weg), bevor ein langsamer Browser tippt */
         await game.evaluate(() => { SPIEL.loop.timeScale = 1; });
-        await warte(() => !document.querySelector('#foto-links').hidden, null, 5000).catch(() => {});
-        if (touch) await game.click('#foto-links .gt-ctl', { timeout: 5000 }).catch(() => {}); else await page.keyboard.press('KeyF');
+        await warte(() => !document.querySelector('#foto-links').hidden, null, 5000).catch(() => { fotoProblem = '📸 nicht sichtbar'; });
+        /* Touch: pointerdown/-up direkt am Knopf (wie Gas und Lenken oben). Ein echter Klick wartet, bis der Knopf
+           über zwei Bilder ruhig liegt – mit echtem 3D auf dem Handy quer im CI dauert ein Bild zu lange dafür. */
+        if (touch) {
+          const knopf = game.locator('#foto-links .gt-ctl');
+          await knopf.dispatchEvent('pointerdown', { pointerId: 9, pointerType: 'touch' }, { timeout: 5000 })
+            .then(() => knopf.dispatchEvent('pointerup', { pointerId: 9, pointerType: 'touch' }, { timeout: 5000 }))
+            .catch((e) => { fotoProblem = `📸 antippen: ${e.message.split('\n')[0]}`; });
+        } else await page.keyboard.press('KeyF');
         await game.evaluate(() => { SPIEL.loop.timeScale = 8; });
         foto = (await st()).fotos > 0;
+        if (!foto && !fotoProblem) fotoProblem = `📸 angetippt, aber kein Foto (${JSON.stringify(await st()).slice(0, 120)})`;
         /* gleich das nächste Bild anfangen: so malt Gabor oft noch, wenn die Ketten fertig sind */
         if (foto) await game.evaluate(() => SPIEL.gaborJetzt());
         if (foto && size === 'handy-quer') await t.shot(page, `gabor-${size}`);
@@ -148,7 +156,7 @@ export default async function (t) {
     t.check(`${size}: einmal daneben geworfen`, daneben);
     t.check(`${size}: Dani hat sich verletzt, Notarzt war da`, s.dani >= 1 && s.posten.notarzt?.summe < 0, `${s.dani}× verletzt`);
     t.check(`${size}: Polizei ist gekommen und hat kontrolliert`, s.polizei && s.posten.kontrolle?.summe > 0);
-    t.check(`${size}: Gabor hat gemalt, Foto gemacht`, s.kunst >= 1 && s.fotos >= 1, `${s.kunst} Bilder, ${s.fotos} Fotos`);
+    t.check(`${size}: Gabor hat gemalt, Foto gemacht`, s.kunst >= 1 && s.fotos >= 1, `${s.kunst} Bilder, ${s.fotos} Fotos${s.fotos ? '' : ` – ${fotoProblem || 'Gabor hat nie gemalt, während der Test hinsah'}`}`);
 
     /* Etappe 2 mit Ketten bis zu Gregors Hütte */
     await warte(() => SPIEL.state().phase === 'fahrt3', null, 60000);
@@ -175,5 +183,8 @@ export default async function (t) {
     await game.click('[data-action="abfahrt"]');
     s = await st();
     t.check(`${size}: „Nochmal spielen“ lost neu aus und fährt von vorn los`, s.phase === 'fahrt1' && s.punkte < 5 && s.kettenFertig === 0 && s.kunst === 0 && s.dani === 0, JSON.stringify(s).slice(0, 120));
+    /* Seite schließen: Nach „Nochmal spielen“ läuft das Spiel sonst im Hintergrund weiter und bremst mit echtem 3D
+       (--zeichnen) die nächste Größe aus. */
+    await page.context().close();
   }
 }
