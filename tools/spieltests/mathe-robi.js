@@ -4,7 +4,8 @@
    falsch und sonst richtig. Geprüft wird: Gewinn-Bildschirm mit 1 Fehlversuch und Zeit, gespeichertes
    Ergebnis, Link zurück zur Übersicht, gespeicherter Spielstand (Zahnräder) und dass ein Spielstand
    vom Server beim nächsten Start in der Werkstatt ankommt. Dazu die Werkstatt mit Superkräften (Handy hoch) und
-   ein ganzes Level mit allen Superkräften (Handy quer). */
+   ein ganzes Level mit allen Superkräften (Handy quer): Rempel-Panzer, Rettungs-Blase, Flügel, Zahnrad-Regen
+   und Verdreifacher einzeln geprüft. */
 /* Bot: läuft durchs Level, antwortet an Station 1 einmal falsch (wrongFirst) und sonst richtig. */
 async function bot(game, wrongFirst) {
   await game.evaluate((wrongFirst) => {
@@ -118,15 +119,20 @@ export default async function (t) {
   t.check('Alter Stand ohne Besitzer wird übernommen', /999/.test(alt), alt);
 
   /* Werkstatt mit Superkräften (Handy hoch): Stand vom Server mit allen Kräften, Gleitschirm aus. */
-  const KRAEFTE = ['federn', 'turbo', 'schirm', 'supermagnet', 'raketen', 'schildgen', 'verdoppler'];
+  const KRAEFTE = ['federn', 'turbo', 'schirm', 'supermagnet', 'raketen', 'schildgen', 'verdoppler',
+    'blase', 'panzer', 'verdreifacher', 'fluegel', 'regen'];
   const page3 = await t.newPage(t.PHONE, { states: { 'mathe-robi': {
-    bank: 700, own: KRAEFTE.concat(['regenbogen', 'zauber']), off: ['schirm'], wear: { farbe: 'regenbogen', hut: 'zauber', gesicht: 'sonnenbrille' } } } });
+    bank: 700, own: KRAEFTE.concat(['galaxie', 'wikinger', 'planet']), off: ['schirm'],
+    wear: { farbe: 'galaxie', hut: 'wikinger', antenne: 'planet', gesicht: 'sonnenbrille' } } } });
   await page3.goto(t.url, { waitUntil: 'load' });
   const game3 = await t.frame(page3);
   await game3.goto(`${game3.url().split('?')[0]}?test`, { waitUntil: 'load' });
   await game3.waitForFunction(() => window.ROBI);
   await game3.click('#shopBtn');
-  t.check('Werkstatt zeigt 7 Superkräfte', (await game3.locator('.item.kraft').count()) === 7);
+  t.check('Werkstatt zeigt 12 Superkräfte', (await game3.locator('.item.kraft').count()) === 12);
+  const preise = await game3.$$eval('.item.kraft', (b) => b.map((x) => x.getAttribute('data-item')));
+  t.check('Superkräfte nach Preis: Verdreifacher zwischen 5000 und 10 000, Flügel und Zahnrad-Regen am Ende',
+    preise.indexOf('verdreifacher') > preise.indexOf('panzer') && preise.slice(-2).join() === 'fluegel,regen', preise.join());
   t.check('Gleitschirm aus, Sprungfedern an', (await game3.textContent('[data-item="schirm"]')).includes('aus') &&
     (await game3.getAttribute('[data-item="federn"]', 'class')).includes(' on'));
   t.check('Nicht gekaufte Sonnenbrille wird nicht getragen', (await game3.getAttribute('[data-item="gesicht-ohne"]', 'class')).includes(' on'));
@@ -136,11 +142,12 @@ export default async function (t) {
   t.check('Gleitschirm eingeschaltet und Raumhelm für 600 gekauft', st3.off.length === 0 && st3.bank === 100 && st3.own.includes('astronaut') && st3.wear.hut === 'astronaut', JSON.stringify({ off: st3.off, bank: st3.bank, hut: st3.wear.hut }));
   await game3.click('[data-item="diamant"]');
   t.check('Zu teuer: Hinweis, wie viele Zahnräder fehlen', /fehlen dir noch 900/.test(await game3.textContent('#shopMsg')));
-  await game3.locator('[data-item="raketen"]').scrollIntoViewIfNeeded();
+  await game3.locator('[data-item="fluegel"]').scrollIntoViewIfNeeded();
   await t.shot(page3, 'werkstatt-handy');
 
   /* Ein ganzes Level mit allen Superkräften (Handy quer). */
-  const page4 = await t.newPage(t.PHONE_QUER, { states: { 'mathe-robi': { bank: 0, own: KRAEFTE.concat(['diamant', 'kristall']), wear: { farbe: 'diamant', antenne: 'kristall' } } } });
+  const page4 = await t.newPage(t.PHONE_QUER, { states: { 'mathe-robi': { bank: 0, own: KRAEFTE.concat(['lava', 'ballon', 'heldenmaske']),
+    wear: { farbe: 'lava', antenne: 'ballon', gesicht: 'heldenmaske' } } } });
   await page4.goto(t.url, { waitUntil: 'load' });
   const game4 = await t.frame(page4);
   await game4.goto(`${game4.url().split('?')[0]}?test`, { waitUntil: 'load' });
@@ -164,12 +171,65 @@ export default async function (t) {
   const gleit = await game4.evaluate(() => { const p = ROBI.game().p; return { glide: p.glide, vy: Math.round(p.vy) }; });
   t.check('Gleitschirm: Sprung-Knopf festhalten bremst den Fall', gleit.glide && gleit.vy <= 95, JSON.stringify(gleit));
   await t.shot(page4, 'superkraefte-handy-quer');
-  await game4.evaluate(() => { ROBI.input.jumpHeld = false; });
+
+  /* Die Superkräfte für 5000, 7500 und 10 000 Zahnräder einzeln. Robi steht dazu wieder am Anfang. */
+  const neu = await game4.evaluate(async () => {
+    const G = ROBI.game(), p = G.p, T = 40, GY = 320, wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const start = async () => { p.x = 3 * T; p.y = GY - p.h; p.vx = 0; p.vy = 0; p.inv = 0; await wait(120); };
+    ROBI.input.jumpHeld = false; ROBI.speed = 1;
+    await start();
+    /* Rempel-Panzer: Ein Gegner läuft Robi direkt in die Seite. */
+    const e = G.L.enemies.find((x) => x.alive), g0 = G.gears;
+    e.x = p.x + 6; e.y = p.y + p.h - e.h; e.vx = 0; e.min = e.x - 2; e.max = e.x + e.w + 2;
+    await wait(100);
+    const panzer = { gegnerWeg: !e.alive, robiOk: p.dead <= 0 && G.fade === 0, zahnraeder: G.gears - g0 };
+    /* Rettungs-Blase: Robi fällt mitten in eine Grube und schwebt zurück auf den Boden – ohne Abblenden. */
+    await start();
+    const pit = G.L.pits[0], safe = { x: G.safe.x, y: G.safe.y };
+    p.x = pit.x + pit.w / 2 - p.w / 2; p.y = GY + 40; p.vy = 300;
+    await wait(150);
+    const blaseUnterwegs = !!p.bubble;
+    await wait(1400);
+    const blase = { unterwegs: blaseUnterwegs, zurueck: !p.bubble && p.onGround && Math.abs(p.x - safe.x) < 3, fade: G.fade };
+    /* Flügel: Sprung und dann in der Luft dreimal tippen – Robi steigt viel höher als mit einem Sprung. */
+    await start();
+    const y0 = p.y; let min = y0;
+    ROBI.step = () => { min = Math.min(min, p.y); };
+    for (let i = 0; i < 4; i++) { ROBI.input.jumpPressed = true; await wait(170); }
+    const flug = Math.round(y0 - min);
+    await wait(80);
+    const fluegelImBild = { flug, inDerLuft: !p.onGround };
+    ROBI.step = null;
+    /* Zahnrad-Regen: Aufgabe 1 beim ersten Versuch richtig → 8 Zahnräder fallen und bleiben liegen. */
+    await start();
+    const st = G.L.stations[0], n0 = G.L.gears.length;
+    ROBI.bump(st.blocks.find((b) => b.value === st.q.ans));
+    const neue = G.L.gears.slice(n0), fallen = neue.filter((g) => g.fall).length;
+    await wait(1500);
+    /* Der Super-Magnet sammelt manche schon im Fallen ein – die zählen auch. */
+    const regen = { neu: neue.length, fallen, liegen: neue.every((g) => !g.fall || g.got), hud: document.getElementById('gears').textContent };
+    return { panzer, blase, fluegelImBild, regen };
+  });
+  t.check('Rempel-Panzer: Gegner purzelt um, Robi bleibt heil, 3 Zahnräder dank Verdreifacher',
+    neu.panzer.gegnerWeg && neu.panzer.robiOk && neu.panzer.zahnraeder === 3, JSON.stringify(neu.panzer));
+  t.check('Rettungs-Blase: aus der Grube zurück auf sicheren Boden, ohne Abblenden',
+    neu.blase.unterwegs && neu.blase.zurueck && neu.blase.fade === 0, JSON.stringify(neu.blase));
+  t.check('Flügel: in der Luft mehrmals springen, Robi steigt über 250 Pixel', neu.fluegelImBild.flug > 250, JSON.stringify(neu.fluegelImBild));
+  t.check('Zahnrad-Regen: 8 Zahnräder fallen nach richtiger Antwort und bleiben liegen',
+    neu.regen.neu === 8 && neu.regen.fallen === 8 && neu.regen.liegen, JSON.stringify(neu.regen));
+  t.check('Verdreifacher: Anzeige „×3“', /×3/.test(neu.regen.hud), neu.regen.hud);
+  /* Flügel im Bild: Robi fliegt (Handy quer). */
+  await game4.evaluate(async () => {
+    const p = ROBI.game().p; p.x = 3 * 40; p.y = 320 - p.h; p.vx = 0; p.vy = 0;
+    for (let i = 0; i < 3; i++) { ROBI.input.jumpPressed = true; await new Promise((r) => setTimeout(r, 150)); }
+  });
+  await t.shot(page4, 'fluegel-handy-quer');
+  await game4.evaluate(() => { ROBI.input.jumpHeld = false; const p = ROBI.game().p; p.x = 3 * 40; p.y = 320 - p.h; p.vx = 0; p.vy = 0; });
   await bot(game4, false);
   const r4 = await bisZumZiel(game4);
   t.check('Level mit allen Superkräften durchgespielt', r4.s.mode === 'win', r4.why);
   if (r4.s.mode === 'win') {
     const end = await game4.evaluate(() => ({ gears: ROBI.game().gears, bank: JSON.parse(localStorage.getItem('mathe_robi_v1')).bank }));
-    t.check('Zahnrad-Verdoppler: gerade Anzahl, landet auf dem Konto', end.gears > 0 && end.gears % 2 === 0 && end.bank === end.gears, JSON.stringify(end));
+    t.check('Zahnrad-Verdreifacher geht vor Verdoppler: durch 3 teilbar, landet auf dem Konto', end.gears > 0 && end.gears % 3 === 0 && end.bank === end.gears, JSON.stringify(end));
   }
 }
