@@ -92,6 +92,9 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
 .item.kraft.have{background:#f1f3f6;border-color:#c5ccd6}
 .item.kraft.on{background:linear-gradient(#e8fbe3,#cdf1c4);border-color:#4caf50}
 .item .dot.rainbow{background:conic-gradient(#ff5d5d,#ffd166,#6fd36a,#4cc9f0,#b388ff,#ff5d5d)!important}
+.item .dot.lava{background:radial-gradient(circle at 40% 35%,#ffe08a,#ff5a1f 55%,#7a1400)!important}
+.item .dot.galaxy{background:radial-gradient(circle at 30% 30%,#fff 0 8%,transparent 10%),radial-gradient(circle at 70% 65%,#ffd6ff 0 7%,transparent 9%),
+  radial-gradient(circle at 50% 50%,#6c5ce7,#2a1d6b 70%,#0d0a2b)!important}
 .stars .off{opacity:.2}
 #review{margin:8px 0 2px;padding:8px 12px;border-radius:14px;background:#fff4dc;font-size:16px}
 #review b{display:block;margin-bottom:2px}
@@ -237,7 +240,10 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
       { id: 'schwarz', name: 'Schwarz', cost: 60, c: ['#3a3f4b', '#23262e', '#5e6574', '#0d0f13'] },
       { id: 'silber', name: 'Silber', cost: 100, c: ['#d6dde6', '#9aa7b4', '#f4f7fa', '#4a5563'] },
       { id: 'regenbogen', name: '🌈 Regenbogen', cost: 500, rainbow: true, c: ['#ff5d5d', '#fb8500', '#ffd166', '#40218a'] },
-      { id: 'diamant', name: '💎 Diamant', cost: 1000, sparkle: true, c: ['#a8e6ff', '#5cc8f0', '#e8fbff', '#2a6f8f'] }
+      { id: 'diamant', name: '💎 Diamant', cost: 1000, sparkle: true, c: ['#a8e6ff', '#5cc8f0', '#e8fbff', '#2a6f8f'] },
+      { id: 'neon', name: 'Neongrün', cost: 80, c: ['#b6ff3b', '#7ed321', '#e4ffb0', '#3d6b00'] },
+      { id: 'lava', name: '🌋 Lava', cost: 1500, lava: true, c: ['#ff5a1f', '#c62f0a', '#ffb347', '#5a1200'] },
+      { id: 'galaxie', name: '🌌 Galaxie', cost: 2500, galaxy: true, c: ['#3b2a8f', '#2a1d6b', '#6c5ce7', '#0d0a2b'] }
     ] },
     { part: 'hut', title: '🎩 Hut', items: [
       { id: 'ohne', name: 'Ohne', cost: 0 }, { id: 'kappe', name: '🧢 Kappe', cost: 25 }, { id: 'zylinder', name: '🎩 Zylinder', cost: 50 },
@@ -245,18 +251,24 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
       { id: 'party', name: '🥳 Partyhut', cost: 30 }, { id: 'muetze', name: '🎅 Nikolaus-Mütze', cost: 40 },
       { id: 'cowboy', name: '🤠 Cowboyhut', cost: 70 }, { id: 'pirat', name: '🏴‍☠️ Piratenhut', cost: 90 },
       { id: 'zauber', name: '🧙 Zauberhut', cost: 200 }, { id: 'einhorn', name: '🦄 Einhorn-Horn', cost: 300 },
-      { id: 'astronaut', name: '👩‍🚀 Raumhelm', cost: 600 }
+      { id: 'astronaut', name: '👩‍🚀 Raumhelm', cost: 600 },
+      { id: 'doktor', name: '🎓 Doktorhut', cost: 150 }, { id: 'wikinger', name: '⚔️ Wikingerhelm', cost: 250 },
+      { id: 'heiligenschein', name: '😇 Heiligenschein', cost: 400 }
     ] },
     { part: 'antenne', title: '📡 Antenne', items: [
       { id: 'kugel', name: '🔴 Kugel', cost: 0 }, { id: 'stern', name: '⭐ Stern', cost: 25 }, { id: 'herz', name: '❤️ Herz', cost: 35 },
       { id: 'propeller', name: '🚁 Propeller', cost: 80 },
       { id: 'blitz', name: '⚡ Blitz', cost: 40 }, { id: 'blume', name: '🌼 Blume', cost: 45 }, { id: 'mond', name: '🌙 Mond', cost: 60 },
-      { id: 'flamme', name: '🔥 Flamme', cost: 120 }, { id: 'kristall', name: '💎 Kristall', cost: 250 }
+      { id: 'flamme', name: '🔥 Flamme', cost: 120 }, { id: 'kristall', name: '💎 Kristall', cost: 250 },
+      { id: 'ballon', name: '🎈 Luftballon', cost: 50 }, { id: 'lutscher', name: '🍭 Lutscher', cost: 55 },
+      { id: 'planet', name: '🪐 Planet', cost: 400 }
     ] },
     { part: 'gesicht', title: '😎 Gesicht', items: [
       { id: 'gesicht-ohne', name: 'Ohne', cost: 0 }, { id: 'bart', name: '🥸 Schnurrbart', cost: 40 },
       { id: 'sonnenbrille', name: '🕶️ Sonnenbrille', cost: 50 }, { id: 'herzbrille', name: '😍 Herzbrille', cost: 60 },
-      { id: 'augenklappe', name: '🏴‍☠️ Augenklappe', cost: 70 }, { id: 'taucher', name: '🤿 Tauchbrille', cost: 80 }
+      { id: 'augenklappe', name: '🏴‍☠️ Augenklappe', cost: 70 }, { id: 'taucher', name: '🤿 Tauchbrille', cost: 80 },
+      { id: 'nerd', name: '🤓 Nerd-Brille', cost: 45 }, { id: 'monokel', name: '🧐 Monokel', cost: 90 },
+      { id: 'heldenmaske', name: '🦸 Heldenmaske', cost: 150 }
     ] },
     /* Superkräfte: teuer, verändern das Spiel. Mehrere gleichzeitig möglich, jede lässt sich an- und ausschalten. */
     { part: 'kraft', multi: true, title: '⭐ Superkräfte', items: [
@@ -269,7 +281,17 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
         buy: 'In der Luft noch mal springen – mit Raketen!' },
       { id: 'schildgen', name: '🛡️ Schild-Generator', cost: 2000, desc: 'Nach jeder Station ein neuer Schutzschild.',
         buy: 'Robi hat jetzt immer einen Schutzschild!' },
-      { id: 'verdoppler', name: '💰 Zahnrad-Verdoppler', cost: 3000, desc: 'Jedes Zahnrad zählt doppelt.', buy: 'Ab jetzt zählt jedes Zahnrad doppelt!' }
+      { id: 'verdoppler', name: '💰 Zahnrad-Verdoppler', cost: 3000, desc: 'Jedes Zahnrad zählt doppelt.', buy: 'Ab jetzt zählt jedes Zahnrad doppelt!' },
+      { id: 'blase', name: '🫧 Rettungs-Blase', cost: 5000, desc: 'Fällt Robi in eine Grube, trägt ihn eine Blase zurück.',
+        buy: 'Fällt Robi in eine Grube, rettet ihn jetzt eine Blase!' },
+      { id: 'panzer', name: '💥 Rempel-Panzer', cost: 5000, desc: 'Gegner purzeln um, wenn Robi sie berührt.',
+        buy: 'Jetzt purzeln die Gegner um, wenn Robi sie anrempelt!' },
+      { id: 'verdreifacher', name: '💰 Zahnrad-Verdreifacher', cost: 7500, desc: 'Jedes Zahnrad zählt dreifach.',
+        buy: 'Ab jetzt zählt jedes Zahnrad dreifach!' },
+      { id: 'fluegel', name: '🪽 Flügel', cost: 10000, desc: 'In der Luft so oft springen, wie du willst – Robi fliegt!',
+        buy: 'Tippe in der Luft immer wieder auf Springen – Robi fliegt!' },
+      { id: 'regen', name: '🌠 Zahnrad-Regen', cost: 10000, desc: 'Aufgabe beim ersten Versuch richtig: Es regnet Zahnräder.',
+        buy: 'Löse Aufgaben beim ersten Versuch – dann regnet es Zahnräder!' }
     ] }
   ];
   /* In der Werkstatt nach Preis sortiert (der kostenlose Standard bleibt vorn). */
@@ -1097,6 +1119,7 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
     if (o.tries === 0) {
       G.first++; G.streak++; G.skill = Math.min(5, G.skill + 0.5);     /* alle zwei Treffer eine Stufe schwerer */
       if (o.q.again) forget(o.q);                           /* Aufgabe vom letzten Mal gleich gelöst: abgehakt */
+      if (G.k.regen) gearRain();
     }
     sfx.right();
     burst(b.x + b.w / 2, b.y, 14, ['#ffd54a', '#5ad17a', '#ffffff']);
@@ -1124,6 +1147,26 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
     if (G.streak >= 3 && !o.dead) { G.streak = 0; o.msg += ' ' + grantPower(); }
   }
 
+  /* Zahnrad-Regen (Superkraft): 8 Zahnräder fallen rund um Robi vom Himmel und bleiben auf dem Boden liegen. */
+  function gearRain() {
+    var cx = G.p.x + G.p.w / 2;
+    for (var i = 0; i < 8; i++) {
+      var g = { x: cx - 130 + i * 37 + Math.random() * 12, y: -30 - Math.random() * 90, got: false, fall: true, vy: 0 };
+      g.land = landY(g.x);
+      G.L.gears.push(g);
+    }
+  }
+  /* Wo bleibt ein fallendes Zahnrad liegen? Auf dem obersten Boden oder der obersten festen Plattform (über einer Grube: nirgends).
+     Durch Antwort-Blöcke fällt es durch, damit Robi es immer erreicht. */
+  function landY(x) {
+    var y = Infinity;
+    G.L.solids.forEach(function (s) {
+      if ((s.kind !== 'ground' && s.kind !== 'plat') || s.move || x < s.x || x > s.x + s.w) return;
+      y = Math.min(y, s.y - 24);
+    });
+    return y;
+  }
+
   /* Serien-Bonus: 3 Aufgaben in Folge beim ersten Versuch richtig → Robi bekommt eine Extra-Kraft. */
   var POWERS = [
     { id: 'shield', icon: '🛡️', text: 'einen Schutzschild' },
@@ -1142,7 +1185,8 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
     G.power[pw.id] = true;
     return '⭐ 3 in Folge! Robi bekommt ' + pw.text + '.';
   }
-  function gearValue() { return G.k.verdoppler ? 2 : 1; }
+  /* Verdreifacher geht vor Verdoppler (sie werden nicht malgenommen). */
+  function gearValue() { return G.k.verdreifacher ? 3 : G.k.verdoppler ? 2 : 1; }
 
   function respawn() {
     var p = G.p;
@@ -1191,7 +1235,13 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
     });
 
     /* Robi */
-    if (p.dead > 0) {
+    if (p.bubble) {                          /* Rettungs-Blase: schwebt im Bogen zurück auf sicheren Boden */
+      var bb = p.bubble, bf = Math.min(1, (bb.t += dt) / bb.dur), be = bf * bf * (3 - 2 * bf);
+      p.x = bb.x0 + (bb.x1 - bb.x0) * be;
+      p.y = bb.y0 + (bb.y1 - bb.y0) * be - Math.sin(bf * Math.PI) * 70;
+      p.vx = 0; p.vy = 0; p.inv = Math.max(p.inv, 0.6);
+      if (bf >= 1) { p.bubble = null; p.onGround = false; sfx.stomp(); burst(p.x + 13, p.y + 20, 14, ['#bfe9ff', '#ffffff'], 160); }
+    } else if (p.dead > 0) {
       p.dead -= dt; p.vy += GRAV * dt; p.y += p.vy * dt;
       if (p.dead <= 0) respawn();
     } else {
@@ -1212,8 +1262,13 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
         burst(p.x + 13, p.y + p.h, 6, G.k.raketen ? ['#ffb703', '#ff5d5d', '#fff59d'] : ['#ffffff', '#cfe8fb'], 80);
         p.boost = G.k.raketen ? 0.35 : 0;
       }
+      else if (p.buf > 0 && G.k.fluegel && G.winT <= 0) {                   /* Flügel: in der Luft beliebig oft */
+        p.vy = -jv * 0.8; p.buf = 0; p.flap = 0.3; sfx.jump();
+        burst(p.x + 13, p.y + 20, 5, ['#ffffff', '#fff4dc'], 60);
+      }
       p.buf -= dt; p.coy -= dt;
       if (p.boost > 0) p.boost -= dt;
+      if (p.flap > 0) p.flap -= dt;
       p.vy = Math.min(p.vy + GRAV * dt, 900);
       /* Gleitschirm: Sprung-Knopf in der Luft festhalten → langsam herabschweben. */
       p.glide = G.k.schirm && input.jumpHeld && !p.onGround && p.vy > 95 && G.winT <= 0;
@@ -1225,12 +1280,24 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
       if (p.x < 0) p.x = 0;
       if (p.x > L.length - p.w) p.x = L.length - p.w;
       if (p.inv > 0) p.inv -= dt;
-      if (p.y > GY + 70) { sfx.hurt(); burst(p.x + 13, GY + 60, 10, ['#2b3a55', '#3d5a80']); respawn(); }
+      /* Sicherer Standplatz für die Rettungs-Blase: fester Boden, kein Band, keine fahrende Plattform */
+      if (p.onGround && p.floor && !p.floor.move && !p.floor.belt && !p.floor.off) G.safe = { x: p.x, y: p.floor.y - p.h };
+      if (p.y > GY + 70) {
+        if (G.k.blase && G.safe) {
+          p.bubble = { t: 0, dur: 1.1, x0: p.x, y0: p.y, x1: G.safe.x, y1: G.safe.y };
+          input.jumpPressed = false; sfx.power();
+        } else { sfx.hurt(); burst(p.x + 13, GY + 60, 10, ['#2b3a55', '#3d5a80']); respawn(); }
+      }
     }
     var cx = p.x + p.w / 2;
 
     /* Zahnräder */
     L.gears.forEach(function (g) {
+      if (g.fall && !g.got) {                 /* Zahnrad-Regen: fällt, bis es liegt */
+        g.vy = Math.min(g.vy + 700 * dt, 420); g.y += g.vy * dt;
+        if (g.y >= g.land) { g.y = g.land; g.fall = false; }
+        else if (g.y > GY + 120) g.got = true;
+      }
       if (!g.got && G.power.magnet && p.dead <= 0) {      /* Magnet zieht nahe Zahnräder an */
         var mx = cx - g.x, my = p.y + 20 - g.y, md = Math.sqrt(mx * mx + my * my);
         var reach = G.k.supermagnet ? 220 : 140, pull = G.k.supermagnet ? 520 : 420;
@@ -1251,6 +1318,9 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
       if (p.vy > 60 && p.y + p.h - e.y < 18) {
         e.alive = false; e.squash = 0.5; p.vy = -420; G.gears += gearValue();
         sfx.stomp(); burst(e.x + e.w / 2, e.y + e.h / 2, 8, ['#a0522d', '#9aa7b4']);
+      } else if (G.k.panzer) {               /* Rempel-Panzer: der Gegner purzelt um */
+        e.alive = false; e.squash = 0.5; G.gears += gearValue(); p.inv = Math.max(p.inv, 0.3);
+        sfx.stomp(); burst(e.x + e.w / 2, e.y + e.h / 2, 12, ['#ffd60a', '#a0522d', '#9aa7b4'], 220);
       } else hurt();
     });
 
@@ -1590,9 +1660,15 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
   }
 
   /* Höhe des Huts: Die Antenne sitzt oben drauf (beim Raumhelm auf der Glaskugel). Unter dem Zauberhut ist sie versteckt. */
-  var HAT_H = { ohne: 0, kappe: 5, zylinder: 14, helm: 6, krone: 8, party: 17, muetze: 12, cowboy: 11, pirat: 9, astronaut: 13 };
+  var HAT_H = { ohne: 0, kappe: 5, zylinder: 14, helm: 6, krone: 8, party: 17, muetze: 12, cowboy: 11, pirat: 9, astronaut: 13,
+    doktor: 9, wikinger: 12 };
   /* Regenbogen-Robi: Die Farben wandern langsam durch alle Töne. */
   function robiColors(it) {
+    if (it.lava) {                           /* Lava-Robi glüht langsam auf und ab */
+      var g = (Math.sin((G ? G.time : 0) * 3) + 1) / 2;
+      return ['hsl(' + Math.round(12 + g * 22) + ',96%,' + Math.round(48 + g * 10) + '%)', 'hsl(8,85%,' + Math.round(36 + g * 8) + '%)',
+        'hsl(' + Math.round(35 + g * 12) + ',100%,' + Math.round(66 + g * 10) + '%)', '#5a1200'];
+    }
     if (!it.rainbow) return it.c;
     var h = Math.round((G ? G.time : 0) * 70) % 360;
     return ['hsl(' + h + ',90%,62%)', 'hsl(' + ((h + 25) % 360) + ',85%,46%)', 'hsl(' + ((h + 50) % 360) + ',95%,80%)', 'hsl(' + h + ',70%,24%)'];
@@ -1631,10 +1707,28 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
     ctx.translate(p.x + p.w / 2, p.y + p.h);
     if (p.dead > 0) { ctx.translate(0, -20); ctx.rotate((0.7 - p.dead) * 8); ctx.translate(0, 20); }
     if (p.face < 0) ctx.scale(-1, 1);
-    if (p.inv > 0 && Math.floor(t * 12) % 2) ctx.globalAlpha = 0.35;
+    if (p.inv > 0 && !p.bubble && Math.floor(t * 12) % 2) ctx.globalAlpha = 0.35;
     var grounded = p.onGround || p.coy > 0.03, run = grounded && Math.abs(p.vx) > 30, ph = t * 16;
     var f1 = run ? Math.sin(ph) * 4 : 0, f2 = run ? -Math.sin(ph) * 4 : 0, up = grounded ? 0 : 3, lift = fed ? 3 : 0;
     if (p.glide) drawChute();
+    /* Flügel auf dem Rücken: am Boden nach oben angelegt, in der Luft schlagen sie (beim Flügelschlag kräftig) */
+    if (kraft('fluegel')) {
+      var wa = grounded ? 0.3 + Math.sin(t * 2) * 0.05 : 0.15 + Math.sin(t * (p.flap > 0 ? 30 : 14)) * 0.5;
+      [[0.62, '#dfe7f0', 0.25], [0.72, '#ffffff', 0]].forEach(function (w) {
+        var z = w[0];
+        ctx.save(); ctx.translate(-8, -24); ctx.rotate(wa + w[2]);
+        ctx.beginPath(); ctx.moveTo(0, 0);
+        ctx.quadraticCurveTo(-8 * z, -24 * z, -26 * z, -22 * z);
+        ctx.quadraticCurveTo(-24 * z, -14 * z, -27 * z, -9 * z);
+        ctx.quadraticCurveTo(-20 * z, -7 * z, -22 * z, -1 * z);
+        ctx.quadraticCurveTo(-14 * z, -1 * z, -12 * z, 4 * z);
+        ctx.quadraticCurveTo(-6 * z, 2 * z, 0, 0);
+        ctx.fillStyle = w[1]; ctx.fill(); ctx.strokeStyle = '#8c99a8'; ctx.lineWidth = 1.2; ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-5 * z, -4 * z); ctx.lineTo(-20 * z, -15 * z); ctx.moveTo(-5 * z, -2 * z); ctx.lineTo(-17 * z, -6 * z);
+        ctx.lineWidth = 0.9; ctx.stroke();
+        ctx.restore();
+      });
+    }
     /* Raketen-Düsen auf dem Rücken, in der Luft mit Flamme */
     if (rak) {
       if (!grounded) {
@@ -1674,11 +1768,28 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
     if (tur) { ctx.fillStyle = '#ffd60a'; ctx.fillRect(-8 + f1, fy + 2, 4, 2); ctx.fillRect(4 + f2, fy + 2, 4, 2); }
     box(-14, -22 + (run ? Math.sin(ph) * 2 : 0), 5, 11, 2, c[1], c[3], 1.5);
     box(-11, -27, 22, 21, 5, c[0], c[3], 2);
+    /* Lava glüht, die Galaxie funkelt bunt */
+    if (col.galaxy) {
+      var gs = ctx.globalAlpha;
+      ctx.fillStyle = '#ffffff';
+      [[-7, -12], [6, -9], [-2, -8], [8, -24], [-8, -24]].forEach(function (d, k) {
+        ctx.globalAlpha = gs * (0.35 + 0.65 * Math.abs(Math.sin(t * 2 + k * 1.3))); ctx.fillRect(d[0], d[1], 1.6, 1.6);
+      });
+      ctx.globalAlpha = gs;
+    }
     box(-5, -22, 12, 8, 2, '#1d3557');
     ctx.fillStyle = Math.floor(t * 2) % 2 ? '#4dff88' : '#4cc9f0'; ctx.fillRect(-3, -20, 3, 4);
     ctx.fillStyle = '#ff5d5d'; ctx.fillRect(2, -20, 3, 4);
     var armY = -22 + (run ? -Math.sin(ph) * 2 : 0) - (grounded ? 0 : 6);
     box(9, armY, 5, 11, 2, c[1], c[3], 1.5);
+    /* Rempel-Panzer: Schulterplatten aus Stahl mit Nieten, vorne ein gelber Stoßfänger */
+    if (kraft('panzer')) {
+      box(-14, -30, 9, 6, 2.5, '#b8c2cc', '#4a5563', 1.5);
+      box(5, -30, 9, 6, 2.5, '#b8c2cc', '#4a5563', 1.5);
+      ctx.fillStyle = '#4a5563';
+      [-11.5, -7.5, 7.5, 11.5].forEach(function (nx) { ctx.fillRect(nx - 0.8, -27.8, 1.6, 1.6); });
+      box(9.5, -12, 4.5, 6, 2, '#ffd60a', '#8a6200', 1.2);
+    }
     /* Super-Magnet in der Hand */
     if (mag) {
       ctx.lineWidth = 3.2; ctx.strokeStyle = '#e63946';
@@ -1733,6 +1844,27 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
       ctx.beginPath(); ctx.moveTo(-8.5, ay - 11); ctx.lineTo(2.5, ay - 11); ctx.moveTo(-3, ay - 20); ctx.lineTo(-3, ay - 3); ctx.stroke();
       var tw = Math.sin(t * 4);
       if (tw > 0) { var ga = ctx.globalAlpha; ctx.globalAlpha = ga * tw; starPath(1, ay - 17, 3.5, 1); ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.globalAlpha = ga; }
+    } else if (ant === 'ballon') {
+      var sw = Math.sin(t * 2.2) * 1.5;
+      ctx.strokeStyle = '#4a5563'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(-3, ay - 7); ctx.quadraticCurveTo(-1 + sw, ay - 8, -3 + sw, ay - 9.5); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(-3 + sw, ay - 14.5, 4.3, 5, 0, 0, Math.PI * 2);
+      ctx.fillStyle = '#ff4d6d'; ctx.fill(); ctx.strokeStyle = '#a01834'; ctx.lineWidth = 1.2; ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.fillRect(-5 + sw, ay - 17.5, 1.6, 2.6);
+    } else if (ant === 'lutscher') {
+      ctx.beginPath(); ctx.arc(-3, ay - 12, 5.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#ff8fc1'; ctx.fill(); ctx.strokeStyle = '#c0397a'; ctx.lineWidth = 1.2; ctx.stroke();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.4; ctx.beginPath();
+      for (i = 0; i <= 18; i++) { var la = t * 2 + i * 0.6, lr = i * 0.27; ctx.lineTo(-3 + Math.cos(la) * lr, ay - 12 + Math.sin(la) * lr); }
+      ctx.stroke();
+    } else if (ant === 'planet') {
+      ctx.beginPath(); ctx.ellipse(-3, ay - 11, 9, 2.6, -0.35, Math.PI, Math.PI * 2);
+      ctx.strokeStyle = '#8052d6'; ctx.lineWidth = 1.6; ctx.stroke();
+      ctx.beginPath(); ctx.arc(-3, ay - 11, 4.8, 0, Math.PI * 2); ctx.fillStyle = '#ffb347'; ctx.fill();
+      ctx.fillStyle = '#e07b00'; ctx.fillRect(-7, ay - 12, 8, 1.4);
+      ctx.beginPath(); ctx.ellipse(-3, ay - 11, 9, 2.6, -0.35, 0, Math.PI);
+      ctx.strokeStyle = '#8052d6'; ctx.stroke();
+      ctx.beginPath(); ctx.arc(-3 + Math.cos(t * 1.8) * 9, ay - 11 + Math.sin(t * 1.8) * 6, 1.4, 0, Math.PI * 2); ctx.fillStyle = '#e8eef5'; ctx.fill();
     } else {
       ctx.beginPath(); ctx.arc(-3, ay - 9, 3.5, 0, Math.PI * 2); ctx.fillStyle = '#ff5d5d'; ctx.fill();
     }
@@ -1758,6 +1890,21 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
       ctx.fillStyle = '#2a323d'; ctx.fillRect(-12, -38, 24, 3);
       box(-7, -42.5, 19, 13, 4, 'rgba(150,220,255,.45)', '#fb8500', 2.2);
       ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.fillRect(-4, -41, 4, 1.5);
+    } else if (face === 'nerd') {
+      ctx.strokeStyle = '#111'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(1.5, -35.5, 3.6, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(8.5, -35.5, 3.6, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(4.6, -36); ctx.lineTo(5.4, -36); ctx.moveTo(-2, -36); ctx.lineTo(-12, -37.5); ctx.stroke();
+    } else if (face === 'monokel') {
+      ctx.strokeStyle = '#d4a017'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(7.5, -35.5, 4, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = 'rgba(200,240,255,.35)'; ctx.fill();
+      ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(7.5, -31.5); ctx.quadraticCurveTo(5, -27, 0, -27); ctx.stroke();
+    } else if (face === 'heldenmaske') {
+      ctx.fillStyle = '#e63946'; rr(-12, -40, 24, 8, 3); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-12, -38); ctx.lineTo(-16, -41); ctx.lineTo(-15, -35); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#ffffff'; rr(-0.5, -38.5, 4.5, 5, 2); ctx.fill(); rr(5.5, -38.5, 4.5, 5, 2); ctx.fill();
+      ctx.fillStyle = '#1d3557'; ctx.fillRect(1.5, -37, 1.6, 2.5); ctx.fillRect(7.5, -37, 1.6, 2.5);
     } else if (face === 'bart') {
       ctx.fillStyle = '#5a3418'; ctx.beginPath();
       ctx.moveTo(4.5, -30.5);
@@ -1819,6 +1966,29 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
       ctx.fillStyle = '#ffe082'; ctx.fill(); ctx.strokeStyle = '#c79a00'; ctx.lineWidth = 1.3; ctx.stroke();
       ctx.strokeStyle = '#ff8fc1'; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.moveTo(2, -47); ctx.lineTo(8.5, -50); ctx.moveTo(3.5, -53); ctx.lineTo(8, -55.5); ctx.moveTo(5, -58.5); ctx.lineTo(7.7, -60); ctx.stroke();
+    } else if (hat === 'doktor') {
+      box(-9, -49, 18, 6, 2, '#22223b', '#0d0d1a', 1.5);
+      ctx.beginPath(); ctx.moveTo(-16, -51); ctx.lineTo(0, -55); ctx.lineTo(16, -51); ctx.lineTo(0, -47); ctx.closePath();
+      ctx.fillStyle = '#2b2b48'; ctx.fill(); ctx.strokeStyle = '#0d0d1a'; ctx.lineWidth = 1.3; ctx.stroke();
+      var qs = Math.sin(t * 3) * 1;
+      ctx.strokeStyle = '#ffd60a'; ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.moveTo(0, -51); ctx.lineTo(12, -50); ctx.lineTo(12 + qs, -42); ctx.stroke();
+      ctx.fillStyle = '#ffd60a'; ctx.fillRect(10.8 + qs, -43, 2.6, 4);
+    } else if (hat === 'wikinger') {
+      [-1, 1].forEach(function (sd) {
+        ctx.beginPath(); ctx.moveTo(sd * 9, -47); ctx.quadraticCurveTo(sd * 19, -48, sd * 19, -60);
+        ctx.quadraticCurveTo(sd * 14, -53, sd * 8, -51); ctx.closePath();
+        ctx.fillStyle = '#fff3d6'; ctx.fill(); ctx.strokeStyle = '#b39c6b'; ctx.lineWidth = 1.2; ctx.stroke();
+      });
+      ctx.beginPath(); ctx.arc(0, -44, 12, Math.PI, 0); ctx.closePath();
+      ctx.fillStyle = '#9aa7b4'; ctx.fill(); ctx.strokeStyle = '#4a5563'; ctx.lineWidth = 1.5; ctx.stroke();
+      box(-13, -47, 26, 4, 2, '#c08a3e', '#6b4513', 1.2);
+      ctx.fillStyle = '#e8eef5'; ctx.fillRect(-6, -53, 3, 4);
+    } else if (hat === 'heiligenschein') {
+      var hb = Math.sin(t * 2.5) * 1.2;
+      ctx.beginPath(); ctx.ellipse(-1, -63 + hb, 11, 3.4, 0, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(255,214,10,.35)'; ctx.lineWidth = 5; ctx.stroke();
+      ctx.strokeStyle = '#ffd60a'; ctx.lineWidth = 2.2; ctx.stroke();
     } else if (hat === 'astronaut') {
       box(-13, -28, 26, 4, 2, '#d6dde6', '#4a5563', 1);
       ctx.beginPath(); ctx.arc(0, -37, 18, 0, Math.PI * 2);
@@ -1827,16 +1997,36 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
       ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.stroke(); ctx.lineCap = 'butt';
     }
     /* Diamant-Robi funkelt */
-    if (col.sparkle) {
-      var ga2 = ctx.globalAlpha;
+    if (col.sparkle || col.galaxy) {
+      var ga2 = ctx.globalAlpha, sc = col.galaxy ? ['#ffd6ff', '#a8e6ff', '#fff59d', '#ffffff'] : ['#ffffff'];
       [[-15, -40], [14, -16], [-9, -10], [12, -48]].forEach(function (d, k) {
         var a = Math.sin(t * 3 + k * 1.7);
         if (a <= 0) return;
-        ctx.globalAlpha = ga2 * a; starPath(d[0], d[1], 3.6, 1); ctx.fillStyle = '#ffffff'; ctx.fill();
+        ctx.globalAlpha = ga2 * a; starPath(d[0], d[1], 3.6, 1); ctx.fillStyle = sc[k % sc.length]; ctx.fill();
       });
       ctx.globalAlpha = ga2;
     }
+    /* Lava-Robi: kleine Glutfunken steigen auf */
+    if (col.lava) {
+      var ga3 = ctx.globalAlpha;
+      for (i = 0; i < 4; i++) {
+        var lf = (t * 0.9 + i * 0.25) % 1;
+        ctx.globalAlpha = ga3 * (1 - lf); ctx.fillStyle = i % 2 ? '#ffb347' : '#ff5a1f';
+        ctx.fillRect(-9 + i * 6 + Math.sin(t * 4 + i) * 2, -20 - lf * 34, 2.2, 2.2);
+      }
+      ctx.globalAlpha = ga3;
+    }
     ctx.restore();
+  }
+  function drawBubble(x, y, tm) {
+    var r = 32 + Math.sin(tm * 6) * 2;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(190,233,255,.28)'; ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.beginPath(); ctx.arc(x, y, r - 7, Math.PI * 1.1, Math.PI * 1.45);
+    ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.stroke(); ctx.lineCap = 'butt';
+    ctx.strokeStyle = 'rgba(255,143,193,.5)'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(x, y, r - 2, Math.PI * 0.1, Math.PI * 0.5); ctx.stroke();
   }
   function drawShield(x, y, tm, r) {
     ctx.beginPath(); ctx.arc(x, y, (r || 34) + Math.sin(tm * 5) * 1.5, 0, Math.PI * 2);
@@ -1862,6 +2052,7 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
     L.enemies.forEach(drawEnemy);
     drawRobi(G.p);
     if (G.power.shield && G.p.dead <= 0) drawShield(G.p.x + 13, G.p.y + 16, G.time);
+    if (G.p.bubble) drawBubble(G.p.x + 13, G.p.y + 18, G.time);
     G.parts.forEach(function (q) {
       ctx.globalAlpha = Math.min(1, q.life * 2); ctx.fillStyle = q.color;
       ctx.fillRect(q.x - q.size / 2, q.y - q.size / 2, q.size, q.size);
@@ -1889,7 +2080,7 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
     else if (G.solved >= STATIONS) progress = 'Endgegner ' + Math.min(BOSS_HP - B.hp + 1, BOSS_HP) + ' / ' + BOSS_HP;
     else progress = 'Aufgabe ' + (G.solved + 1) + ' / ' + STATIONS;
     setText('progress', progress);
-    setText('gears', '⚙️ ' + G.gears + (G.k.verdoppler ? ' ×2' : ''));
+    setText('gears', '⚙️ ' + G.gears + (gearValue() > 1 ? ' ×' + gearValue() : ''));
     setText('streak', 'Stufe ' + stufe(G) + ' · Serie ' + '★★★'.slice(0, G.streak) + '☆☆☆'.slice(G.streak) +
       POWERS.map(function (pw) { return G.power[pw.id] ? ' ' + pw.icon : ''; }).join(''));
     var on = !!cur && !!cur.q && !G.L.goal.hit;
@@ -1988,7 +2179,7 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
         b.className = 'item' + (row.multi ? ' kraft' : '') + (on ? ' on' : have ? ' have' : store.bank < it.cost ? ' dear' : '');
         if (it.c) {
           var dot = document.createElement('span');
-          dot.className = 'dot' + (it.rainbow ? ' rainbow' : ''); dot.style.background = it.c[0];
+          dot.className = 'dot' + (it.rainbow ? ' rainbow' : it.lava ? ' lava' : it.galaxy ? ' galaxy' : ''); dot.style.background = it.c[0];
           b.appendChild(dot);
         }
         b.appendChild(document.createTextNode(it.name));

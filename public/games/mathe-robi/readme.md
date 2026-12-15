@@ -30,12 +30,14 @@ Lernen:
 
 Belohnungen:
 - Robis Werkstatt: Die gesammelten Zahnräder kommen nach jedem geschafften Level aufs Konto. Damit kaufen
-  die Kinder neue Farben (u. a. 🌈 Regenbogen für 500, 💎 Diamant für 1000), Hüte (bis zum Raumhelm für 600),
-  Antennen und Gesichter (Brillen, Schnurrbart) für Robi (Knopf „🔧 Werkstatt“ auf Start- und Gewinn-Bildschirm).
+  die Kinder neue Farben (u. a. 🌈 Regenbogen für 500, 💎 Diamant für 1000, 🌋 Lava für 1500 – glüht und sprüht
+  Funken –, 🌌 Galaxie für 2500 – funkelt bunt), Hüte (u. a. 🎓 Doktorhut, ⚔️ Wikingerhelm, 😇 Heiligenschein, bis
+  zum Raumhelm für 600), Antennen (u. a. 🎈 Luftballon, 🍭 Lutscher, 🪐 Planet mit Mond) und Gesichter (Brillen,
+  🧐 Monokel, 🦸 Heldenmaske, Schnurrbart) für Robi (Knopf „🔧 Werkstatt“ auf Start- und Gewinn-Bildschirm).
   In der Werkstatt sind die Teile nach Preis sortiert.
-- Superkräfte (Reihe „⭐ Superkräfte“, 500 bis 3000 Zahnräder): mehrere gleichzeitig, jede an- und ausschaltbar
-  (ausgeschaltete stehen im Spielstand unter `off`). An Robi sieht man sie: Federn unter den Füßen, Raketen auf dem
-  Rücken, Magnet in der Hand, Fahrtwind beim Laufen.
+- Superkräfte (Reihe „⭐ Superkräfte“, 500 bis 10 000 Zahnräder): mehrere gleichzeitig, jede an- und ausschaltbar
+  (ausgeschaltete stehen im Spielstand unter `off`). An Robi sieht man sie: Federn unter den Füßen, Raketen und
+  Flügel auf dem Rücken, Magnet in der Hand, Fahrtwind beim Laufen, Panzer-Schulterplatten.
   - 🦘 Sprungfedern (500): springt 22 % höher – Robi kommt damit auch oben auf die Antwort-Blöcke (ging mit dem
     Doppelsprung schon vorher)
   - ⚡ Turbo-Räder (750): läuft 35 % schneller
@@ -44,6 +46,16 @@ Belohnungen:
   - 🚀 Raketen-Düsen (1500): Doppelsprung immer an
   - 🛡️ Schild-Generator (2000): Schutzschild zu Beginn und nach jeder gelösten Station
   - 💰 Zahnrad-Verdoppler (3000): jedes Zahnrad zählt doppelt (Anzeige „⚙️ 12 ×2“)
+  - 🫧 Rettungs-Blase (5000): Fällt Robi in eine Grube, schwebt er in einer Blase zurück auf den letzten festen
+    Boden (kein Band, keine fahrende Plattform) – statt zurück zum Fähnchen
+  - 💥 Rempel-Panzer (5000): Gegner, die Robi seitlich berühren, purzeln um und geben ein Zahnrad
+  - 💰 Zahnrad-Verdreifacher (7500): jedes Zahnrad zählt dreifach (Anzeige „×3“); sind Verdoppler und Verdreifacher
+    an, gilt ×3 (nicht ×6)
+  - 🪽 Flügel (10 000): in der Luft beliebig oft springen – Robi fliegt (oben ist die Welt zu Ende, die Tore der
+    Stationen reichen bis ganz oben, Aufgaben lassen sich also nicht überfliegen)
+  - 🌠 Zahnrad-Regen (10 000): Bei jeder Aufgabe, die beim ersten Versuch klappt, fallen 8 Zahnräder rund um Robi
+    vom Himmel und bleiben auf Boden oder Plattformen liegen (über Gruben fallen sie hinunter). Belohnt Nachdenken
+    statt Raten.
   Hat Robi Schild, Magnet und Doppelsprung schon durch Superkräfte, gibt der Serien-Bonus stattdessen 5 Extra-Zahnräder.
   Die Superkräfte ändern nichts an der Bestenliste (Fehlversuche), höchstens etwas an der Zeit.
 - Serien-Bonus: Drei Aufgaben in Folge beim ersten Versuch richtig geben eine Extra-Kraft, der Reihe nach
