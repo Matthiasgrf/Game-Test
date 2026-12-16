@@ -27,6 +27,7 @@ button.pill{cursor:pointer}
   font-size:clamp(20px,5vw,36px);box-shadow:0 4px 12px rgba(0,0,0,.4)}
 #feedback{background:rgba(255,255,255,.95);border-radius:12px;padding:5px 14px;font-weight:700;font-size:clamp(14px,2.6vw,18px);
   line-height:1.3;max-width:560px;box-shadow:0 3px 10px rgba(0,0,0,.35)}
+#question.lang{font-size:clamp(16px,3.4vw,25px);max-width:640px;line-height:1.25;padding:5px 16px}
 #feedback:empty{display:none}
 #pad{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:flex-end;
   padding:0 calc(14px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));
@@ -105,7 +106,7 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
 #streak{position:absolute;right:calc(10px + env(safe-area-inset-right));top:calc(var(--gt-top) + 56px);font-size:15px;padding:5px 11px}
 [hidden]{display:none!important}
 @media (max-width:430px){.pill{font-size:14px;padding:6px 10px}.hud{gap:5px}#streak{font-size:13px;top:calc(var(--gt-top) + 56px)}}
-@media (max-height:430px){.card{padding:12px 18px}.intro,.keys{display:none}h1{font-size:22px}#question{font-size:22px;padding:3px 16px}#feedback{font-size:14px;max-width:none}
+@media (max-height:430px){.card{padding:12px 18px}.intro,.keys{display:none}h1{font-size:22px}#question{font-size:22px;padding:3px 16px}#question.lang{font-size:16px}#feedback{font-size:14px;max-width:none}
   #streak{top:auto;bottom:calc(8px + env(safe-area-inset-bottom));right:50%;transform:translateX(50%)}
   .btn{min-height:46px;padding:8px 10px;font-size:17px}.group .btn{min-height:40px;padding:5px 8px;font-size:16px}.group .list{gap:6px}p{font-size:15px;margin:5px 0}.stars{font-size:40px}}
 </style>
@@ -305,7 +306,7 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
   }
   /* bank = Zahnräder auf dem Konto, own = gekaufte Teile, wear = was Robi gerade trägt,
      off = gekaufte Superkräfte, die gerade ausgeschaltet sind. */
-  var store = { best: {}, mute: false, bank: 0, own: [], wear: {}, off: [], lvl: {}, again: {}, music: true };
+  var store = { best: {}, mute: false, bank: 0, own: [], wear: {}, off: [], lvl: {}, again: {}, seen: {}, music: true };
   try {
     var raw = JSON.parse(localStorage.getItem(SAVE));
     if (raw && typeof raw === 'object') {
@@ -326,6 +327,15 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
       Array.isArray(q.opts) && q.opts.length === 3 && q.opts.every(function (v) { return typeof v === 'number' && v === Math.floor(v) && v > 0; }) &&
       q.opts.indexOf(q.ans) >= 0 && q.opts[0] !== q.opts[1] && q.opts[0] !== q.opts[2] && q.opts[1] !== q.opts[2];
   }
+  /* seen = die zuletzt gestellten Aufgaben pro Thema (höchstens SEEN_MAX), damit sie nicht gleich wiederkommen */
+  var SEEN_MAX = 30;
+  try {
+    if (raw && raw.seen && typeof raw.seen === 'object') {
+      Object.keys(raw.seen).forEach(function (k) {
+        if (Array.isArray(raw.seen[k])) store.seen[k] = raw.seen[k].filter(function (v) { return typeof v === 'string' && v.length < 200; }).slice(-SEEN_MAX);
+      });
+    }
+  } catch (e) {}
   function plainQ(q) { return { text: q.text, ans: q.ans, opts: q.opts.slice(), exp: q.exp, tip: q.tip, full: q.full }; }
   try {
     if (raw && raw.again && typeof raw.again === 'object') {
@@ -483,34 +493,106 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
     if (a === 0 || b === 0) return half ? 'Tipp: Welche Zahl plus sich selbst ergibt ' + n + '?' : 'Tipp: Rechne ' + n + ' + ' + n + '.';
     return 'Tipp: ' + (half ? 'Halbiere' : 'Verdopple') + ' erst ' + a + ', dann ' + b + '. Zähl beides zusammen.';
   }
+  /* Sachaufgaben: [ein Behälter, mehrere Behälter, Dinge, „mit je …“ (Dativ), „immer … in einen Behälter“] */
+  var SACHEN = [
+    ['Kiste', 'Kisten', 'Äpfel', 'Äpfeln', 'in eine Kiste'], ['Tüte', 'Tüten', 'Bonbons', 'Bonbons', 'in eine Tüte'],
+    ['Packung', 'Packungen', 'Stifte', 'Stiften', 'in eine Packung'], ['Reihe', 'Reihen', 'Stühle', 'Stühlen', 'in eine Reihe'],
+    ['Korb', 'Körbe', 'Eier', 'Eiern', 'in einen Korb'], ['Regal', 'Regale', 'Bücher', 'Büchern', 'in ein Regal'],
+    ['Teller', 'Teller', 'Kekse', 'Keksen', 'auf einen Teller'], ['Beet', 'Beete', 'Blumen', 'Blumen', 'in ein Beet'],
+    ['Glas', 'Gläser', 'Murmeln', 'Murmeln', 'in ein Glas'], ['Kasten', 'Kästen', 'Flaschen', 'Flaschen', 'in einen Kasten'],
+    ['Boot', 'Boote', 'Kinder', 'Kindern', 'in ein Boot'], ['Heft', 'Hefte', 'Sticker', 'Stickern', 'in ein Heft']
+  ];
+  var VERTEILEN = ['Bonbons', 'Murmeln', 'Sticker', 'Kekse', 'Nüsse', 'Karten', 'Erdbeeren', 'Muscheln'];
+  var NAMEN = ['Mia', 'Tom', 'Lena', 'Ben', 'Emma', 'Paul', 'Lea', 'Finn', 'Hanna', 'Noah', 'Ida', 'Leo', 'Ela', 'Max'];
+  /* zwei verschiedene Namen */
+  function zweiNamen() { var a = pick(NAMEN), b; do { b = pick(NAMEN); } while (b === a); return [a, b]; }
   var ROUND_TIP = { z: 'Tipp: Schau auf die Einer. Bei 0 bis 4 rundest du ab, bei 5 bis 9 auf.',
     h: 'Tipp: Schau auf die Zehner. Bei 0 bis 4 rundest du ab, bei 5 bis 9 auf.' };
 
   /* Aufgaben für jedes Thema in fünf Stufen (s = 1 leicht … 5 schwer). Stufe 3 ist der Stoff der 3. Klasse im Kern. */
   var GEN = {
     mal: function (s) {
-      var a = pick(ROWS[s]), b = s === 5 ? ri(6, 9) : s === 4 ? ri(3, 9) : ri(2, 10), h, r, exp;
+      var a = pick(ROWS[s]), b = s === 5 ? ri(6, 9) : s === 4 ? ri(3, 9) : ri(2, 10), h, r, exp, c, n;
+      /* n = einfach, s = Sachaufgabe, p = Platzhalter, v = Nachbaraufgabe, h = halbschriftlich (4 · 13) */
+      var kind = pick([null, 'nnnsp', 'nnspp', 'nnsppv', 'nsppvv', 'nspvhh'][s].split(''));
       if (ri(0, 1)) { h = a; a = b; b = h; }
       r = a * b;
       exp = a + ' · ' + b + ' = ' + r + '.' + (a !== b ? ' Auch ' + b + ' · ' + a + ' = ' + r + '.' : '');
-      if (s === 5 && ri(0, 1)) {
-        return makeQ({ text: '? · ' + b + ' = ' + r, ans: a, cands: [a + 1, a - 1, a + 2, a - 2], exp: exp,
+      if (kind === 'p') {
+        if (ri(0, 1)) return makeQ({ text: '? · ' + b + ' = ' + r, ans: a, cands: [a + 1, a - 1, a + 2, a - 2, b], exp: exp,
           tip: 'Tipp: Welche Zahl mal ' + b + ' ergibt ' + r + '? Geh die ' + b + 'er-Reihe durch.' });
+        return makeQ({ text: a + ' · ? = ' + r, ans: b, cands: [b + 1, b - 1, b + 2, b - 2, a], exp: exp,
+          tip: 'Tipp: ' + a + ' mal welche Zahl ergibt ' + r + '? Geh die ' + a + 'er-Reihe durch.' });
+      }
+      if (kind === 's') {
+        c = pick(SACHEN);
+        return makeQ({ text: a + ' ' + c[1] + ' mit je ' + b + ' ' + c[3] + '. Wie viele ' + c[2] + '?', ans: r,
+          cands: [a * (b + 1), a * (b - 1), (a + 1) * b, a + b, (a - 1) * b], exp: a + ' · ' + b + ' = ' + r + '. Es sind ' + r + ' ' + c[2] + '.',
+          tip: 'Tipp: Das ist ' + a + ' · ' + b + '. ' + malTip(a, b).slice(6), full: a + ' · ' + b + ' = ' + r + ' ' + c[2] });
+      }
+      if (kind === 'v') {                    /* 7 · 8 = 56. Und 8 · 8 = ? */
+        n = a + (a > 2 && ri(0, 1) ? -1 : 1);
+        return makeQ({ text: a + ' · ' + b + ' = ' + r + '. Und ' + n + ' · ' + b + ' = ?', ans: n * b,
+          cands: [r + 1, r - 1, n * b + b, n * b - 1, r + 10, n * (b + 1)],
+          exp: n + ' · ' + b + ' ist einmal ' + b + ' ' + (n > a ? 'mehr' : 'weniger') + ': ' + r + (n > a ? ' + ' : ' − ') + b + ' = ' + (n * b) + '.',
+          tip: 'Tipp: ' + n + ' · ' + b + ' ist einmal ' + b + ' ' + (n > a ? 'mehr' : 'weniger') + ' als ' + a + ' · ' + b + '.',
+          full: n + ' · ' + b + ' = ' + (n * b) });
+      }
+      if (kind === 'h') {                    /* halbschriftlich: 4 · 13 = 40 + 12 */
+        a = ri(2, 9); b = ri(11, 19); r = a * b;
+        return makeQ({ text: a + ' · ' + b + ' = ?', ans: r, cands: [r + 10, r - 10, a * 10 + (b - 10), r + a, r - a],
+          exp: a + ' · 10 = ' + (a * 10) + ', ' + a + ' · ' + (b - 10) + ' = ' + (a * (b - 10)) + '. Zusammen ' + r + '.',
+          tip: 'Tipp: Zerlege ' + b + ' in 10 und ' + (b - 10) + '. Rechne ' + a + ' · 10 und ' + a + ' · ' + (b - 10) + '.' });
       }
       return makeQ({ text: a + ' · ' + b + ' = ?', ans: r, cands: [a * (b + 1), a * (b - 1), (a + 1) * b, (a - 1) * b], exp: exp, tip: malTip(a, b) });
     },
     geteilt: function (s) {
-      var b = pick(ROWS[s]), q = s === 5 ? ri(6, 9) : s === 4 ? ri(3, 9) : ri(2, 10), n = b * q;
+      var b = pick(ROWS[s]), q = s === 5 ? ri(6, 9) : s === 4 ? ri(3, 9) : ri(2, 10), n = b * q, c, rest, t;
       var exp = n + ' : ' + b + ' = ' + q + ', denn ' + q + ' · ' + b + ' = ' + n + '.';
-      if (s === 5 && ri(0, 1)) {
-        return makeQ({ text: n + ' : ? = ' + q, ans: b, cands: [b + 1, b - 1, b + 2, b - 2], exp: exp,
+      /* n = einfach, a = Sachaufgabe aufteilen, v = Sachaufgabe verteilen, p = Platzhalter, r = mit Rest */
+      var kind = pick([null, 'nnnav', 'nnavp', 'navpp', 'navprr', 'navprr'][s].split(''));
+      if (kind === 'p') {
+        if (s >= 4 && ri(0, 1)) return makeQ({ text: n + ' : ? = ' + q, ans: b, cands: [b + 1, b - 1, b + 2, b - 2, q], exp: exp,
           tip: 'Tipp: ' + q + ' mal welche Zahl ergibt ' + n + '?' });
+        return makeQ({ text: '? : ' + b + ' = ' + q, ans: n, cands: [n + b, n - b, n + 1, n - 1, q * (b + 1)], exp: exp, max: 200,
+          tip: 'Tipp: Umkehraufgabe! Rechne ' + q + ' · ' + b + '.' });
+      }
+      if (kind === 'a') {                    /* 24 Äpfel, immer 6 in eine Kiste. Wie viele Kisten? */
+        c = pick(SACHEN);
+        return makeQ({ text: n + ' ' + c[2] + ', immer ' + b + ' ' + c[4] + '. Wie viele ' + c[1] + '?', ans: q,
+          cands: [q + 1, q - 1, q + 2, b], exp: exp, full: n + ' : ' + b + ' = ' + q + ' ' + c[1],
+          tip: 'Tipp: Das ist ' + n + ' : ' + b + '. Wie oft passt ' + b + ' in ' + n + '?' });
+      }
+      if (kind === 'v') {                    /* 24 Bonbons für 4 Kinder. Wie viele für jedes Kind? */
+        t = pick(VERTEILEN);
+        return makeQ({ text: n + ' ' + t + ' für ' + b + ' Kinder. Wie viele für jedes Kind?', ans: q,
+          cands: [q + 1, q - 1, q + 2, b], exp: exp + ' Jedes Kind bekommt ' + q + '.', full: n + ' : ' + b + ' = ' + q + ' ' + t,
+          tip: 'Tipp: Das ist ' + n + ' : ' + b + '. Welche Zahl mal ' + b + ' ergibt ' + n + '?' });
+      }
+      if (kind === 'r' && b > 2) {           /* 29 : 4 = ? Rest 1 */
+        rest = ri(1, b - 1); n += rest;
+        return makeQ({ text: n + ' : ' + b + ' = ? Rest ' + rest, ans: q, cands: [q + 1, q - 1, q + 2, rest],
+          exp: q + ' · ' + b + ' = ' + (q * b) + '. Bis ' + n + ' fehlen noch ' + rest + ', das ist der Rest.',
+          tip: 'Tipp: Geh die ' + b + 'er-Reihe durch. Welche Zahl kommt am nächsten an ' + n + ', ohne drüber?' });
       }
       return makeQ({ text: n + ' : ' + b + ' = ?', ans: q, cands: [q + 1, q - 1, q + 2, q - 2], exp: exp,
         tip: 'Tipp: Welche Zahl mal ' + b + ' ergibt ' + n + '? Geh die ' + b + 'er-Reihe durch.' });
     },
     plus: function (s) {
-      var x, y, r, st, t1, kind = s === 3 ? ri(1, 3) : 1;
+      var x, y, r, st, t1, kind = s === 3 ? ri(1, 3) : 1, nm;
+      if (s >= 2 && !ri(0, 3)) {             /* jede 4. Aufgabe: Platzhalter oder Sachaufgabe */
+        if (s === 2) { x = ri(11, 59) * 10; y = ri(1, 30) * 10; }
+        else if (s === 3) { x = ri(11, 69) * 10; y = ri(11, 29) * 10; }
+        else do { x = ri(101, 699); y = ri(s === 4 ? 12 : 101, s === 4 ? 89 : 299); } while (x % 10 === 0 || y % 10 === 0);
+        r = x + y; st = stepwise(x, y, 1);
+        if (ri(0, 1)) return makeQ({ text: x + ' + ? = ' + r, ans: y, cands: [y + 10, y - 10, y + 1, y - 1, y + 100],
+          exp: r + ' − ' + x + ' = ' + y + '. Also ' + x + ' + ' + y + ' = ' + r + '.',
+          tip: 'Tipp: Wie viel fehlt von ' + x + ' bis ' + r + '? Rechne ' + r + ' − ' + x + '.' });
+        nm = zweiNamen();
+        return makeQ({ text: nm[0] + ' hat ' + x + ' Punkte, ' + nm[1] + ' ' + y + '. Wie viele zusammen?', ans: r,
+          cands: [r + 10, r - 10, r + 1, r - 1, r + 100], exp: st.exp, tip: 'Tipp: Rechne ' + x + ' + ' + y + '. ' + st.tip.slice(6),
+          full: x + ' + ' + y + ' = ' + r + ' Punkte' });
+      }
       if (s === 1) {
         if (ri(0, 1)) {                      /* 340 + 200 */
           y = ri(1, 5) * 100; x = ri(11, 99 - y / 10) * 10; r = x + y;
@@ -552,7 +634,22 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
         cands: s >= 4 ? [r + 10, r - 10, r + 1, r - 1, r + 100, r - 100] : [r + 10, r - 10, r + 100, r - 100] });
     },
     minus: function (s) {
-      var x, y, r, st, t1, kind = s === 3 ? ri(1, 2) : 1;
+      var x, y, r, st, t1, kind = s === 3 ? ri(1, 2) : 1, sache;
+      if (s >= 2 && !ri(0, 3)) {             /* jede 4. Aufgabe: Platzhalter oder Sachaufgabe */
+        if (s === 2) { x = ri(30, 99) * 10; y = ri(1, x / 10 - 10) * 10; }
+        else if (s === 3) { x = ri(40, 99) * 10; y = ri(11, 35) * 10; }
+        else do { x = ri(301, 999); y = s === 4 ? ri(12, 89) : ri(101, x - 101); } while (x % 10 === 0 || y % 10 === 0);
+        r = x - y; st = stepwise(x, y, -1);
+        if (ri(0, 1)) return makeQ({ text: x + ' − ? = ' + r, ans: y, cands: [y + 10, y - 10, y + 1, y - 1, r],
+          exp: x + ' − ' + r + ' = ' + y + '. Also ' + x + ' − ' + y + ' = ' + r + '.',
+          tip: 'Tipp: Wie viel fehlt von ' + r + ' bis ' + x + '? Zähle von ' + r + ' aus weiter.' });
+        sache = pick([['Im Zug sitzen ', ' Leute. ', ' steigen aus. Wie viele bleiben?', 'Leute'],
+          ['Ein Buch hat ', ' Seiten. Lena hat ', ' gelesen. Wie viele fehlen noch?', 'Seiten'],
+          ['Im Kino sind ', ' Plätze. ', ' sind besetzt. Wie viele sind frei?', 'Plätze'],
+          ['Der Bauer hat ', ' Eier. Er verkauft ', '. Wie viele bleiben?', 'Eier']]);
+        return makeQ({ text: sache[0] + x + sache[1] + y + sache[2], ans: r, cands: [r + 10, r - 10, r + 1, r - 1, x + y],
+          exp: st.exp, tip: 'Tipp: Rechne ' + x + ' − ' + y + '. ' + st.tip.slice(6), full: x + ' − ' + y + ' = ' + r + ' ' + sache[3] });
+      }
       if (s === 1) {
         if (ri(0, 1)) {                      /* 720 − 300 */
           y = ri(1, 5) * 100; x = ri(y / 10 + 1, 99) * 10; r = x - y;
@@ -588,16 +685,34 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
     },
     zehner: function (s) {
       var a, b, r, kind, near;
+      if (s <= 2 && !ri(0, 2)) {             /* mit 100: 4 · 100 und 600 : 100 */
+        a = ri(2, 9);
+        if (ri(0, 1)) return makeQ({ text: a + ' · 100 = ?', ans: a * 100, max: 2000, cands: [a * 10, a * 1000, (a + 1) * 100, (a - 1) * 100],
+          exp: a + ' · 100 = ' + (a * 100) + '. Mal 100 heißt: zwei Nullen anhängen.', tip: 'Tipp: Mal 100 heißt: zwei Nullen anhängen.' });
+        return makeQ({ text: (a * 100) + ' : 100 = ?', ans: a, cands: [a * 10, a + 1, a - 1, a * 100],
+          exp: a + ' · 100 = ' + (a * 100) + ', also ' + (a * 100) + ' : 100 = ' + a + '.', tip: 'Tipp: Welche Zahl mal 100 ergibt ' + (a * 100) + '?' });
+      }
+      if (!ri(0, 3)) {                       /* Sachaufgabe: 6 Kisten mit je 30 Äpfeln */
+        a = ri(2, 9); b = s === 1 ? 1 : ri(2, s <= 3 ? 5 : 9); r = a * b * 10;
+        var c = pick(SACHEN.filter(function (v) { return v[0] !== 'Boot'; }));      /* keine Boote mit je 90 Kindern */
+        return makeQ({ text: a + ' ' + c[1] + ' mit je ' + (b * 10) + ' ' + c[3] + '. Wie viele ' + c[2] + '?', ans: r,
+          cands: [a * b, a * (b + 1) * 10, (a + 1) * b * 10, r + 10, a + b * 10],
+          exp: a + ' · ' + b + ' = ' + (a * b) + ', also ' + a + ' · ' + (b * 10) + ' = ' + r + '.',
+          tip: 'Tipp: Das ist ' + a + ' · ' + (b * 10) + '. Rechne zuerst ' + a + ' · ' + b + ', dann eine Null anhängen.',
+          full: a + ' · ' + (b * 10) + ' = ' + r + ' ' + c[2] });
+      }
       if (s === 1) {                         /* 7 · 10 und 70 : 10 */
         a = ri(2, 10);
         if (ri(0, 2)) {
           return makeQ({ text: (ri(0, 1) ? a + ' · 10' : '10 · ' + a) + ' = ?', ans: a * 10, cands: [a, a * 100, (a + 1) * 10, (a - 1) * 10],
             exp: a + ' · 10 = ' + (a * 10) + '. Mal 10 heißt: eine Null anhängen.', tip: 'Tipp: Mal 10 heißt: eine Null anhängen.' });
         }
+        if (ri(0, 1)) return makeQ({ text: '? · 10 = ' + (a * 10), ans: a, cands: [a * 10, a + 1, a - 1, a + 10],
+          exp: a + ' · 10 = ' + (a * 10) + '.', tip: 'Tipp: Welche Zahl mal 10 ergibt ' + (a * 10) + '? Lass die Null weg.' });
         return makeQ({ text: (a * 10) + ' : 10 = ?', ans: a, cands: [a * 10, a + 1, a - 1, a + 10],
           exp: a + ' · 10 = ' + (a * 10) + ', also ' + (a * 10) + ' : 10 = ' + a + '.', tip: 'Tipp: Welche Zahl mal 10 ergibt ' + (a * 10) + '?' });
       }
-      if (s === 2) { a = ri(2, 5); b = ri(2, 5); kind = ri(1, 2); }
+      if (s === 2) { a = ri(2, 6); b = ri(2, 5); kind = ri(1, 3); }
       else if (s === 3) { a = ri(2, 9); b = ri(2, 9); kind = ri(1, 3); }
       else if (s === 4) { a = ri(3, 9); b = ri(3, 9); kind = ri(1, 4); }
       else { a = ri(4, 9); b = ri(4, 9); kind = ri(3, 6); }
@@ -623,15 +738,25 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
         tip: 'Tipp: ' + b + ' mal welche Zahl ergibt ' + (a * b) + '?' });
     },
     doppelt: function (s) {
-      var n, r;
+      var n, r, nm, t;
+      if (!ri(0, 3)) {                       /* Sachaufgabe: doppelt bzw. halb so viele */
+        nm = zweiNamen(); t = pick(['Murmeln', 'Sticker', 'Punkte', 'Karten', 'Muscheln']);
+        r = s === 1 ? ri(2, 15) : s === 2 ? ri(6, 25) : s === 3 ? ri(12, 50) : ri(26, 249);
+        if (ri(0, 1)) return makeQ({ text: nm[0] + ' hat ' + r + ' ' + t + ', ' + nm[1] + ' doppelt so viele. Wie viele hat ' + nm[1] + '?',
+          ans: 2 * r, cands: [2 * r + 10, 2 * r - 10, r + 2, 2 * r + 2, 2 * r - 2], exp: 'Doppelt so viele: ' + r + ' + ' + r + ' = ' + (2 * r) + '.',
+          tip: splitTip(r, false), full: 'Das Doppelte von ' + r + ' = ' + (2 * r) });
+        return makeQ({ text: nm[0] + ' hat ' + (2 * r) + ' ' + t + ', ' + nm[1] + ' halb so viele. Wie viele hat ' + nm[1] + '?',
+          ans: r, cands: [r + 10, r - 10, r + 1, r - 1, 2 * r - 2], exp: 'Halb so viele: ' + r + ' + ' + r + ' = ' + (2 * r) + ', also ' + r + '.',
+          tip: splitTip(2 * r, true), full: 'Die Hälfte von ' + (2 * r) + ' = ' + r });
+      }
       if (ri(0, 1)) {
-        n = s === 1 ? (ri(0, 1) ? ri(2, 10) : ri(1, 5) * 10) : s === 2 ? (ri(0, 1) ? ri(11, 25) : ri(6, 20) * 10) :
+        n = s === 1 ? (ri(0, 1) ? ri(2, 20) : ri(1, 10) * 10) : s === 2 ? (ri(0, 1) ? ri(11, 25) : ri(6, 20) * 10) :
           s === 3 ? (ri(0, 1) ? ri(12, 50) : ri(6, 49) * 10) : s === 4 ? ri(101, 249) : ri(251, 499);
         r = n * 2;
         return makeQ({ text: 'Das Doppelte von ' + n + ' = ?', ans: r, exp: n + ' + ' + n + ' = ' + r + '.', tip: splitTip(n, false),
           cands: s >= 4 ? [r + 10, r - 10, r + 2, r - 2, r + 100, r - 100] : n % 10 ? [r + 2, r - 2, r + 10, r - 10] : [r + 10, r - 10, r + 20, r - 20, r + 100, r - 100] });
       }
-      r = s === 1 ? (ri(0, 1) ? ri(2, 10) : ri(1, 5) * 10) : s === 2 ? (ri(0, 1) ? ri(11, 25) : ri(6, 20) * 10) :
+      r = s === 1 ? (ri(0, 1) ? ri(2, 20) : ri(1, 10) * 10) : s === 2 ? (ri(0, 1) ? ri(11, 25) : ri(6, 20) * 10) :
         s === 3 ? (ri(0, 2) === 0 ? ri(12, 50) : ri(0, 1) ? ri(6, 50) * 10 : ri(1, 9) * 10 + 5) : s === 4 ? ri(10, 49) * 10 + 5 : ri(101, 499);
       n = r * 2;
       return makeQ({ text: 'Die Hälfte von ' + n + ' = ?', ans: r, tip: splitTip(n, true),
@@ -639,7 +764,7 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
         cands: s === 5 ? [r + 10, r - 10, r + 1, r - 1, r + 100, r - 100] : r < 60 && r % 10 ? [r + 1, r - 1, r + 5, r - 5, r + 10, r - 10] : [r + 10, r - 10, r + 5, r - 5, r + 50, r - 50] });
     },
     nachbar: function (s) {
-      var kind = pick([null, ['v', 'n'], ['V', 'N'], ['V', 'N', 'z', 'z'], ['z', 'h', 'Z', 'h'], ['Z', 'H', 'k', 'K']][s]), n, r, lo, d;
+      var kind = pick([null, ['v', 'n'], ['V', 'N', 'v', 'n'], ['V', 'N', 'z', 'z'], ['z', 'h', 'Z', 'h'], ['Z', 'H', 'k', 'K']][s]), n, r, lo, d;
       if (kind === 'v' || kind === 'V') {
         if (kind === 'V') n = ri(0, 1) ? ri(2, 10) * 100 : ri(11, 99) * 10;
         else do { n = ri(11, 998); } while (n % 10 === 0);
@@ -682,7 +807,7 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
         exp: n + ' liegt zwischen ' + lo + ' und ' + r + '. Der nächste Zehner ist ' + r + '.', tip: 'Tipp: Zähle in Zehnern. Welche Zehnerzahl kommt nach ' + n + '?' });
     },
     folgen: function (s) {
-      var kind = pick([null, ['p'], ['p', 'm'], ['p', 'p', 'm', 'x'], ['g', 'g', 'p', 'm'], ['w', 'g', 'x']][s]), a, d, r, last, t = [], i, hole;
+      var kind = pick([null, ['p', 'p', 'm'], ['p', 'm', 'g'], ['p', 'p', 'm', 'x'], ['g', 'g', 'p', 'm'], ['w', 'g', 'x']][s]), a, d, r, last, t = [], i, hole;
       var gapTip = 'Tipp: Wie groß ist der Abstand von einer Zahl zur nächsten?';
       if (kind === 'x') {                     /* immer das Doppelte: 3, 6, 12, 24, ? */
         a = ri(1, 6);
@@ -702,11 +827,11 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
           tip: 'Tipp: Schreib die Abstände auf. Sie werden immer größer.' });
       }
       if (kind === 'm' || (kind === 'g' && ri(0, 1))) {       /* immer minus */
-        d = -pick(s === 2 ? [2, 10] : [2, 5, 10, 20, 25, 50, 100]);
-        a = d <= -20 ? ri(5, 10) * 100 : ri(5, 10) * 10;
+        d = -pick(s === 1 ? [2, 5, 10] : s === 2 ? [2, 3, 5, 10, 20] : [2, 5, 10, 20, 25, 50, 100]);
+        a = d <= -20 ? ri(5, 10) * 100 : ri(5, 10) * 10 + (s === 1 ? 0 : ri(0, 9));
       } else {                               /* immer plus */
-        d = pick(s === 1 ? [2, 5, 10] : s === 2 ? [3, 4, 20, 50, 100] : [2, 3, 4, 5, 6, 7, 8, 9, 10, 20, 25, 50, 100]);
-        a = d >= 20 ? ri(1, 10) * 50 : s === 1 ? (d === 2 ? ri(1, 20) : ri(1, 8) * d) : ri(1, 60);
+        d = pick(s === 1 ? [2, 3, 5, 10] : s === 2 ? [3, 4, 6, 20, 50, 100] : [2, 3, 4, 5, 6, 7, 8, 9, 10, 20, 25, 50, 100]);
+        a = d >= 20 ? ri(1, 10) * 50 : s === 1 ? (d === 2 ? ri(1, 40) : ri(1, 15) * d) : ri(1, 60);
       }
       var rule = 'Immer ' + (d > 0 ? '+ ' : '− ') + Math.abs(d), op = d > 0 ? ' + ' : ' − ';
       if (kind === 'g') {                     /* Lücke in der Mitte: 12, 19, ?, 33, 40 */
@@ -735,9 +860,10 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
         var f = pick(PARTS);                 /* einfache Bruchteile: eine halbe Stunde = ? min */
         return makeQ({ text: f[0], ans: f[1], cands: f[2], exp: f[3], tip: f[4] });
       }
-      var pool = s === 1 ? [0, 1, 4] : s === 2 ? [0, 1, 2, 3, 4, 5] : [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+      if (!ri(0, 2)) return groessenSache(s);
+      var pool = s === 1 ? [0, 1, 3, 4] : s === 2 ? [0, 1, 2, 3, 4, 5] : [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
       var u = UNITS[pick(pool)], one = u[0], many = u[1], small = u[2], fac = u[3], rests = u[5];
-      var kind = s === 1 ? 1 : s >= 4 && rests ? pick([3, 3, 1, 2]) : ri(1, 2), n, r, rest;
+      var kind = s === 1 ? pick([1, 1, 2]) : s >= 4 && rests ? pick([3, 3, 1, 2]) : ri(1, 2), n, r, rest;
       var fact = 'Tipp: 1 ' + one + ' = ' + fac + ' ' + small + '.';
       if (kind === 1) {                      /* 3 m = ? cm */
         n = ri(2, Math.max(2, u[4])); r = n * fac;
@@ -757,6 +883,36 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
     },
     mix: function (s) { return GEN[pick(MIX)](s); }
   };
+  /* Größen im Alltag: Rückgeld, bis zur nächsten Einheit ergänzen, Zeitspannen. */
+  function groessenSache(s) {
+    var kind = pick(s <= 2 ? ['geld', 'fehlt'] : s === 3 ? ['geld', 'fehlt', 'zeit'] : ['geld', 'fehlt', 'zeit', 'zeit2']), x, r, u, h, m, m2;
+    if (kind === 'geld') {                   /* Du zahlst mit 1 € oder 2 €. Wie viel Cent bekommst du zurück? */
+      var zahl = s <= 2 ? 1 : pick([1, 1, 2]), sache = pick(['Ein Eis', 'Ein Heft', 'Ein Apfel', 'Ein Brötchen', 'Ein Stift', 'Eine Brezel']);
+      x = s <= 2 ? ri(1, 9) * 10 : ri(2, 19) * 5; r = zahl * 100 - x;
+      return makeQ({ text: sache + ' kostet ' + x + ' Cent. Du zahlst mit ' + zahl + ' €. Wie viel Cent zurück?', ans: r,
+        cands: [r + 10, r - 10, r + 5, 100 - x % 100, x], exp: zahl + ' € = ' + (zahl * 100) + ' Cent. ' + (zahl * 100) + ' − ' + x + ' = ' + r + ' Cent.',
+        tip: 'Tipp: ' + zahl + ' € = ' + (zahl * 100) + ' Cent. Wie viel fehlt von ' + x + ' bis ' + (zahl * 100) + '?',
+        full: zahl * 100 + ' Cent − ' + x + ' Cent = ' + r + ' Cent' });
+    }
+    if (kind === 'fehlt') {                  /* 70 cm + ? cm = 1 m */
+      u = pick([['cm', 'm', 100, 10], ['g', 'kg', 1000, 100], ['ml', 'l', 1000, 100], ['Cent', '€', 100, 10], ['m', 'km', 1000, 100]]);
+      x = ri(1, 9) * u[3] + (s >= 4 && u[3] === 100 ? pick([0, 50]) : 0); r = u[2] - x;
+      return makeQ({ text: x + ' ' + u[0] + ' + ? ' + u[0] + ' = 1 ' + u[1], ans: r, max: 1000, cands: [r + u[3], r - u[3], 10 - x / u[3], x],
+        exp: '1 ' + u[1] + ' = ' + u[2] + ' ' + u[0] + '. Von ' + x + ' bis ' + u[2] + ' fehlen ' + r + '.',
+        tip: 'Tipp: 1 ' + u[1] + ' = ' + u[2] + ' ' + u[0] + '. Wie viel fehlt von ' + x + ' bis ' + u[2] + '?' });
+    }
+    h = ri(7, 17);
+    if (kind === 'zeit') {                   /* Von 8:15 Uhr bis 9:00 Uhr = ? min */
+      m = ri(1, 11) * 5; r = 60 - m;
+      return makeQ({ text: 'Von ' + h + ':' + (m < 10 ? '0' : '') + m + ' Uhr bis ' + (h + 1) + ':00 Uhr = ? min', ans: r,
+        cands: [r + 5, r - 5, r + 10, m, 100 - m], exp: 'Von ' + h + ':' + (m < 10 ? '0' : '') + m + ' bis zur vollen Stunde fehlen ' + r + ' min.',
+        tip: 'Tipp: Eine Stunde hat 60 min. Wie viele Minuten fehlen von ' + m + ' bis 60?' });
+    }
+    m = ri(7, 11) * 5; m2 = ri(1, 6) * 5; r = 60 - m + m2;          /* Von 8:40 Uhr bis 9:15 Uhr = ? min */
+    return makeQ({ text: 'Von ' + h + ':' + m + ' Uhr bis ' + (h + 1) + ':' + (m2 < 10 ? '0' : '') + m2 + ' Uhr = ? min', ans: r,
+      cands: [r + 10, r - 10, r + 5, 100 + m2 - m, m2 + m], exp: 'Bis ' + (h + 1) + ':00 sind es ' + (60 - m) + ' min, dann noch ' + m2 + ' min: ' + r + ' min.',
+      tip: 'Tipp: Rechne erst bis zur vollen Stunde, dann den Rest dazu.' });
+  }
   var MIX = ['mal', 'geteilt', 'plus', 'minus', 'zehner', 'doppelt', 'nachbar', 'folgen', 'groessen'];
   /* Größen: [Einheit, Mehrzahl, kleinere Einheit, Faktor, größte Anzahl, Reste für „1 m 50 cm“] */
   var UNITS = [
@@ -775,7 +931,13 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
     ['Ein halber Liter = ? ml', 500, [50, 5, 250, 12], '1 l = 1000 ml. Die Hälfte davon sind 500 ml.', 'Tipp: 1 l = 1000 ml. Nimm die Hälfte.'],
     ['Ein halber Kilometer = ? m', 500, [50, 5, 250, 12], '1 km = 1000 m. Die Hälfte davon sind 500 m.', 'Tipp: 1 km = 1000 m. Nimm die Hälfte.'],
     ['Ein halbes Jahr = ? Monate', 6, [5, 3, 50, 2], 'Ein Jahr hat 12 Monate. Die Hälfte davon sind 6 Monate.', 'Tipp: Ein Jahr hat 12 Monate. Nimm die Hälfte.'],
-    ['Ein Vierteljahr = ? Monate', 3, [4, 6, 25, 2], 'Ein Jahr hat 12 Monate. Ein Viertel davon sind 3 Monate.', 'Tipp: Ein Jahr hat 12 Monate. Teile durch 4.']
+    ['Ein Vierteljahr = ? Monate', 3, [4, 6, 25, 2], 'Ein Jahr hat 12 Monate. Ein Viertel davon sind 3 Monate.', 'Tipp: Ein Jahr hat 12 Monate. Teile durch 4.'],
+    ['Ein Viertelliter = ? ml', 250, [25, 400, 500, 4], '1 l = 1000 ml. Ein Viertel davon sind 250 ml.', 'Tipp: 1 l = 1000 ml. Teile durch 4.'],
+    ['Ein Viertelkilo = ? g', 250, [25, 400, 500, 4], '1 kg = 1000 g. Ein Viertel davon sind 250 g.', 'Tipp: 1 kg = 1000 g. Teile durch 4.'],
+    ['Ein Viertelmeter = ? cm', 25, [4, 40, 50, 20], '1 m = 100 cm. Ein Viertel davon sind 25 cm.', 'Tipp: 1 m = 100 cm. Teile durch 4.'],
+    ['Anderthalb Stunden = ? min', 90, [150, 80, 75, 60], 'Eine Stunde sind 60 min, eine halbe 30 min. Zusammen 90 min.', 'Tipp: Eine Stunde und noch eine halbe Stunde.'],
+    ['Eine halbe Minute = ? s', 30, [50, 15, 20, 60], '1 min = 60 s. Die Hälfte davon sind 30 s.', 'Tipp: 1 min = 60 s. Nimm die Hälfte.'],
+    ['Ein halber Tag = ? h', 12, [6, 50, 24, 10], 'Ein Tag hat 24 h. Die Hälfte davon sind 12 h.', 'Tipp: Ein Tag hat 24 h. Nimm die Hälfte.']
   ];
 
   /* ---------- Level ---------- */
@@ -1004,8 +1166,12 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
       g.used[q.text] = true;
       return q;
     }
-    do { q = GEN[g.topic](stufe(g)); } while (g.used[q.text] && ++n < 50);
+    /* nicht doppelt im selben Spiel und möglichst keine der letzten Aufgaben aus früheren Spielen */
+    var seen = store.seen[g.topic] || (store.seen[g.topic] = []);
+    do { q = GEN[g.topic](stufe(g)); } while ((g.used[q.text] || (n < 40 && seen.indexOf(q.text) >= 0)) && ++n < 60);
     g.used[q.text] = true;
+    seen.push(q.text);
+    while (seen.length > SEEN_MAX) seen.shift();
     return q;
   }
   /* Dieselbe Aufgabe noch einmal stellen: Antworten neu gemischt, mit Merker „again“ oder „replay“. */
@@ -2092,6 +2258,8 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
     if (!msg && cur.q.replay) msg = '🔁 Noch einmal: Diese Aufgabe war vorhin knifflig.';
     if (!msg && cur.isBoss && cur.hp === BOSS_HP) msg = 'Der Schrott-Roboter! Triff 3-mal die richtige Zahl.';
     setText('question', cur.q.text);
+    var lang = cur.q.text.length > 22;                       /* Sachaufgaben: kleinere Schrift, zwei Zeilen */
+    if ($('question').classList.contains('lang') !== lang) $('question').classList.toggle('lang', lang);
     setText('feedback', msg);
   }
 
