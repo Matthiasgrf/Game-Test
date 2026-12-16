@@ -13,6 +13,16 @@ Themen (am Start wählbar, in drei Gruppen, passend zum Bildungsplan 2016 Baden-
 
 Die Aufgaben werden bei jedem Spiel neu gewürfelt, die falschen Antworten sind typische Rechenfehler.
 
+Damit niemand die Aufgaben auswendig kennt, gibt es in jedem Thema mehrere Aufgabenformen:
+- Mal und Geteilt: normale Aufgaben, Platzhalter (`? · 6 = 42`, `56 : ? = 7`), Sachaufgaben („5 Kisten mit je
+  7 Äpfeln“, aufteilen und verteilen), Nachbaraufgaben (`7 · 8 = 56. Und 8 · 8 = ?`), ab Stufe 4 Geteilt mit Rest
+  und ab Stufe 5 Mal mit Zahlen bis 19 (`6 · 14`).
+- Plus und Minus: ab Stufe 2 auch Platzhalter und kleine Rechengeschichten (Punkte, Zug, Buch, Kino).
+- Zehner, Doppelt/Halb, Folgen: mehr Zahlen und Formen (·100 und :100, Sachaufgaben, mehr Schrittweiten).
+- Größen: dazu Einkaufen mit Rückgeld, „70 cm + ? cm = 1 m“ und Zeitspannen („Von 8:15 Uhr bis 9:00 Uhr“).
+Das Spiel merkt sich pro Thema die letzten 30 Aufgaben (`seen`) und stellt sie so bald nicht wieder.
+Lange Aufgaben bekommen im Banner eine kleinere Schrift (Klasse `lang`).
+
 Auch das Level wird bei jedem Spiel neu gewürfelt: Zwischen den Stationen liegen 9 Lauf-Abschnitte,
 gezogen aus einem Vorrat von 18 (erst 3 leichte, dann 4 mittlere, dann 2 schwere). Darin gibt es Gruben,
 Förderbänder, Rampen zum Hinauflaufen, Treppen-Berge, Aufzüge und fahrende Plattformen (beide orange).
@@ -74,7 +84,8 @@ Hinweise:
 - Sterne am Ende: 3 Sterne ab 12 von 13 Aufgaben beim ersten Versuch, 2 Sterne ab 8, sonst 1.
 - Spielstand im Browser unter `mathe_robi_v1`: beste Sterne pro Thema (`best`), Ton an/aus (`mute`),
   Zahnräder auf dem Konto (`bank`), gekaufte Teile (`own`), was Robi trägt (`wear`), ausgeschaltete Superkräfte (`off`), Musik an/aus (`music`),
-  Stufe pro Thema (`lvl`) und Aufgaben zum Wiederholen pro Thema (`again`).
+  Stufe pro Thema (`lvl`), Aufgaben zum Wiederholen pro Thema (`again`) und die zuletzt gestellten Aufgaben pro
+  Thema (`seen`, höchstens 30).
 - Neue Teile für die Werkstatt kommen in die Tabelle `SHOP` (Superkräfte in die Reihe mit `multi: true`, ihre Wirkung
   über `G.k.<id>`), neue Farbwelten in `THEMES`
   (zum Ansehen: `?test&welt=<nr>`).

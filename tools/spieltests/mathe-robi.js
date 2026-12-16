@@ -90,6 +90,10 @@ export default async function (t) {
   for (let i = 0; i < 30 && !page.states.some((r) => r.data && r.data.bank === bank); i++) await page.waitForTimeout(100);
   const last = page.states[page.states.length - 1];
   t.check('Spielstand mit Zahnrädern gespeichert', bank > 0 && last && last.game_key === 'mathe-robi' && last.data.bank === bank, JSON.stringify(last && { game_key: last.game_key, bank: last.data.bank, lokal: bank }));
+  /* Gestellte Aufgaben merkt sich das Spiel pro Thema (höchstens 30), damit sie so bald nicht wiederkommen. */
+  const seen = last && last.data.seen;
+  const seenListen = seen ? Object.values(seen) : [];
+  t.check('Gestellte Aufgaben im Spielstand gemerkt (seen, höchstens 30 je Thema)', seenListen.length > 0 && seenListen.every((l) => Array.isArray(l) && l.length > 0 && l.length <= 30 && new Set(l).size === l.length), JSON.stringify(seen && Object.fromEntries(Object.entries(seen).map(([k, l]) => [k, l.length]))));
 
   /* Anderes Gerät: Stand kommt vom Server (500 Zahnräder, Stern-Antenne gekauft und getragen). */
   const page2 = await t.newPage(t.DESK, { states: { 'mathe-robi': { bank: 500, own: ['stern'], wear: { antenne: 'stern' } } } });
