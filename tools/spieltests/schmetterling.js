@@ -152,5 +152,8 @@ export default async function (t) {
     await game.click('[data-action="nochmal"]');
     await warte('Nochmal spielen', () => SPIEL.state().phase === 'play');
     t.check(`${size}: „Nochmal spielen“ startet neu`, await game.evaluate(() => SPIEL.state().phase === 'play' && SPIEL.state().punkte === 0 && SPIEL.state().geloest === 0), JSON.stringify(await st()));
+    /* Seite schließen: Nach „Nochmal spielen“ läuft das Spiel sonst im Hintergrund weiter und bremst mit echtem 3D
+       (--zeichnen) die nächste Größe aus. */
+    await page.context().close();
   }
 }

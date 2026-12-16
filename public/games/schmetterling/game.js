@@ -569,9 +569,15 @@ function weltAufbauen() {
   muenzen = [];
   while (muenzen.length < ANZAHL.muenzen) {
     const p = platz(7, WELT_R - 4, 3, belegt);
-    const w = rnd(0, Math.PI * 2), bogen = rnd(-0.25, 0.25);
-    for (let k = 0; k < 5 && muenzen.length < ANZAHL.muenzen; k++) {
-      const x = p.x + Math.sin(w + bogen * k) * k * 1.8, z = p.z + Math.cos(w + bogen * k) * k * 1.8;
+    /* Die Reihe darf nicht über Flatters Startplatz laufen – sonst ist dort gleich zu Beginn eine Münze weg. */
+    let w, bogen, reihe;
+    for (let v = 0; v < 30; v++) {
+      w = rnd(0, Math.PI * 2); bogen = rnd(-0.25, 0.25);
+      reihe = [0, 1, 2, 3, 4].map((k) => ({ x: p.x + Math.sin(w + bogen * k) * k * 1.8, z: p.z + Math.cos(w + bogen * k) * k * 1.8, k }));
+      if (reihe.every((m) => Math.hypot(m.x, m.z) > 4)) break;
+    }
+    for (const { x, z, k } of reihe) {
+      if (muenzen.length >= ANZAHL.muenzen) break;
       muenzen.push({ x, z, y: FLUG_Y + Math.sin(k * 0.9) * 0.4, weg: false });
     }
     belegt.push({ ...p, r: 5 });

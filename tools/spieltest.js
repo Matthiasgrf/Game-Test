@@ -21,6 +21,10 @@
                                  page.states = Liste der gespeicherten Spielstände (game_states).
                                  Wartezeiten im Spiel (setTimeout) lassen sich mit page.clock überspringen
                                  (Playwright-Uhr, siehe tools/spieltests/elisabeth.js).
+                                 Alle Seiten bleiben bis zum Ende des Tests offen und laufen weiter. Eine Seite, die
+                                 nicht mehr gebraucht wird (z. B. nach jeder Größe in einer Schleife), mit
+                                 await page.context().close() schließen – sonst zeichnet ihr 3D im Hintergrund weiter
+                                 und bremst mit --zeichnen die folgenden Schritte (siehe schmetterling.js).
      t.frame(page)               Inhalt des iframes eines HTML-Spiels
      t.check(text, ok, detail)   eine Prüfung melden
      t.shot(page, name)          Screenshot nach test-ergebnisse/<key>-<name>.png
