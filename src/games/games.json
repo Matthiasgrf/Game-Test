@@ -540,5 +540,23 @@
     "emoji": "🎲🔥",
     "color": "linear-gradient(135deg, #c92a3e, #6e1824)",
     "highscore": null
+  },
+  {
+    "key": "klangreise",
+    "type": "html",
+    "title": "Klangreise",
+    "description": "Erkenne Noten, klatsche Rhythmen mit und entdecke die Orff-Instrumente.",
+    "age": "ab 8 Jahren",
+    "zielgruppe": "kinder",
+    "orientation": "any",
+    "status": "live",
+    "emoji": "🎵",
+    "color": "linear-gradient(135deg, #99e9f2, #74c0fc)",
+    "highscore": {
+      "better": "low",
+      "pointsLabel": "Fehlversuche",
+      "showTime": true,
+      "rule": "Bestes Ergebnis je Spieler: wenigste Fehlversuche, bei Gleichstand die schnellste Zeit."
+    }
   }
 ]
