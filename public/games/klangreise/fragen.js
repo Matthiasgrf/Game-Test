@@ -20,31 +20,37 @@ const instrumente = ['Triangel','Maraca','Xylofon'];
 const spielweise = ['Schlagen','Schütteln','Ratschen'];
 const stoff = ['Holz','Metall','Fell'];
 function frage(q, liste, index, e, bild='', takt=[]) {
-  const a = [...liste];
-  for(let i=a.length-1;i>0;i--){
-    const j=Math.floor(Math.random()*(i+1));
-    [a[i],a[j]]=[a[j],a[i]];
-  }
-  return {q,a,r:a.indexOf(liste[index]),e,bild,takt};
+  return {q,a:liste,r:index,e,bild,takt};
 }
-const teil = wahl([0,1,2]), bild = wahl([0,1,2]);
+
+function mischen(liste) {
+  const kopie = [...liste];
+  for (let i = kopie.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [kopie[i], kopie[j]] = [kopie[j], kopie[i]];
+  }
+  return kopie;
+}
+
 const takte = [[1,.5,.5,1,1],[1,1,1,.5,.5],[.5,.5,1,.5,.5,1]];
 const zaehlen = ['1 · 2 und · 3 · 4','1 · 2 · 3 · 4 und','1 und · 2 · 3 und · 4'];
-const rhythmus = wahl([0,1,2]);
-export const FRAGEN = [
-  frage('Welcher Teil ist pink?',teile,teil,['Der Kopf ist unten rund.','Der Hals ist der lange Strich.','Das Fähnchen hängt oben am Hals.'][teil],note(3,teil)),
-  ...namen.map((name,i)=>frage('Wie lange dauert diese Note?',dauer,i,name+' – '+dauer[i]+'.',note(i))),
-  frage('Wie viele Achtel ersetzen eine ganze Note?',['2','4','8'],2,'Vier Viertel sind acht Achtel.',note(0)),
-  frage('Wie zählst du? Klatsche mit!',zaehlen,rhythmus,'Zwei Achtel teilen sich einen Schlag.',takte[rhythmus].map(d=>note(d===1?2:3)).join(''),takte[rhythmus]),
-  frage('Wie heißt dieses Instrument?',instrumente,bild,['Der Metallstab hat eine offene Ecke.','Eine Maraca ist eine Rassel.','Die Klangstäbe sind aus Holz.'][bild],`<svg viewBox="0 0 64 84">${bilder[bild]}</svg>`),
-  wahl([frage('Wie spielst du die Maracas?',spielweise,1,'Beim Schütteln rasseln die Körner.'),
-    frage('Wie spielst du die Rillen des Güiros?',spielweise,2,'Streiche mit dem Stab über die Rillen.')]),
-  wahl([frage('Was schwingt bei den Bongos?',stoff,2,'Du schlägst auf das gespannte Fell.'),
-    frage('Woraus besteht eine Triangel?',stoff,1,'Der gebogene Metallstab klingt hell.'),
-    frage('Woraus sind die Stäbe des Xylofons?',stoff,0,'Beim Metallofon sind sie aus Metall.')]),
-  frage('Wer schrieb „Carmina Burana“?',['Carl Orff','Mozart','Beethoven'],0,'Carl Orff lebte von 1895 bis 1982.'),
-  frage('Was wollte Carl Orff für Kinder?',['Selbst musizieren','Nur zuhören','Nur Noten lesen'],0,'Mit Orff-Instrumenten spielt ihr gemeinsam Musik.')
-];
+function musikmix() {
+  const teil = wahl([0,1,2]), bild = wahl([0,1,2]), rhythmus = wahl([0,1,2]);
+  return [
+    frage('Welcher Teil ist pink?',teile,teil,['Der Kopf ist unten rund.','Der Hals ist der lange Strich.','Das Fähnchen hängt oben am Hals.'][teil],note(3,teil)),
+    ...namen.map((name,i)=>frage('Wie lange dauert diese Note?',dauer,i,name+' – '+dauer[i]+'.',note(i))),
+    frage('Wie viele Achtel ersetzen eine ganze Note?',['2','4','8'],2,'Vier Viertel sind acht Achtel.',note(0)),
+    frage('Wie zählst du? Klatsche mit!',zaehlen,rhythmus,'Zwei Achtel teilen sich einen Schlag.',takte[rhythmus].map(d=>note(d===1?2:3)).join(''),takte[rhythmus]),
+    frage('Wie heißt dieses Instrument?',instrumente,bild,['Der Metallstab hat eine offene Ecke.','Eine Maraca ist eine Rassel.','Die Klangstäbe sind aus Holz.'][bild],`<svg viewBox="0 0 64 84">${bilder[bild]}</svg>`),
+    wahl([frage('Wie spielst du die Maracas?',spielweise,1,'Beim Schütteln rasseln die Körner.'),
+      frage('Wie spielst du die Rillen des Güiros?',spielweise,2,'Streiche mit dem Stab über die Rillen.')]),
+    wahl([frage('Was schwingt bei den Bongos?',stoff,2,'Du schlägst auf das gespannte Fell.'),
+      frage('Woraus besteht eine Triangel?',stoff,1,'Der gebogene Metallstab klingt hell.'),
+      frage('Woraus sind die Stäbe des Xylofons?',stoff,0,'Beim Metallofon sind sie aus Metall.')]),
+    frage('Wer schrieb „Carmina Burana“?',['Carl Orff','Mozart','Beethoven'],0,'Carl Orff lebte von 1895 bis 1982.'),
+    frage('Was wollte Carl Orff für Kinder?',['Selbst musizieren','Nur zuhören','Nur Noten lesen'],0,'Mit Orff-Instrumenten spielt ihr gemeinsam Musik.')
+  ];
+}
 
 import { bildVon } from './instrumente.js';
 
@@ -100,8 +106,16 @@ const orff = [
   ['Wann starb Carl Orff?','1982','1895','1937','Er starb mit 86 Jahren in München.']
 ].map(([q,a,b,c,e])=>frage(q,[a,b,c],0,e));
 
-export const runden = {
-  mix: FRAGEN, seite1, seite2, orff,
-  spielen: schlag.map(([name,art,,,e])=>frage(name+' – wie spielst du?',spielweise,art,e,bildVon(name))),
-  material: schlag.map(([name,,teil,m,e])=>frage(name+' – welches Material? ('+teil+')',stoff,m,e,bildVon(name)))
-};
+const aufgaben = [
+  ...seite1, ...seite2, ...orff,
+  ...schlag.map(([name,art,,,e])=>frage(name+' – wie spielst du?',spielweise,art,e,bildVon(name))),
+  ...schlag.map(([name,,teil,m,e])=>frage(name+' – welches Material? ('+teil+')',stoff,m,e,bildVon(name)))
+];
+
+export function neueFragen() {
+  const pool = [...musikmix(), ...aufgaben];
+  return mischen(pool).slice(0, 12).map(f => {
+    const a = mischen(f.a);
+    return { ...f, a, r: a.indexOf(f.a[f.r]) };
+  });
+}

@@ -1,7 +1,7 @@
 import { startKit, createLoop, fitCanvas } from '../shared/kit/kit.js';
 
-import { runden } from "./fragen.js";
-let FRAGEN = runden.mix;
+import { neueFragen } from "./fragen.js";
+let fragen;
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('szene');
@@ -32,9 +32,10 @@ const S = {
 let view = { width: 1, height: 1, dpr: 1 };
 
 function neueRunde() {
-  const spalten = Math.ceil(FRAGEN.length / 3);
+  fragen = neueFragen();
+  const spalten = Math.ceil(fragen.length / 3);
   /* Sterne gleichmäßig verteilt, nicht zu nah am Rand und an der Leiste */
-  S.sterne = FRAGEN.map((f, i) => ({
+  S.sterne = fragen.map((f, i) => ({
     x: ((i % spalten) + .5) / spalten,
     y: .24 + .19 * Math.floor(i / spalten),
     frage: i,
@@ -198,14 +199,6 @@ function setPhase(phase) {
 }
 
 function starten() {
-  FRAGEN = runden[$("thema").value];
-  if (FRAGEN !== runden.mix) {
-    FRAGEN = [...FRAGEN];
-    for (let i = FRAGEN.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [FRAGEN[i], FRAGEN[j]] = [FRAGEN[j], FRAGEN[i]];
-    }
-  }
   neueRunde();
   kit.show(null);
   setPhase('play');
@@ -215,7 +208,7 @@ function frageStellen(stern) {
   S.frage = stern;
   S.ziel = null;
   input.clear();
-  const f = FRAGEN[stern.frage];
+  const f = fragen[stern.frage];
   $("bild").innerHTML=f.bild;
   $("hoeren").hidden=!f.takt.length;
   $("hoeren").onclick=()=>{
@@ -263,7 +256,7 @@ function weiter() {
   S.frage.fertig = true;
   S.gesammelt++;
   zeigeFortschritt();
-  if (S.gesammelt === FRAGEN.length) return beenden();
+  if (S.gesammelt === fragen.length) return beenden();
   kit.show(null);
   setPhase('play');
 }
@@ -272,14 +265,14 @@ function beenden() {
   const sekunden = Math.round((performance.now() - S.start) / 1000);
   $('ergebnis').textContent = `Fehlversuche: ${S.fehler} · Zeit: ${sekunden} s`;
   /* Ergebnis für die Bestenliste (weniger Fehlversuche sind besser, bei Gleichstand zählt die Zeit) */
-  if (FRAGEN === runden.mix) storage.saveScore({ points: S.fehler, seconds: sekunden });
+  storage.saveScore({ points: S.fehler, seconds: sekunden });
   sound.gewonnen();
   setPhase('ende');
   kit.show('ende');
 }
 
 function zeigeFortschritt() {
-  $('fortschritt').textContent = `⭐ ${S.gesammelt} / ${FRAGEN.length}`;
+  $('fortschritt').textContent = `⭐ ${S.gesammelt} / ${fragen.length}`;
 }
 
 /* ---------- Eingaben ---------- */
@@ -292,8 +285,6 @@ canvas.addEventListener('pointerdown', (e) => {
   const ziel = S.sterne.find(s => !s.fertig && Math.hypot((s.x-S.ziel.x)*r.width,(s.y-S.ziel.y)*r.height) < Math.max(30, .065*Math.min(r.width,r.height)));
   if (ziel) S.ziel = { x: ziel.x, y: ziel.y, stern: ziel };
 });
-$("auswahl").onclick = () => { setPhase("menu"); kit.show("start"); $("thema").focus(); };
-$("thema").addEventListener("keydown", event => event.stopPropagation());
 input.on('aktion', () => { if (S.phase === 'menu') starten(); });
 document.querySelector('[data-action="start"]').addEventListener('click', starten);
 document.querySelector('[data-action="weiter"]').addEventListener('click', weiter);
@@ -304,8 +295,7 @@ kit.viewport.onResize(() => { view = fitCanvas(canvas); loop.renderOnce(); });
 
 /* Zugang für den Durchspiel-Test (tools/spieltests/klangreise.js) – ändert nichts am Spiel */
 window.SPIEL = {
-  get fragen() { return FRAGEN; },
-  runden,
+  get fragen() { return fragen; },
   loop,
   state: () => ({ phase: S.phase, gesammelt: S.gesammelt, fehler: S.fehler, x: S.x, y: S.y }),
   /* Figur direkt neben den Stern i setzen (der Test muss nicht hinfliegen) */

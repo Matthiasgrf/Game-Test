@@ -17,6 +17,6 @@ Hinweise:
 
 Durchspiel-Test: `node tools/spieltest.js klangreise`
 
-## Üben ohne Bestenliste
+## Zufallsrunde
 
-Im Startmenü eine Runde auswählen. Die beiden Bildrunden enthalten alle 13 bzw. 7 Instrumente der Orff-Blätter. Zwei weitere Runden behandeln jeweils alle acht Beispiele des Schlaginstrumente-Blatts (Anspielart und Material des gezeigten Modells). Zehn Fragen behandeln Carl Orffs Leben, Werke und Musikpädagogik. Die Zeichnungen in instrumente.js sind eigene SVGs. Nach jeder Runde führt „Runde wählen“ zurück zur Auswahl. Nur der bisherige Musikmix zählt für die Bestenliste.
+„Los geht’s“ und „Nochmal spielen“ mischen jeweils alle 58 Aufgaben aus dem Musikmix, beiden Orff-Blättern, Carl Orffs Leben, Spielweisen und Materialien. Zwölf Aufgaben werden ohne Zurücklegen gezogen. Auch die Antwortmöglichkeiten werden neu gemischt. Jede Runde zählt für die Bestenliste.
