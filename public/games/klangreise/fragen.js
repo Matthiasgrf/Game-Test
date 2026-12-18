@@ -45,3 +45,63 @@ export const FRAGEN = [
   frage('Wer schrieb „Carmina Burana“?',['Carl Orff','Mozart','Beethoven'],0,'Carl Orff lebte von 1895 bis 1982.'),
   frage('Was wollte Carl Orff für Kinder?',['Selbst musizieren','Nur zuhören','Nur Noten lesen'],0,'Mit Orff-Instrumenten spielt ihr gemeinsam Musik.')
 ];
+
+import { bildVon } from './instrumente.js';
+
+function erkennen([name,merkmal,b,c]) {
+  return frage('Welches Instrument siehst du?', [name,b,c], 0, merkmal, bildVon(name));
+}
+const seite1 = [
+  ['Tamburin','Hier hat die Rahmentrommel ein Fell und keine Schellen.','Schellenring','Becken'],
+  ['Glockenspiel','Die kleinen Metallstäbe klingen hell.','Klanghölzer','Xylofon'],
+  ['Xylofon','Auf dem Kasten liegen Holzstäbe.','Metallofon','Glockenspiel'],
+  ['Holzblocktrommel','Im Holzblock ist ein langer Schlitz.','Röhrentrommel','Klanghölzer'],
+  ['Maracas','Schüttle die beiden Rasseln an den Griffen.','Kastagnetten','Eggshaker'],
+  ['Kastagnetten','Zwei Schalen klappern aufeinander.','Bongos','Maracas'],
+  ['Schellenstab','Am geraden Griff sitzen kleine Metallscheiben.','Schellenkranz','Triangel'],
+  ['Metallofon','Auf dem großen Holzkasten liegen Metallstäbe.','Xylofon','Holzblocktrommel'],
+  ['Triangel','Eine Ecke des Metalldreiecks ist offen.','Becken','Güiro'],
+  ['Becken','Die große Metallscheibe klingt lange nach.','Tamburin','Glockenspiel'],
+  ['Schellentrommel','Sie hat ein Fell und Schellen am Rand.','Schellenring','Schellenstab'],
+  ['Fingerzimbeln','Die kleinen Becken haben Schlaufen für die Finger.','Bongos','Kastagnetten'],
+  ['Klanghölzer','Schlage die beiden Holzstäbe aneinander.','Xylofon','Schellenstab']
+].map(erkennen);
+const seite2 = [
+  ['Schellenring','Ein ganzer Ring mit Schellen, aber ohne Fell.','Schellentrommel','Glockenkranz'],
+  ['Shaker','In dieser Dose rasselt eine Füllung.','Eggshaker','Güiro'],
+  ['Glockenkranz','Am Bogen hängen kleine Glocken.','Schellenkranz','Schellenring'],
+  ['Schellenkranz','Am Bogen sitzen Paare von Metallscheiben.','Glockenkranz','Schellenstab'],
+  ['Eggshaker','Diese kleine Rassel hat die Form eines Eis.','Maracas','Kastagnetten'],
+  ['Röhrentrommel','Schlage die hohlen Röhren mit dem Schlägel an.','Güiro','Holzblocktrommel'],
+  ['Güiro','Mit dem Stab ratschst du über die Rillen.','Röhrentrommel','Shaker']
+].map(erkennen);
+
+// Name, Spielweise, klingender Teil und Material beim Modell vom Arbeitsblatt.
+const schlag = [
+  ['Bongos',0,'Bespannung',2,'Trommle mit den Fingern auf den beiden Fellen.'],
+  ['Zimbeln',0,'Scheiben',1,'Schlage die beiden Metallscheiben aneinander.'],
+  ['Handtrommel',0,'Bespannung',2,'Tippe mit der Hand auf das Fell.'],
+  ['Güiro',2,'gerillter Körper',0,'Ziehe den Stab über die Rillen im Holz.'],
+  ['Xylofon',0,'Klangstäbe',0,'Schlage mit dem Schlägel auf die Holzstäbe.'],
+  ['Triangel',0,'Dreieck',1,'Schlage den Metallstab leicht an.'],
+  ['Klanghölzer',0,'Stäbe',0,'Die Holzstäbe klacken beim Zusammenschlagen.'],
+  ['Maracas',1,'Körper im Heft',0,'Diese Holzrasseln klingen beim Schütteln.']
+];
+const orff = [
+  ['Wann wurde Carl Orff geboren?','1895','1795','1982','Sein Geburtstag war der 10. Juli 1895.'],
+  ['Wo wurde Carl Orff geboren?','München','Berlin','Wien','Er kam in München in Bayern zur Welt.'],
+  ['Welchen Beruf hatte Carl Orff?','Komponist','Maler','Arzt','Ein Komponist erfindet Musikstücke.'],
+  ['Welches Instrument lernte er schon als Kind?','Klavier','E-Gitarre','Synthesizer','Mit fünf Jahren bekam er Klavierunterricht.'],
+  ['Mit wem entwickelte er das Orff-Schulwerk?','Gunild Keetman','Clara Schumann','Maria Montessori','Gunild Keetman schrieb viele Stücke für Kinder.'],
+  ['Was gehört zum Orff-Schulwerk?','Musik, Sprache und Bewegung','Rechnen und Zeichnen','Lesen und Malen','Sprich einen Reim und klatsche dazu!'],
+  ['Woher kamen Instrumente laut Heft?','Afrika und Südamerika','Europa und Australien','Asien und Nordamerika','Orff nutzte Instrumente aus verschiedenen Teilen der Welt.'],
+  ['Welches Werk machte Orff berühmt?','Carmina Burana','Die Zauberflöte','Der Nussknacker','1937 erklang es erstmals in Frankfurt am Main.'],
+  ['Was war Orff im Unterricht wichtig?','Freude am Musizieren','Nur still zuhören','Möglichst schnell spielen','Alle Kinder können selbst Musik machen.'],
+  ['Wann starb Carl Orff?','1982','1895','1937','Er starb mit 86 Jahren in München.']
+].map(([q,a,b,c,e])=>frage(q,[a,b,c],0,e));
+
+export const runden = {
+  mix: FRAGEN, seite1, seite2, orff,
+  spielen: schlag.map(([name,art,,,e])=>frage(name+' – wie spielst du?',spielweise,art,e,bildVon(name))),
+  material: schlag.map(([name,,teil,m,e])=>frage(name+' – welches Material? ('+teil+')',stoff,m,e,bildVon(name)))
+};

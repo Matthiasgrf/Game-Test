@@ -1,6 +1,7 @@
 import { startKit, createLoop, fitCanvas } from '../shared/kit/kit.js';
 
-import { FRAGEN } from "./fragen.js";
+import { runden } from "./fragen.js";
+let FRAGEN = runden.mix;
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('szene');
@@ -31,10 +32,11 @@ const S = {
 let view = { width: 1, height: 1, dpr: 1 };
 
 function neueRunde() {
+  const spalten = Math.ceil(FRAGEN.length / 3);
   /* Sterne gleichmäßig verteilt, nicht zu nah am Rand und an der Leiste */
   S.sterne = FRAGEN.map((f, i) => ({
-    x: .14 + .24 * (i % 4),
-    y: .24 + .19 * Math.floor(i / 4),
+    x: ((i % spalten) + .5) / spalten,
+    y: .24 + .19 * Math.floor(i / spalten),
     frage: i,
     fertig: false,
   }));
@@ -196,6 +198,14 @@ function setPhase(phase) {
 }
 
 function starten() {
+  FRAGEN = runden[$("thema").value];
+  if (FRAGEN !== runden.mix) {
+    FRAGEN = [...FRAGEN];
+    for (let i = FRAGEN.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [FRAGEN[i], FRAGEN[j]] = [FRAGEN[j], FRAGEN[i]];
+    }
+  }
   neueRunde();
   kit.show(null);
   setPhase('play');
@@ -262,7 +272,7 @@ function beenden() {
   const sekunden = Math.round((performance.now() - S.start) / 1000);
   $('ergebnis').textContent = `Fehlversuche: ${S.fehler} · Zeit: ${sekunden} s`;
   /* Ergebnis für die Bestenliste (weniger Fehlversuche sind besser, bei Gleichstand zählt die Zeit) */
-  storage.saveScore({ points: S.fehler, seconds: sekunden });
+  if (FRAGEN === runden.mix) storage.saveScore({ points: S.fehler, seconds: sekunden });
   sound.gewonnen();
   setPhase('ende');
   kit.show('ende');
@@ -282,6 +292,8 @@ canvas.addEventListener('pointerdown', (e) => {
   const ziel = S.sterne.find(s => !s.fertig && Math.hypot((s.x-S.ziel.x)*r.width,(s.y-S.ziel.y)*r.height) < Math.max(30, .065*Math.min(r.width,r.height)));
   if (ziel) S.ziel = { x: ziel.x, y: ziel.y, stern: ziel };
 });
+$("auswahl").onclick = () => { setPhase("menu"); kit.show("start"); $("thema").focus(); };
+$("thema").addEventListener("keydown", event => event.stopPropagation());
 input.on('aktion', () => { if (S.phase === 'menu') starten(); });
 document.querySelector('[data-action="start"]').addEventListener('click', starten);
 document.querySelector('[data-action="weiter"]').addEventListener('click', weiter);
@@ -292,7 +304,8 @@ kit.viewport.onResize(() => { view = fitCanvas(canvas); loop.renderOnce(); });
 
 /* Zugang für den Durchspiel-Test (tools/spieltests/klangreise.js) – ändert nichts am Spiel */
 window.SPIEL = {
-  fragen: FRAGEN,
+  get fragen() { return FRAGEN; },
+  runden,
   loop,
   state: () => ({ phase: S.phase, gesammelt: S.gesammelt, fehler: S.fehler, x: S.x, y: S.y }),
   /* Figur direkt neben den Stern i setzen (der Test muss nicht hinfliegen) */

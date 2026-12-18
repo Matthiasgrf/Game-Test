@@ -74,6 +74,26 @@ export default async function (t) {
     }
     await t.shot(page, `ende-${size}`);
 
+    if (size === "computer") {
+      for (const [id, count] of Object.entries({seite1:13,seite2:7,spielen:8,material:8,orff:10})) {
+        await game.click("#auswahl");
+        await game.selectOption("#thema", id);
+        await game.click("[data-action=start]");
+        const runde = await game.evaluate(() => SPIEL.fragen);
+        t.check(id + " vollständig", runde.length === count && runde.every(f => f.e && f.a[f.r] && new Set(f.a).size === 3));
+        for (let n=0; n<count; n++) {
+          await game.evaluate(i => SPIEL.zuStern(i), n);
+          await game.waitForSelector("[data-screen=frage]");
+          await game.evaluate(r => {
+            document.querySelectorAll("#antworten button")[r].click();
+            const weiter = document.querySelector("[data-action=weiter]");
+            if (weiter.hidden) throw Error("Keine Erklärung");
+            weiter.click();
+          }, runde[n].r);
+        }
+        t.check(id + " ohne Wertung", await game.locator("#auswahl").isVisible() && page.scores.length === 1);
+      }
+    }
     await game.click('[data-action="nochmal"]');
     t.check(`${size}: „Nochmal spielen“ startet neu`, await game.evaluate(() => SPIEL.state().phase === 'play' && SPIEL.state().gesammelt === 0));
   }
