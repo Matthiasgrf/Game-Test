@@ -244,7 +244,10 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
       { id: 'diamant', name: '💎 Diamant', cost: 1000, sparkle: true, c: ['#a8e6ff', '#5cc8f0', '#e8fbff', '#2a6f8f'] },
       { id: 'neon', name: 'Neongrün', cost: 80, c: ['#b6ff3b', '#7ed321', '#e4ffb0', '#3d6b00'] },
       { id: 'lava', name: '🌋 Lava', cost: 1500, lava: true, c: ['#ff5a1f', '#c62f0a', '#ffb347', '#5a1200'] },
-      { id: 'galaxie', name: '🌌 Galaxie', cost: 2500, galaxy: true, c: ['#3b2a8f', '#2a1d6b', '#6c5ce7', '#0d0a2b'] }
+      { id: 'galaxie', name: '🌌 Galaxie', cost: 2500, galaxy: true, c: ['#3b2a8f', '#2a1d6b', '#6c5ce7', '#0d0a2b'] },
+      { id: 'polarlicht', name: 'Polarlicht', cost: 3200, sheen: true, c: ['#16edbb', '#3756cf', '#ab76ff', '#132254'] },
+      { id: 'sonnensturm', name: 'Sonnensturm', cost: 4500, sheen: true, c: ['#ff3871', '#ab245b', '#ffed71', '#631435'] },
+      { id: 'zeitreise', name: 'Zeitreise', cost: 6000, sheen: true, sparkle: true, c: ['#7534ed', '#27165f', '#42faff', '#190c48'] }
     ] },
     { part: 'hut', title: '🎩 Hut', items: [
       { id: 'ohne', name: 'Ohne', cost: 0 }, { id: 'kappe', name: '🧢 Kappe', cost: 25 }, { id: 'zylinder', name: '🎩 Zylinder', cost: 50 },
@@ -254,7 +257,10 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
       { id: 'zauber', name: '🧙 Zauberhut', cost: 200 }, { id: 'einhorn', name: '🦄 Einhorn-Horn', cost: 300 },
       { id: 'astronaut', name: '👩‍🚀 Raumhelm', cost: 600 },
       { id: 'doktor', name: '🎓 Doktorhut', cost: 150 }, { id: 'wikinger', name: '⚔️ Wikingerhelm', cost: 250 },
-      { id: 'heiligenschein', name: '😇 Heiligenschein', cost: 400 }
+      { id: 'heiligenschein', name: '😇 Heiligenschein', cost: 400 },
+      { id: 'eiskrone', name: '❄️ Eiskrone', cost: 1200 },
+      { id: 'phoenix', name: '🪶 Phönixhelm', cost: 2200 },
+      { id: 'portal', name: '🌀 Portalhut', cost: 3500 }
     ] },
     { part: 'antenne', title: '📡 Antenne', items: [
       { id: 'kugel', name: '🔴 Kugel', cost: 0 }, { id: 'stern', name: '⭐ Stern', cost: 25 }, { id: 'herz', name: '❤️ Herz', cost: 35 },
@@ -262,7 +268,10 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
       { id: 'blitz', name: '⚡ Blitz', cost: 40 }, { id: 'blume', name: '🌼 Blume', cost: 45 }, { id: 'mond', name: '🌙 Mond', cost: 60 },
       { id: 'flamme', name: '🔥 Flamme', cost: 120 }, { id: 'kristall', name: '💎 Kristall', cost: 250 },
       { id: 'ballon', name: '🎈 Luftballon', cost: 50 }, { id: 'lutscher', name: '🍭 Lutscher', cost: 55 },
-      { id: 'planet', name: '🪐 Planet', cost: 400 }
+      { id: 'planet', name: '🪐 Planet', cost: 400 },
+      { id: 'flocke', name: '❄️ Eisstern', cost: 800 },
+      { id: 'sonne', name: '☀️ Mini-Sonne', cost: 1500 },
+      { id: 'atom', name: '⚛️ Atom', cost: 2800 }
     ] },
     { part: 'gesicht', title: '😎 Gesicht', items: [
       { id: 'gesicht-ohne', name: 'Ohne', cost: 0 }, { id: 'bart', name: '🥸 Schnurrbart', cost: 40 },
@@ -1827,7 +1836,7 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
 
   /* Höhe des Huts: Die Antenne sitzt oben drauf (beim Raumhelm auf der Glaskugel). Unter dem Zauberhut ist sie versteckt. */
   var HAT_H = { ohne: 0, kappe: 5, zylinder: 14, helm: 6, krone: 8, party: 17, muetze: 12, cowboy: 11, pirat: 9, astronaut: 13,
-    doktor: 9, wikinger: 12 };
+    doktor: 9, wikinger: 12, eiskrone: 10, phoenix: 9, portal: 11 };
   /* Regenbogen-Robi: Die Farben wandern langsam durch alle Töne. */
   function robiColors(it) {
     if (it.lava) {                           /* Lava-Robi glüht langsam auf und ab */
@@ -1873,6 +1882,11 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
     ctx.translate(p.x + p.w / 2, p.y + p.h);
     if (p.dead > 0) { ctx.translate(0, -20); ctx.rotate((0.7 - p.dead) * 8); ctx.translate(0, 20); }
     if (p.face < 0) ctx.scale(-1, 1);
+    if (col.sheen) {
+      var shine = ctx.createLinearGradient(-14, -32, 14, -20);
+      shine.addColorStop(0, c[0]); shine.addColorStop(0.5 + 0.32 * Math.sin(t * 2), c[2]); shine.addColorStop(1, c[0]);
+      c = [shine, c[1], shine, c[3]];
+    }
     if (p.inv > 0 && !p.bubble && Math.floor(t * 12) % 2) ctx.globalAlpha = 0.35;
     var grounded = p.onGround || p.coy > 0.03, run = grounded && Math.abs(p.vx) > 30, ph = t * 16;
     var f1 = run ? Math.sin(ph) * 4 : 0, f2 = run ? -Math.sin(ph) * 4 : 0, up = grounded ? 0 : 3, lift = fed ? 3 : 0;
@@ -1967,7 +1981,36 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
     ctx.strokeStyle = c[3]; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(-3, ay + 2); ctx.lineTo(-3, ay - 7); ctx.stroke();
     if (hat === 'zauber') { /* versteckt */ }
-    else if (ant === 'stern') {
+    else if (ant === 'flocke' || ant === 'sonne' || ant === 'atom') {
+      ctx.save(); ctx.translate(-3, ay - 10); ctx.rotate(t * 1.4);
+      ctx.lineCap = 'round';
+      if (ant === 'flocke') {
+        for (i = 0; i < 6; i++) {
+          ctx.rotate(Math.PI / 3);
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -7);
+          ctx.moveTo(-2, -5); ctx.lineTo(0, -3); ctx.lineTo(2, -5);
+          ctx.strokeStyle = '#2068af'; ctx.lineWidth = 2.4; ctx.stroke();
+          ctx.strokeStyle = '#ddffff'; ctx.lineWidth = 1.2; ctx.stroke();
+        }
+      } else if (ant === 'sonne') {
+        ctx.fillStyle = '#ff7017';
+        for (i = 0; i < 8; i++) {
+          ctx.rotate(Math.PI / 4); ctx.fillRect(-0.9, -8, 1.8, 3);
+        }
+        ctx.beginPath(); ctx.arc(0, 0, 4 + 0.5 * Math.sin(t * 5), 0, Math.PI * 2);
+        ctx.fillStyle = '#fff36a'; ctx.fill(); ctx.strokeStyle = '#ed5012'; ctx.lineWidth = 1.4; ctx.stroke();
+      } else {
+        for (i = 0; i < 3; i++) {
+          ctx.rotate(Math.PI / 3);
+          ctx.beginPath(); ctx.ellipse(0, 0, 8, 3, 0, 0, Math.PI * 2);
+          ctx.strokeStyle = '#502494'; ctx.lineWidth = 1.2; ctx.stroke();
+          ctx.beginPath(); ctx.arc(8 * Math.cos(t * 4 + i), 3 * Math.sin(t * 4 + i), 1.7, 0, Math.PI * 2);
+          ctx.fillStyle = '#00e9ff'; ctx.fill();
+        }
+        ctx.beginPath(); ctx.arc(0, 0, 2.4, 0, Math.PI * 2); ctx.fillStyle = '#ff3b94'; ctx.fill();
+      }
+      ctx.restore();
+    } else if (ant === 'stern') {
       starPath(-3, ay - 10, 6.5, 2.8);
       ctx.fillStyle = '#ffe14a'; ctx.fill(); ctx.strokeStyle = '#a8750a'; ctx.lineWidth = 1.5; ctx.stroke();
     } else if (ant === 'herz') {
@@ -2081,7 +2124,36 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
       ctx.fill();
     }
     /* Hüte */
-    if (hat === 'kappe') {
+    if (hat === 'eiskrone') {
+      for (i = -2; i <= 2; i++) {
+        var tip = -54 - Math.abs(i) * 2;
+        ctx.beginPath(); ctx.moveTo(i * 5 - 4, -44); ctx.lineTo(i * 6, tip); ctx.lineTo(i * 5 + 4, -44);
+        ctx.closePath(); ctx.fillStyle = i % 2 ? '#51deff' : '#dcffff'; ctx.fill();
+        ctx.strokeStyle = '#2461ab'; ctx.lineWidth = 1.4; ctx.stroke();
+      }
+      box(-14, -47, 28, 5, 2, '#46cbff', '#2461ab', 1.5);
+      starPath(0, -46, 4, 2); ctx.fillStyle = '#ffffff'; ctx.fill();
+    } else if (hat === 'phoenix') {
+      box(-13, -53, 26, 11, 5, '#d73336', '#702042', 2);
+      for (var side = -1; side <= 1; side += 2) {
+        ctx.save(); ctx.scale(side, 1);
+        for (i = 0; i < 3; i++) {
+          ctx.beginPath(); ctx.moveTo(5, -45); ctx.lineTo(18 + i, -59 + i * 5); ctx.lineTo(13, -43 + i);
+          ctx.closePath(); ctx.fillStyle = ['#ff6333', '#ffad14', '#ffed70'][i]; ctx.fill();
+          ctx.strokeStyle = '#962621'; ctx.lineWidth = 1; ctx.stroke();
+        }
+        ctx.restore();
+      }
+      starPath(0, -47, 6, 3); ctx.fillStyle = '#fff075'; ctx.fill();
+    } else if (hat === 'portal') {
+      box(-10, -55, 20, 12, 4, '#321665', '#160b38', 2);
+      for (i = 0; i < 3; i++) {
+        ctx.beginPath(); ctx.ellipse(0, -44 - i * 4, 16 - i * 2, 3, 0, 0, Math.PI * 2);
+        ctx.lineWidth = 2; ctx.strokeStyle = i === 1 ? '#ff59dc' : '#00cbdc'; ctx.stroke();
+        ctx.beginPath(); ctx.arc((16 - i * 2) * Math.cos(t * 3 + i * 2), -44 - i * 4 + 3 * Math.sin(t * 3 + i * 2), 1.7, 0, Math.PI * 2);
+        ctx.fillStyle = '#fff'; ctx.fill();
+      }
+    } else if (hat === 'kappe') {
       box(-12, -50, 24, 9, 5, '#e63946', '#7d1420', 2);
       box(6, -45, 13, 4, 2, '#e63946', '#7d1420', 1.5);
     } else if (hat === 'zylinder') {
@@ -2347,7 +2419,7 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
         b.className = 'item' + (row.multi ? ' kraft' : '') + (on ? ' on' : have ? ' have' : store.bank < it.cost ? ' dear' : '');
         if (it.c) {
           var dot = document.createElement('span');
-          dot.className = 'dot' + (it.rainbow ? ' rainbow' : it.lava ? ' lava' : it.galaxy ? ' galaxy' : ''); dot.style.background = it.c[0];
+          dot.className = 'dot' + (it.rainbow ? ' rainbow' : it.lava ? ' lava' : it.galaxy ? ' galaxy' : ''); dot.style.background = it.sheen ? 'linear-gradient(135deg,' + it.c[0] + ',' + it.c[2] + ',' + it.c[1] + ')' : it.c[0];
           b.appendChild(dot);
         }
         b.appendChild(document.createTextNode(it.name));

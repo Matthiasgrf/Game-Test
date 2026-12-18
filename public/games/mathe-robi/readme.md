@@ -41,10 +41,14 @@ Lernen:
 Belohnungen:
 - Robis Werkstatt: Die gesammelten Zahnräder kommen nach jedem geschafften Level aufs Konto. Damit kaufen
   die Kinder neue Farben (u. a. 🌈 Regenbogen für 500, 💎 Diamant für 1000, 🌋 Lava für 1500 – glüht und sprüht
-  Funken –, 🌌 Galaxie für 2500 – funkelt bunt), Hüte (u. a. 🎓 Doktorhut, ⚔️ Wikingerhelm, 😇 Heiligenschein, bis
-  zum Raumhelm für 600), Antennen (u. a. 🎈 Luftballon, 🍭 Lutscher, 🪐 Planet mit Mond) und Gesichter (Brillen,
+  Funken –, 🌌 Galaxie für 2500 – funkelt bunt), Hüte (u. a. 🎓 Doktorhut, ⚔️ Wikingerhelm, 😇 Heiligenschein,
+  Raumhelm für 600), Antennen (u. a. 🎈 Luftballon, 🍭 Lutscher, 🪐 Planet mit Mond) und Gesichter (Brillen,
   🧐 Monokel, 🦸 Heldenmaske, Schnurrbart) für Robi (Knopf „🔧 Werkstatt“ auf Start- und Gewinn-Bildschirm).
-  In der Werkstatt sind die Teile nach Preis sortiert.
+  In der Werkstatt sind die Teile nach Preis sortiert. Drei weitere Kombinationen mit bewegtem Farbglanz
+  lassen sich auch frei mischen. Die Preise gelten pro Teil in Zahnrädern.
+  - Polarlicht (3200), Eiskrone (1200) und Eisstern (800)
+  - Sonnensturm (4500), Phönixhelm (2200) und Mini-Sonne (1500)
+  - Zeitreise (6000), Portalhut (3500) und Atom (2800)
 - Superkräfte (Reihe „⭐ Superkräfte“, 500 bis 10 000 Zahnräder): mehrere gleichzeitig, jede an- und ausschaltbar
   (ausgeschaltete stehen im Spielstand unter `off`). An Robi sieht man sie: Federn unter den Füßen, Raketen und
   Flügel auf dem Rücken, Magnet in der Hand, Fahrtwind beim Laufen, Panzer-Schulterplatten.

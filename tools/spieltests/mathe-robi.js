@@ -102,6 +102,18 @@ export default async function (t) {
   await game2.waitForSelector('#shopBank');
   t.check('Spielstand vom Server: Werkstatt zeigt 500 Zahnräder', /500/.test(await game2.textContent('#shopBank')), await game2.textContent('#shopBank'));
 
+  const premium = await t.newPage(t.PHONE, { states: { 'mathe-robi': { bank: 25700 } } });
+  await premium.goto(t.url, { waitUntil: 'load' });
+  const shop = await t.frame(premium);
+  await shop.click('#shopBtn');
+  const teile = ['polarlicht', 'eiskrone', 'flocke', 'sonnensturm', 'phoenix', 'sonne', 'zeitreise', 'portal', 'atom'];
+  for (const id of teile) await shop.click('[data-item="' + id + '"]');
+  const stand = await shop.evaluate(() => JSON.parse(localStorage.getItem('mathe_robi_v1')));
+  t.check('Neun neue Teile gekauft und Zeitreise mit Portalhut und Atom angelegt',
+    stand.bank === 0 && teile.every(id => stand.own.includes(id)) && stand.wear.farbe === 'zeitreise' &&
+    stand.wear.hut === 'portal' && stand.wear.antenne === 'atom', JSON.stringify(stand));
+  await premium.close();
+
   /* Gleiches Gerät, anderes Kind: Ein lokaler Stand, der einem anderen Kind gehört, wird nicht übernommen,
      ein alter Stand ohne Besitzer schon (einmalig, beim ersten Spielen nach dem Umstieg). */
   const local = async (owner) => {
