@@ -10,14 +10,18 @@ export default async function (t) {
     await page.goto(t.url, { waitUntil: 'load' });
     const game = await t.frame(page);
     await game.waitForFunction(() => window.SPIEL);
+    t.check('Direkter Start ohne Themenwahl', await game.locator('select, #auswahl').count() === 0);
+    t.check(`${size}: Start-Bildschirm mit „🏠 Alle Spiele“`, await game.locator('[data-screen="start"] a[href="../../#/"][target="_top"]').isVisible());
+    await game.click('[data-action="start"]');
+    await game.waitForFunction(() => SPIEL.state().phase === 'play');
+
     const fragen = await game.evaluate(() => SPIEL.fragen);
     if (size === 'computer') {
       const bad = fragen.filter((q) => !q.q || !q.e || q.a.length < 2 || !(q.r >= 0 && q.r < q.a.length) || new Set(q.a).size !== q.a.length);
       t.check('jede Frage hat Text, Erklärung und genau eine gültige richtige Antwort', bad.length === 0, bad.map((q) => q.q).join(' | '));
     }
-    t.check(`${size}: Start-Bildschirm mit „🏠 Alle Spiele“`, await game.locator('[data-screen="start"] a[href="../../#/"][target="_top"]').isVisible());
-    await game.click('[data-action="start"]');
-    await game.waitForFunction(() => SPIEL.state().phase === 'play');
+    t.check('Zwölf unterschiedliche Aufgaben', fragen.length === 12 &&
+      new Set(fragen.map(f => f.q + f.bild)).size === 12);
 
     /* Leiste und Pause aus dem Kit */
     t.check(`${size}: Leiste mit Pause, Ton und Alle Spiele`,
@@ -74,27 +78,10 @@ export default async function (t) {
     }
     await t.shot(page, `ende-${size}`);
 
-    if (size === "computer") {
-      for (const [id, count] of Object.entries({seite1:13,seite2:7,spielen:8,material:8,orff:10})) {
-        await game.click("#auswahl");
-        await game.selectOption("#thema", id);
-        await game.click("[data-action=start]");
-        const runde = await game.evaluate(() => SPIEL.fragen);
-        t.check(id + " vollständig", runde.length === count && runde.every(f => f.e && f.a[f.r] && new Set(f.a).size === 3));
-        for (let n=0; n<count; n++) {
-          await game.evaluate(i => SPIEL.zuStern(i), n);
-          await game.waitForSelector("[data-screen=frage]");
-          await game.evaluate(r => {
-            document.querySelectorAll("#antworten button")[r].click();
-            const weiter = document.querySelector("[data-action=weiter]");
-            if (weiter.hidden) throw Error("Keine Erklärung");
-            weiter.click();
-          }, runde[n].r);
-        }
-        t.check(id + " ohne Wertung", await game.locator("#auswahl").isVisible() && page.scores.length === 1);
-      }
-    }
     await game.click('[data-action="nochmal"]');
+    const erneut = await game.evaluate(() => SPIEL.fragen);
+    t.check('Neue Mischung beim Neustart', erneut.length === 12 &&
+      erneut.some((f, i) => f.q !== fragen[i].q || f.bild !== fragen[i].bild));
     t.check(`${size}: „Nochmal spielen“ startet neu`, await game.evaluate(() => SPIEL.state().phase === 'play' && SPIEL.state().gesammelt === 0));
   }
 }
