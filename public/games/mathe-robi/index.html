@@ -278,7 +278,12 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
       { id: 'sonnenbrille', name: '🕶️ Sonnenbrille', cost: 50 }, { id: 'herzbrille', name: '😍 Herzbrille', cost: 60 },
       { id: 'augenklappe', name: '🏴‍☠️ Augenklappe', cost: 70 }, { id: 'taucher', name: '🤿 Tauchbrille', cost: 80 },
       { id: 'nerd', name: '🤓 Nerd-Brille', cost: 45 }, { id: 'monokel', name: '🧐 Monokel', cost: 90 },
-      { id: 'heldenmaske', name: '🦸 Heldenmaske', cost: 150 }
+      { id: 'heldenmaske', name: '🦸 Heldenmaske', cost: 150 },
+      { id: 'laser', name: '🔴 Laservisier', cost: 500 },
+      { id: 'disco', name: '🎧 DJ-Brille', cost: 1000 },
+      { id: 'sternblick', name: '🌟 Sternblick', cost: 2000 },
+      { id: 'drache', name: '🐲 Drachenmaske', cost: 3500 },
+      { id: 'kosmos', name: '🌌 Galaxie-Brille', cost: 5000 }
     ] },
     /* Superkräfte: teuer, verändern das Spiel. Mehrere gleichzeitig möglich, jede lässt sich an- und ausschalten. */
     { part: 'kraft', multi: true, title: '⭐ Superkräfte', items: [
@@ -2081,7 +2086,54 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
     box(-6, -40, 17, 10, 3, '#1d3557');
     if ((t % 3.2) > 0.12) { ctx.fillStyle = '#7df9ff'; ctx.fillRect(0, -38, 3, 5); ctx.fillRect(6, -38, 3, 5); }
     /* Gesicht */
-    if (face === 'sonnenbrille') {
+    if (face === 'laser') {
+      box(-12, -40, 25, 10, 4, '#21172f', '#99adcb', 1.5);
+      box(-9, -36.5, 20, 3, 1.5, '#ff174c');
+      var scan = 1 + 8 * Math.sin(t * 3);
+      box(scan - 2, -38, 4, 6, 2, '#ff8092');
+      ctx.fillStyle = '#fff'; ctx.fillRect(scan - 1, -37, 2, 4);
+    } else if (face === 'disco') {
+      box(-12, -40, 25, 11, 3, '#150c34', '#e650ff', 1.5);
+      for (i = 0; i < 7; i++) {
+        var beat = 4.5 + 2.7 * Math.sin(t * 7 + i * 1.5);
+        ctx.fillStyle = 'hsl(' + (180 + i * 30 + t * 45) % 360 + ',100%,65%)';
+        ctx.fillRect(-9.5 + i * 3, -31 - beat, 2, beat);
+      }
+    } else if (face === 'sternblick') {
+      box(-11, -39, 23, 8, 3, '#451468');
+      for (i = 0; i < 2; i++) {
+        starPath(-4 + i * 12, -35, 6 + Math.sin(t * 4 + i * Math.PI), 3);
+        ctx.fillStyle = '#ffdb35'; ctx.fill(); ctx.strokeStyle = '#9b4818'; ctx.lineWidth = 1; ctx.stroke();
+        ctx.fillStyle = '#fff'; ctx.fillRect(-5 + i * 12, -37, 2, 2);
+      }
+    } else if (face === 'drache') {
+      ctx.save(); ctx.translate(1, -35);
+      for (i = 0; i < 2; i++) {
+        ctx.scale(-1, 1);
+        ctx.beginPath(); ctx.moveTo(0, -4); ctx.lineTo(15, -6); ctx.lineTo(11, 0);
+        ctx.lineTo(14, 3); ctx.lineTo(5, 6); ctx.lineTo(0, 4); ctx.closePath();
+        ctx.fillStyle = '#008666'; ctx.fill(); ctx.strokeStyle = '#073f43'; ctx.lineWidth = 1.4; ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(6, 0, 4.2, 2.6, -0.3, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffde42'; ctx.fill();
+        ctx.fillStyle = '#112139'; ctx.fillRect(5 + Math.sin(t * 2), -2.4, 1.8, 4.8);
+        ctx.beginPath(); ctx.moveTo(5, 4); ctx.lineTo(8, 4); ctx.lineTo(6, 8); ctx.fillStyle = '#fff'; ctx.fill();
+      }
+      ctx.restore();
+    } else if (face === 'kosmos') {
+      box(-12, -39, 25, 8, 3, '#231153');
+      for (i = 0; i < 2; i++) {
+        ctx.save(); ctx.translate(-4.5 + i * 11.5, -35); ctx.rotate(t * 1.6 * (i ? -1 : 1));
+        ctx.beginPath(); ctx.arc(0, 0, 5.6, 0, Math.PI * 2);
+        ctx.fillStyle = '#140635'; ctx.fill(); ctx.lineWidth = 1.4; ctx.strokeStyle = '#bd80ff'; ctx.stroke();
+        for (var arm = 0; arm < 2; arm++) {
+          ctx.rotate(Math.PI); ctx.beginPath(); ctx.moveTo(0, 0);
+          ctx.bezierCurveTo(5, 0, 3, -5, -2, -4);
+          ctx.strokeStyle = arm ? '#5dfaff' : '#ff65d6'; ctx.stroke();
+        }
+        ctx.beginPath(); ctx.arc(0, 0, 1.8, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
+        ctx.restore();
+      }
+    } else if (face === 'sonnenbrille') {
       ctx.strokeStyle = '#111'; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.moveTo(-1, -37.5); ctx.lineTo(-12, -38.5); ctx.stroke();
       ctx.fillStyle = '#111'; rr(-2.5, -40.5, 7, 6, 2); ctx.fill(); rr(4.5, -40.5, 7, 6, 2); ctx.fill();

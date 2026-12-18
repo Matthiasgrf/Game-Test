@@ -49,6 +49,9 @@ Belohnungen:
   - Polarlicht (3200), Eiskrone (1200) und Eisstern (800)
   - Sonnensturm (4500), Phönixhelm (2200) und Mini-Sonne (1500)
   - Zeitreise (6000), Portalhut (3500) und Atom (2800)
+- Animierte Gesichtsteile für Zahnräder. Beim Laservisier (500) wandert ein Lichtpunkt hin und her,
+  die DJ-Brille (1000) zeigt bunte Balken und beim Sternblick (2000) funkeln zwei Sterne.
+  Die Drachenmaske (3500) schaut sich um und in der Galaxie-Brille (5000) kreisen zwei Spiralgalaxien.
 - Superkräfte (Reihe „⭐ Superkräfte“, 500 bis 10 000 Zahnräder): mehrere gleichzeitig, jede an- und ausschaltbar
   (ausgeschaltete stehen im Spielstand unter `off`). An Robi sieht man sie: Federn unter den Füßen, Raketen und
   Flügel auf dem Rücken, Magnet in der Hand, Fahrtwind beim Laufen, Panzer-Schulterplatten.
