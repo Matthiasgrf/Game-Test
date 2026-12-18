@@ -20,6 +20,10 @@
 #antworten button {font-size:clamp(15px,3vw,18px);padding:5px;text-align:center;margin:0;min-height:48px}
 #antworten button:last-child:nth-child(odd){grid-column:1/-1}
 @media(max-height:500px){.gt-card{padding:10px!important}.gt-card p,.gt-card h2{margin:3px;font-size:16px}.gt-emoji{display:none}#bild svg{height:45px}#antworten{display:flex;justify-content:center}#antworten button{flex:1}#bild,#hoeren{vertical-align:middle}#bild{display:inline}}
+#bild .instrument {max-width:100%;height:clamp(64px,18vh,136px)}
+#thema{max-width:100%;font:inherit;font-weight:bold;font-size:16px;background:#f4f1ff;color:#352553;border:2px solid #9777dd;border-radius:14px;padding:12px}
+#antworten button{overflow-wrap:anywhere}
+@media(max-height:500px){#bild .instrument{height:58px}.gt-row{margin-top:4px}#antworten button{font-size:14px}}
 </style>
 </head>
 <body>
@@ -38,7 +42,15 @@
   <div class="gt-card">
     <div class="gt-emoji" aria-hidden="true">🎶⭐</div>
     <h1>Klangreise</h1>
-    <p>Fliege mit Nola zu den zwölf Sternen. Löse Musikrätsel und klatsche im Takt!</p>
+    <p>Fliege mit Nola zu den Sternen!</p>
+    <select aria-label="Runde wählen" id="thema">
+      <option value="mix">Musikmix · 12 Sterne · Bestenliste</option>
+      <option value="seite1">Orff-Instrumente 1 · 13 Sterne</option>
+      <option value="seite2">Orff-Instrumente 2 · 7 Sterne</option>
+      <option value="spielen">Spielweisen · 8 Sterne</option>
+      <option value="material">Materialien · 8 Sterne</option>
+      <option value="orff">Carl Orffs Leben · 10 Sterne</option>
+    </select>
     <p class="gt-small">💻 Pfeiltasten · 📱 Knöpfe unten oder auf einen Stern tippen</p>
     <div class="gt-row"><button type="button" class="gt-btn" data-action="start">▶ Los geht's!</button></div>
     <div class="gt-row"><a class="gt-btn gt-alt" href="../../#/" target="_top">🏠 Alle Spiele</a></div>
@@ -62,6 +74,7 @@
     <p>Du hast alle Sterne gesammelt. Super gemacht!</p>
     <p id="ergebnis"></p>
     <div class="gt-row"><button type="button" class="gt-btn" data-action="nochmal">🔄 Nochmal spielen</button></div>
+    <button class="gt-btn gt-alt" id="auswahl">Runde wählen</button>
     <div class="gt-row"><a class="gt-btn gt-alt" href="../../#/" target="_top">🏠 Alle Spiele</a></div>
   </div>
 </section>
