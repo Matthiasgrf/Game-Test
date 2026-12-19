@@ -320,12 +320,13 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
   }
   /* bank = Zahnräder auf dem Konto, own = gekaufte Teile, wear = was Robi gerade trägt,
      off = gekaufte Superkräfte, die gerade ausgeschaltet sind. */
-  var store = { best: {}, mute: false, bank: 0, own: [], wear: {}, off: [], lvl: {}, again: {}, seen: {}, music: true };
+  var store = { best: {}, mute: false, bank: 0, credited: 0, own: [], wear: {}, off: [], lvl: {}, again: {}, seen: {}, music: true };
   try {
     var raw = JSON.parse(localStorage.getItem(SAVE));
     if (raw && typeof raw === 'object') {
       if (raw.best && typeof raw.best === 'object') store.best = raw.best;
       store.mute = !!raw.mute; store.music = raw.music !== false;
+      store.credited = Number.isSafeInteger(raw.credited) && raw.credited > 0 ? raw.credited : 0;
       store.bank = Math.max(0, Math.floor(Number(raw.bank)) || 0);
       if (Array.isArray(raw.own)) store.own = raw.own.filter(function (v) { return typeof v === 'string'; });
       if (raw.wear && typeof raw.wear === 'object') store.wear = raw.wear;
@@ -2509,7 +2510,27 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
     var again = document.querySelector('[data-item="' + it.id + '"]');
     if (again) again.focus();
   }
+  function requestCredits() {
+    if (window.parent !== window) window.parent.postMessage({ source: 'game-test', type: 'robiCredits' }, location.origin);
+  }
+  /* Gesamtbetrag und Kontostand gemeinsam speichern. Auch verspätete Antworten zählen nur einmal. */
+  window.addEventListener('message', function (event) {
+    if (event.origin !== location.origin || event.source !== window.parent) return;
+    var msg = event.data;
+    if (!msg || msg.source !== 'game-test-app' || msg.type !== 'robiCredits') return;
+    if (!Number.isSafeInteger(msg.total) || msg.total <= store.credited) return;
+    var extra = msg.total - store.credited;
+    store.bank += extra;
+    store.credited = msg.total;
+    persist();
+    $('shopBank').textContent = '⚙️ ' + store.bank;
+    if (!$('shop').hidden) {
+      shopFill();
+      $('shopMsg').textContent = 'Geschenk erhalten! +' + extra + ' ⚙️';
+    }
+  });
   function showShop(from) {
+    requestCredits();
     shopFrom = from;
     $('shopMsg').textContent = 'Sammle Zahnräder im Spiel und kauf damit neue Teile für Robi.';
     shopFill();
@@ -2625,6 +2646,7 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
 
   resize();
   showStart();
+  requestCredits();
   if (TEST) window.ROBI = { game: function () { return G; }, input: input, view: view, gen: GEN, bump: bump, hurt: hurt, music: music, speed: 1, step: null };
   raf = requestAnimationFrame(frame);
 })();

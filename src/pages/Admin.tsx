@@ -1,3 +1,4 @@
+import RobiCredits from "./RobiCredits";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { supabase, type Category, type Group, type Profile, type Role } from "../lib/supabase";
 import { useAuth } from "../auth/AuthProvider";
@@ -12,7 +13,7 @@ async function check(p: PromiseLike<{ error: { message: string } | null }>) {
   if (error) throw new Error(error.message);
 }
 
-// Alle Admin-Aktionen laufen ueber die Edge Function "admin-users".
+// Die Kontoverwaltung läuft ueber die Edge Function "admin-users".
 // supabase.functions.invoke schickt automatisch das JWT des eingeloggten Users mit.
 async function callAdmin<T>(body: Record<string, unknown>): Promise<T> {
   const { data, error } = await supabase.functions.invoke("admin-users", { body });
@@ -190,6 +191,7 @@ export default function Admin() {
   return (
     <main className="card">
       <AdminTabs />
+      <RobiCredits users={users} />
       <h2>Benutzerverwaltung</h2>
 
       <form onSubmit={onCreate} className="row wrap">
