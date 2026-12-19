@@ -130,6 +130,7 @@ export async function mockSupabase(context, options = {}) {
     const url = new URL(req.url());
     const table = url.pathname.split('/').pop();
     const json = (body, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
+    if (table === 'robi_credit_total') return json(0);
     if (req.method() === 'POST' && table === 'game_scores') {
       const body = req.postDataJSON();
       scores.push(...(Array.isArray(body) ? body : [body]));

@@ -220,3 +220,7 @@ th.sortable[aria-sort="ascending"] button, th.sortable[aria-sort="descending"] b
 .matrix td.matrix-cell button.strong { color: #fff; }
 .matrix td.matrix-cell.empty { background: transparent; }
 .matrix td:first-child, .matrix th:first-child { position: sticky; left: 0; background: var(--card); z-index: 1; }
+
+.robi-credit { align-items: flex-end; margin-bottom: 20px; }
+.robi-credit label { display: grid; gap: 5px; flex: 1 1 160px; min-width: 0; }
+.robi-credit select { width: 100%; }

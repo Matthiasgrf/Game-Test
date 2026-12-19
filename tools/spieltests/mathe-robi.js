@@ -65,6 +65,45 @@ async function bisZumZiel(game) {
 }
 
 export default async function (t) {
+  // Eine Gutschrift während eines offenen Spiels, danach einkaufen und neu laden.
+  const child = await t.newPage(t.DESK, { states: { 'mathe-robi': { bank: 25, credited: 100, own: ['stern'] } } });
+  let total = 100;
+  await child.route('**/rpc/robi_credit_total', route => route.fulfill({ json: total }));
+  await child.goto(t.url);
+  const robi = await t.frame(child);
+  await robi.waitForSelector('#shopBank');
+  const admin = await t.newPage(t.PHONE, { role: 'admin' });
+  const player = { id: '00000000-0000-4000-8000-000000000001', username: 'testkind', role: 'user' };
+  await admin.route('**/functions/v1/admin-users', route => route.fulfill({ json: { users: [player] } }));
+  await admin.route('**/rest/v1/robi_credits*', route => {
+    const row = route.request().postDataJSON();
+    if (row.player_id === player.id) total += row.amount;
+    return route.fulfill({ status: 201, body: '' });
+  });
+  await admin.goto(t.url.split('#')[0] + '#/admin');
+  await admin.selectOption('.robi-credit select', player.id);
+  await admin.fill('.robi-credit input', '-5');
+  t.check('Negative Gutschrift gesperrt', await admin.isDisabled('.robi-credit button'));
+  await admin.fill('.robi-credit input', '500');
+  admin.once('dialog', dialog => dialog.accept());
+  await admin.click('.robi-credit button');
+  await admin.waitForSelector('section[aria-labelledby="robi-title"] .success');
+  t.check('Admin vergibt 500 Zahnräder', total === 600);
+  await admin.close();
+  await robi.click('#shopBtn');
+  await robi.waitForFunction(() => document.querySelector('#bank').textContent.includes('525'));
+  await robi.click('[data-item="laser"]');
+  await robi.click('#shopBack');
+  await robi.click('#shopBtn');
+  for (let i = 0; i < 40 && !child.states.some(r => r.data.own.includes('laser')); i++) await child.waitForTimeout(100);
+  await child.reload();
+  const again = await t.frame(child);
+  await again.click('#shopBtn');
+  const after = await again.evaluate(() => JSON.parse(localStorage.getItem('mathe_robi_v1')));
+  t.check('Gutschrift einmal eingelöst, beide Teile nach Neustart vorhanden',
+    after.bank === 25 && after.credited === 600 && after.own.includes('stern') && after.own.includes('laser'));
+  await child.close();
+
   const page = await t.newPage(t.DESK);
   await page.goto(t.url, { waitUntil: 'load' });
   const game = await t.frame(page);

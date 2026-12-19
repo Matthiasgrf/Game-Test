@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { supabase } from "../lib/supabase";
 import { useAuth } from "../auth/AuthProvider";
 import type { GameInfo } from "./catalog";
 import { loadMyScores, parseScore, saveScore } from "./scores";
@@ -97,6 +98,19 @@ export default function HtmlGame({ game }: { game: GameInfo }) {
       if (e.origin !== window.location.origin || e.source !== frame.current?.contentWindow) return;
       const data = e.data as Record<string, unknown> | null;
       if (!data || data.source !== "game-test") return;
+
+      if (data.type === "robiCredits" && game.key === "mathe-robi") {
+        if (!userId || !sync.current) return;
+        const { data: total, error } = await supabase.rpc("robi_credit_total");
+        if (e.source !== frame.current?.contentWindow || !sync.current) return;
+        if (error) {
+          setToast({ text: "Gutschriften nicht geladen. Öffne die Werkstatt später erneut.", error: true });
+          return;
+        }
+        frame.current.contentWindow?.postMessage(
+          { source: "game-test-app", type: "robiCredits", total }, window.location.origin);
+        return;
+      }
 
       if (data.type === "getScores") {
         const reply = (scores: unknown[]) => frame.current?.contentWindow?.postMessage(

@@ -39,6 +39,10 @@ Lernen:
 - Der Gewinn-Bildschirm zeigt die kniffligen Aufgaben mit Lösung und die erreichte Stufe.
 
 Belohnungen:
+- Unter **Admin → Verwaltung → Robi in der Zahlenfabrik** kann ein Admin einem Spieler pro Buchung
+  1 bis 100.000 Zahnräder schenken. Bei Spielstart und beim Öffnen der Werkstatt wird die Summe
+  aus `robi_credits` abgerufen. Der Spielstand merkt sich in `credited`, wie viel davon bereits
+  in `bank` eingeflossen ist. Die Gutschrift verändert keine Highscores oder Spielrechte.
 - Robis Werkstatt: Die gesammelten Zahnräder kommen nach jedem geschafften Level aufs Konto. Damit kaufen
   die Kinder neue Farben (u. a. 🌈 Regenbogen für 500, 💎 Diamant für 1000, 🌋 Lava für 1500 – glüht und sprüht
   Funken –, 🌌 Galaxie für 2500 – funkelt bunt), Hüte (u. a. 🎓 Doktorhut, ⚔️ Wikingerhelm, 😇 Heiligenschein,
