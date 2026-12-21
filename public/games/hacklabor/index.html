@@ -46,6 +46,52 @@ progress{width:100%;height:10px;accent-color:var(--mint)}
 @media(max-width:580px){.grid{grid-template-columns:1fr 1fr}.hero img{width:31%}.hero p{font-size:15px}.hero{gap:0}header{font-size:12px;padding:10px 6px}#lab .case{padding:10px}.case small{font-size:14px}.row{gap:6px}}
 @media(max-height:500px){.hero img{max-height:110px}.hero h1{font-size:32px}.hero p{margin:3px 0}.grid{margin-bottom:6px}}
 @media(max-width:370px){header{display:none}}
+
+#hud,.parcel,.monitor,.sender{display:flex;align-items:center;gap:12px}
+#hud{margin:8px 0 16px}
+.house{width:108px;flex-shrink:0}
+.grow{flex:1;min-width:0}
+.track{display:flex;gap:6px;margin:6px 0}
+.track span{background:#18374e;border-radius:12px;flex:1;text-align:center;font:bold 15px/24px monospace}
+.track .current{outline:2px solid var(--gold);color:var(--gold)}
+.track .done{background:var(--mint);color:#082535}
+.workspace{display:grid;grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);align-items:start;gap:16px}
+.workspace .panel{margin:0;min-width:0;scroll-margin-top:78px}
+.brief{overflow-wrap:anywhere}
+#lab .brief .rule{font-size:.9em;color:#bed3e3;border-top:1px solid #34516a;margin-top:12px;padding-top:10px}
+.paper{background:#fff8e6;border-radius:14px;color:#10243a;padding:16px;box-shadow:0 4px #d6bd8b;line-height:1.55}
+.sender{border-bottom:1px dashed #aa9875;font:bold 15px monospace;margin-bottom:10px;padding-bottom:10px}
+#lab button.fake,#lab button.phrase{display:inline;padding:3px;min-height:44px;background:transparent;border:0;border-radius:5px;color:#075e91;text-decoration:underline;text-underline-offset:3px;touch-action:manipulation;-webkit-touch-callout:none}
+#lab button.phrase{width:100%;text-align:left;text-decoration:none;background:#efe5cc;margin-top:4px;padding:8px;color:#17384b}
+#lab button.phrase[aria-pressed=true]{background:#98e6ce}
+#lab .parcel .fake{color:var(--mint)}
+#lab button.fake:focus-visible{outline-color:#ed8e31}
+.tip,#flags,#evidence{font-size:.89em}
+.readout,.monitor{background:#051422;border-radius:12px;padding:14px;margin:12px 0;border:1px solid #266877;overflow-wrap:anywhere}
+.url,#event,#addr,#effective{font-family:monospace;font-size:1.08em}
+.url{color:#adbbcf}
+.url strong{color:var(--gold)}
+.stamp{margin:14px 0 8px;padding:10px;border:1px dashed var(--gold);border-radius:8px;color:var(--gold);font-size:.86em;text-align:center;cursor:grab}
+#lab .bin{padding:9px;font-size:.92em;flex:1 1 88px}
+#lab .filters button{min-width:70px}
+.monitor{min-height:100px;font-family:monospace;background:repeating-linear-gradient(#061721 0 3px,#0b222d 3px 4px)}
+.monitor span{font-size:36px}
+#seek{width:100%;height:44px;accent-color:var(--mint);touch-action:pan-y}
+#keypad{display:grid;grid-template-columns:1.15fr repeat(var(--cols),1fr);align-items:center;gap:6px;font-size:.89em}
+#lab .switch{padding:6px}
+#lab .switch[data-action^=key2][aria-pressed=true]{background:#632d3f;border-color:#ffc579}
+.probe{border-left:3px solid;padding:4px 10px;margin-top:6px}
+.miss{color:#ffb380}
+.pass,#feedback.good{color:var(--mint)}
+#feedback:not(:empty){margin-top:12px;scroll-margin:80px 0 18px;font-weight:bold}
+.parcel{padding:10px 0;border-bottom:1px solid #325269;flex-wrap:wrap}
+.parcel .grow{min-width:120px}
+.reward,.trophy{text-align:center}
+.trophy svg{width:180px}
+#lab .row button{min-width:0}
+#lab .row.top button{padding:9px}
+@media(max-width:740px){.workspace{display:flex;flex-direction:column;gap:8px;align-items:stretch}.house{width:78px}.brief p{font-size:15px}.brief h2{margin-bottom:6px}.panel{padding:12px}.parcel .row{flex-basis:100%}#lab .parcel button{font-size:14px;padding:8px}#keypad{font-size:14px;gap:4px}}
+@media(prefers-reduced-motion:no-preference){.trophy,.readout,.monitor,.paper,.dispatch:not([hidden]){animation:appear .24s ease-out}@keyframes appear{from{opacity:.25;transform:translateY(8px)}to{opacity:1;transform:none}}}
 </style></head>
 <body><div id="lab"><header>&gt;_ HACKLABOR</header><main></main></div>
 <script type="module" src="game.js"></script></body></html>

@@ -1,7 +1,11 @@
-# Hacklabor – Fuchs im Netz
+# Fuchs im Netz – Hacklabor
 
-Drei frei wählbare Missionen mit je fünf Fällen und einem praktischen Finale. Rund fünf Minuten pro Mission einschließlich Besprechung. Vier Stufen mit eigenen Fällen. Alle Daten sind erfunden.
+Drei frei wählbare Missionen mit je fünf Bauteilen und einem Finale. Für jede der vier Stufen gibt es eigene Fälle. Richtwert fünf Minuten je Mission. Kein Zeitlimit. Alle Adressen, Ereignisse und Rechte sind simuliert.
 
-Jeder Fall zeigt sofort die Nachricht oder Situation, die Frage und das geöffnete Werkzeug. Per Touch, Mausklick oder Tab und Eingabetaste die entscheidende Spur markieren und eine Handlung wählen. Pixel kann alle Daten oder eine einzelne Spur auswerten. Der lokale Naive-Bayes-Klassifikator lernt während der Runde aus gelösten Fällen. Er versteht keine Regeln und kann falschliegen. Keine Texteingaben oder KI-Dienste. Pause über P oder die Leiste.
+- Postfach. Mit der Maus auf einen Übungslink zeigen, auf dem Touchscreen gedrückt halten, antippen, Tab und Enter nutzen oder die Lupe wählen. Es erfolgt keine Navigation. Andere Nachrichten erfordern einen Vergleich von Kontakten, Mailkopf oder Text. Den Brief zum Ziel ziehen oder ein Ziel antippen.
+- Archiv. Person oder Sitzung filtern, Aufzeichnung mit Schieberegler oder Pfeilen durchsuchen und Ereignis sichern. Für Experten gibt es Zeitumrechnung und Deduplizierung.
+- Tresor. Rechte ändern, wirksamen Zugriff testen und Schlüssel aktivieren. Gruppenänderungen gelten im Labor nur für die gewählte Figur.
+- Pixel. Lokaler Naive-Bayes-Klassifikator auf den sichtbaren Daten. Er lernt während der Mission aus bestätigten Beispielen und kann irren. Keine Datenübermittlung an KI-Dienste.
+- Je ein Stern für einen Fall ohne Fehlversuch. Das Kit speichert nach dem Finale die Stufe und die bisherigen persönlichen Bestwerte. Pause über P oder die Leiste. Keine öffentliche Bestenliste.
 
-Der persönliche Bestwert zählt die beim ersten Versuch gelösten Fälle. Nach dem Finale werden die Stufe und zwölf persönliche Bestwerte über das Kit synchronisiert. Keine öffentliche Bestenliste. Grafik und Spiellogik für dieses Spiel erstellt.
+Der Durchspieltest prüft die vier Stufen einschließlich Werkzeugen und Finales. Die Grafiken sind eigene SVGs.
