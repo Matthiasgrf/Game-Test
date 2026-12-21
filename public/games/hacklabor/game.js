@@ -84,20 +84,29 @@ function next(){
   mistakes=0;
   solved=false;
   const [name,,tool,actions,rules]=missions[mission];
-  const [title,fact,noise]=deck[step];
+  const [title,fact,noise,,,story,question]=deck[step];
+  const subject=['Nachricht','Vorfall','Auftrag im Club'][mission];
+  const decision=['Was machst du mit der Nachricht?', 'Wie bewertest du den Vorfall?', 'Was soll sich an den Rechten ändern?'][mission];
   lines=shuffle([fact,noise,['Bildgröße 64 × 64','System · Lichttest OK','Ordnerfarbe Grün'][mission]]);
   show(`<div class="row">${button('menu','‹ Missionen')}<b>${levels[level]} · <span id="clock"></span></b></div>
   <progress max="5" value="${step}" aria-label="Gelöste Fälle"></progress>
   <b>${name} / FALL ${step+1} VON 5</b><h2>${title}</h2>
-  <div class="panel"><div class="row">${button('ai','✦ Pixel fragen','ai')}${button('inspect',tool+' öffnen')}</div>
+  <section class="brief" aria-label="Deine Aufgabe">
+    <b>${subject}</b>
+    <p id="story">${mission===0?'„'+story+'“':story}</p>
+    <b>Deine Aufgabe</b>
+    <p id="question">${question}</p>
+    <small>Tippe auf den wichtigsten Hinweis. Wähle dann unten, was du tun willst.</small>
+  </section>
+  <div class="panel"><div class="row"><b>${tool}</b>${button('ai','✦ Pixel fragen','ai')}</div>
   <div id="advice" aria-live="polite"></div>
-  <section hidden id="inspect"><p>${rules[level]}</p>
-  <b>1 / WELCHE ZEILE ENTSCHEIDET?</b>
+  <section id="inspect"><p>${rules[level]}</p>
+  <b>1 / Welcher Hinweis hilft dir bei der Antwort?</b>
   ${mission===1?'<div class="row">'+['Alle','Team','Gast',level<2?'Roboter':'Backup'].map((x,i)=>button('filter'+i,x,'',pressed(!i))).join('')+'</div><small id="count"></small>':''}
   ${lines.map((l,i)=>button('line'+i,l,'line',pressed(false))).join('')}
   <div>${button('focus','✦ Nur diese Spur analysieren','ai','disabled')}</div>
   <small id="focused" aria-live="polite"></small>
-  <p><b>2 / WAS TUST DU?</b></p>
+  <p><b>2 / ${decision}</b></p>
   <div class="row">${actions.map((x,i)=>button('pick'+i,x,'',pressed(false))).join('')}</div>
   <div id="feedback" role="status"></div>
   ${button('check','Entscheidung prüfen','gt-btn primary','disabled')}
@@ -169,7 +178,7 @@ function check(){
   if(!mistakes) correct++;
   solved=true;
   kit.sound.richtig();
-  training[answer]+=' '+deck[step][0]+' '+fact;
+  training[answer]+=' '+deck[step][0]+' '+deck[step][5]+' '+fact;
   main.querySelectorAll('button:not([data-action=menu])').forEach(b=>b.disabled=true);
   fb.innerHTML='<p><b>✓ SPUR BESTÄTIGT</b><br>'+reason+'</p>';
   const b=main.querySelector('[data-action=check]');
@@ -207,13 +216,7 @@ main.addEventListener('click',e=>{
   }
   if(a==='ai'){
     const advice=document.querySelector('#advice');
-    advice.innerHTML='<p><img class="mini" src="fox.svg" alt="Pixel"> '+classify([deck[step][0],...lines].join(' '))+' Ich erkenne Wörter, aber keine Regeln. Prüfe meinen Tipp!</p>';
-    target.disabled=true;
-  }
-  if(a==='inspect'){
-    document.querySelector('#inspect').hidden=false;
-    target.setAttribute('aria-expanded','true');
-    target.textContent='✓ '+missions[mission][2];
+    advice.innerHTML='<p><img class="mini" src="fox.svg" alt="Pixel"> '+classify([deck[step][0],deck[step][5],...lines].join(' '))+' Ich erkenne Wörter, aber keine Regeln. Prüfe meinen Tipp!</p>';
     target.disabled=true;
   }
   if(a==='check')return check();

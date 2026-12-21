@@ -11,9 +11,16 @@ export default async function (t) {
       await click('start'+m);
       for(let j=0;j<5;j++){
         const title=await frame.locator('h2').innerText();
-        const [,fact,,answer]=cases(m,level).find(row=>row[0]===title);
+        const [,fact,,answer,,story,question]=cases(m,level).find(row=>row[0]===title);
+        const visibleText=async (selector,value)=>{
+          const item=frame.locator(selector);
+          return !!value && await item.isVisible() && (await item.textContent()).includes(value);
+        };
+        t.check('Aufgabe beim Start '+level+'/'+m+'/'+title,
+          await visibleText('#story',story) && await visibleText('#question',question) &&
+          question.endsWith('?') && await frame.locator('.line').first().isVisible());
         await click('ai');
-        await click('inspect');
+        t.check('Aufgabe bleibt neben Pixel sichtbar '+title,await visibleText('#question',question));
         if(m===1){await click('filter1');await click('filter0');}
         await frame.getByText(fact,{exact:true}).click();
         await click('focus');
