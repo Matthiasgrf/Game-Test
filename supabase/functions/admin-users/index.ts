@@ -3,7 +3,7 @@
 // Der Service-Role-Key ist in Edge Functions automatisch als Env-Variable
 // verfuegbar und verlaesst niemals den Server.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-import { createClient } from "npm:@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2.120.1";
 
 const EMAIL_DOMAIN = "game-test.local";
 const USERNAME_RE = /^[a-z0-9_]{3,20}$/;

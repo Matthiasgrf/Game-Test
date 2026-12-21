@@ -40,6 +40,6 @@ Es gibt kein Zeitlimit.
 - 3D-Weltkarte mit Three.js (`szene.js`): dieselben Ländergrenzen wie „Flug über die Welt“
   (`../shared/welt/geo.js`, Natural Earth, gemeinfrei), Berge, Wolken und Wellen. Flugzeug und Flugspur zwischen den
   Städten, Stecknadeln mit Fahnen. Flüge über die Datumsgrenze nehmen den kurzen Weg.
-- Fahnen aus `../shared/vendor/flag-icons-7.6.0/`.
+- Fahnen aus `../shared/vendor/flag-icons-7.9.0/`.
 - Ladegröße: rund 0,8 MB (Three.js und Weltkarte).
 - Test-Zugang `window.SPIEL` für `tools/spieltests/spuernase-weltreise.js`.

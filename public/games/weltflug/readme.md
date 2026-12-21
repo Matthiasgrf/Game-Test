@@ -46,7 +46,7 @@ Technik und Quellen:
 - Grenzen: [Natural Earth](https://www.naturalearthdata.com/) 1:50 Mio. (gemeinfrei), über das npm-Paket
   `world-atlas@2.0.2`, mit `mapshaper` vereinfacht und direkt in `game.js` eingebettet.
   Die Karte wird als Flächen (Dreiecke) gezeichnet und dreimal nebeneinander gelegt.
-- Flaggen: `flag-icons@7.6.0` (MIT-Lizenz), lokal in `public/games/shared/vendor/flag-icons-7.6.0/` – nur die 193 benötigten.
+- Flaggen: `flag-icons@7.9.0` (MIT-Lizenz), lokal in `public/games/shared/vendor/flag-icons-7.9.0/` – nur die 193 benötigten.
 - Three.js wird aus `public/games/shared/vendor/` geladen, das Spiel braucht keine fremden Server.
 
 Zu den Bauwerken:

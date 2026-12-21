@@ -119,7 +119,7 @@ const THREE = window.THREE;
   }
 
   /* =====================================================================
-     3D-Ansicht (Three.js r128): ein Zeichenfeld, das bei Bedarf eingeblendet wird.
+     3D-Ansicht (Three.js r188): ein Zeichenfeld, das bei Bedarf eingeblendet wird.
      Ziehen dreht den Körper, ohne Ziehen dreht er sich bei manchen Aufgaben langsam.
      ===================================================================== */
   var T3 = { ok: false };

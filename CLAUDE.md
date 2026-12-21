@@ -28,7 +28,7 @@ public/games/shared/getreide/ die 10 Getreide-Stationen + Aufgabenfenster (aufga
 public/games/shared/kit/      gemeinsame Bausteine: theme.css (Design), kit.js (startKit: Leiste, Pause, Ton,
                               Vollbild, Auto-Pause, Drehen-Hinweis), viewport, loop, input, sound, storage, quality
 public/games/shared/          zoom-schutz.js, game-test.js (Verbindung HTML-Spiel ↔ App)
-public/games/shared/vendor/   Bibliotheken aus der festen Liste (Three.js r128, flag-icons 7.6.0, mit Lizenz)
+public/games/shared/vendor/   Bibliotheken aus der festen Liste (Three.js r188, flag-icons 7.9.0, mit Lizenz)
 public/manifest.webmanifest   Home-Bildschirm-App (PWA), Icons in public/icons/ (node tools/icons.js)
 public/sw.js                  Service Worker (registriert in src/main.tsx, nur im Build): online immer neueste Fassung,
                               ohne Netz aus dem Speicher; vendor/ und assets/ aus dem Speicher – neue Fassung: VERSION erhöhen
