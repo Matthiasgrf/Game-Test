@@ -1,4 +1,4 @@
-/* Spürnase auf Weltreise – 3D-Weltkarte (Three.js r128, global aus ../shared/vendor/three-r128.min.js).
+/* Spürnase auf Weltreise – 3D-Weltkarte (Three.js r188, global aus ../shared/vendor/three-r188.min.js).
    Grenzen: ../shared/welt/geo.js (Natural Earth, wie „Flug über die Welt“). Die Welt liegt dreimal nebeneinander,
    damit Flüge über die Datumsgrenze den kurzen Weg nehmen.
 
@@ -17,7 +17,7 @@ const KX = 1.3, KY = 1.6, LATC = 12;
 const MW = 360 * KX;
 const wx = (lon) => lon * KX;
 const wz = (lat) => -(lat - LATC) * KY;
-const FLAGS = '../shared/vendor/flag-icons-7.6.0/4x3/';
+const FLAGS = '../shared/vendor/flag-icons-7.9.0/4x3/';
 const FOGGLSL = 'float fd=distance(cameraPosition,vWorld);col=mix(col,uFog,smoothstep(70.0,150.0,fd));';
 
 export function flaggeURL(land) { return `${FLAGS}${land.id.toLowerCase()}.svg`; }

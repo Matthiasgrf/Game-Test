@@ -1,4 +1,4 @@
-/* Elisabeth von Thüringen – 3D-Szene mit Three.js (../shared/vendor/three-r128.min.js).
+/* Elisabeth von Thüringen – 3D-Szene mit Three.js (../shared/vendor/three-r188.min.js).
    Nur das Zeichnen: Spielzustand, Stationen, Fragen und Bewegung stehen in index.html.
    createScene(canvas, { stations, trees }) baut die Welt und gibt zurück:
      resize(w, h)                     Größe (CSS-Pixel)

@@ -41,7 +41,7 @@ Das Spiel endet, wenn alle 4 Zauberblumen gelöst sind. Dann wird das Ergebnis g
 
 ## Aufbau
 
-`index.html` (Gerüst, Fenster: Start, Memory, Labyrinth, Geschafft, Ende), `game.js` (3D-Welt mit Three.js r128
+`index.html` (Gerüst, Fenster: Start, Memory, Labyrinth, Geschafft, Ende), `game.js` (3D-Welt mit Three.js r188
 aus `../shared/vendor/`, Spiellogik, Memory, Labyrinth). Keine Bilder- oder Ton-Dateien: Flügel, Symbole und
 Glitzer werden als Canvas-Texturen gemalt, Klänge kommen aus dem Kit (Web Audio). Tiere im Memory sind Emojis.
 Leiste, Pause, Ton, Vollbild, Drehen-Hinweis und Speicher kommen aus `../shared/kit/` (docs/GAME_STANDARD.md).

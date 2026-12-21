@@ -1,5 +1,5 @@
 /* Bausteine für die Karten der Flugspiele (flug.js). THREE kommt als globales Skript aus
-   ../shared/vendor/three-r128.min.js.
+   ../shared/vendor/three-r188.min.js.
 
    ctx (von flug.js an buildMap übergeben): { scene, renderer, uniforms, FOG, SEA, SHALLOW, isMobile, MW, MH, wx, wz }
 

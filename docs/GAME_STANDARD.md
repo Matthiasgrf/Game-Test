@@ -145,7 +145,7 @@ nur mit `saveKey` in games.json (✓); Highscores nie im Spielstand; keine pers�
 
 - **Keine Tracker, keine Werbung, keine fremden Server** (✓) – alles liegt im Repo und wird relativ eingebunden.
 - **Bibliotheken nur aus der festen Liste** in `public/games/shared/vendor/`, mit fester Version und Lizenzdatei (✓ keine
-  Kopien in Spielordnern): Three.js r128 (`three-r128.min.js`), flag-icons 7.6.0. Neue Bibliothek: erst fragen, dann
+  Kopien in Spielordnern): Three.js r188 (`three-r188.min.js`), flag-icons 7.9.0. Neue Bibliothek: erst fragen, dann
   mit Version und Lizenz in `vendor/` und in diese Liste.
 - **Kinder-Spiele:** kein Zeitdruck als Pflicht (Zeit zählt höchstens bei Gleichstand), keine Gewalt, große Touch-Ziele,
   einfache Sprache, kurze Sätze; bei Fehlern ermutigen statt bestrafen.

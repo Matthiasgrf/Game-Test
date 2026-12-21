@@ -15,7 +15,7 @@ var LATN=84,LATS=-60,LATC=12,KX=1.3,KY=1.6;
 var MW=360*KX, MH=(LATN-LATS)*KY;
 function wx(lon){return lon*KX;}
 function wz(lat){return -(lat-LATC)*KY;}
-var FLAGS='../shared/vendor/flag-icons-7.6.0/4x3/';
+var FLAGS='../shared/vendor/flag-icons-7.9.0/4x3/';
 var CONT=['Europa','Asien','Afrika','Nordamerika','Südamerika','Ozeanien'];
 
 /* Die 193 Mitgliedsstaaten der Vereinten Nationen:

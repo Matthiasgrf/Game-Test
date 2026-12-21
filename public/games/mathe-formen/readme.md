@@ -40,7 +40,7 @@ drehen. Beim Spiegeln Kästchen antippen und „Fertig – prüfen“ wählen. L
 Hinweise:
 - Spielstand pro Spieler (`saveKey` `mathe_formen_v1`, `kit.storage.saveProgress`): beste Sterne pro Thema (`best`)
   und Stufe pro Thema (`lvl`). Ton an/aus ist die gemeinsame Einstellung des Kits.
-- 3D mit Three.js r128 aus `public/games/shared/vendor/`. Ohne WebGL fehlen die Würfelbauten und die Quader-Aufgaben,
+- 3D mit Three.js r188 aus `public/games/shared/vendor/`. Ohne WebGL fehlen die Würfelbauten und die Quader-Aufgaben,
   Körper erscheinen dann als Bild, Würfelnetze ohne Falt-Animation.
 - Grafik und Töne entstehen im Code, es werden keine Bilder oder fremden Dateien geladen.
 - Neue Aufgabenarten kommen in die Tabellen `FIGT`, `KT`, `NT`, `BT`, `ST` oder `AT` und in die Auswahl in `GEN`.

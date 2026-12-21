@@ -19,7 +19,7 @@ Schneemänner und Strohballen bringen die Wurst zu Fall und kosten Zeit, im Tief
 sie langsamer. Die Spielzeit ist immer 40 Sekunden.
 
 Hinweise:
-- 3D-Grafik mit Three.js r128 (wie das Spiel „Bauer Franz“ in 3c-Sachunterricht), lokal als
+- 3D-Grafik mit Three.js r188 (wie das Spiel „Bauer Franz“ in 3c-Sachunterricht), lokal als
   `three.min.js` abgelegt (MIT-Lizenz), alles andere aus einfachen Formen gebaut – keine Bilddateien.
 - Hütten und Schilder: Möseralm, Schönjoch, Lazid, Komperdell, Hög, Gondelbahn neben der Piste.
 - Persönlicher Rekord und Ton an/aus im `localStorage` (`ski-flitzer_rekord_v1`, `ski-flitzer_ton_v1`).

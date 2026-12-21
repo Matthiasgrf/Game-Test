@@ -1,6 +1,6 @@
 # GLS-Schneeketten-Chaos
 
-ab 18 Jahren · Gruppe Fisser-Flitzer · 3D (Three.js r128).
+ab 18 Jahren · Gruppe Fisser-Flitzer · 3D (Three.js r188).
 
 Die vier Freunde Alex, Dani, Matze und Gabor fahren im Mercedes GLS 580 die Serpentinen hinauf nach Fiss zu
 Gregors Hütte. Die Rollen werden am Anfang ausgelost: wer fährt, wer vorne und wer hinten die Ketten aufzieht.
