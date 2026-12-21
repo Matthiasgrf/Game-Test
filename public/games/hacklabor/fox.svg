@@ -1,0 +1,16 @@
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 280">
+<defs>
+<linearGradient id="fur" x2=".4" y2="1"><stop stop-color="#ffe394"/><stop offset="1" stop-color="#ff692e"/></linearGradient>
+<linearGradient id="glass" x2="1" y2="1"><stop stop-color="#154660"/><stop offset=".6" stop-color="#081529"/></linearGradient>
+<g id="ear"><path d="M66 142 44 20Q44 10 54 15L151 87" fill="url(#fur)"/><path d="M78 109 64 42 122 90" fill="#7c3543"/></g>
+<g id="track" fill="none" stroke="#49ebd1" stroke-width="2"><path d="M3 141h48l28 28M20 192h49l25-25M48 225h38l28-28"/><circle cx="20" cy="192" r="5"/><circle cx="48" cy="225" r="4"/></g>
+</defs>
+<circle cx="180" cy="143" r="131" fill="#0c3646" stroke="#1c6676" stroke-dasharray="4 7" stroke-width="3"/><circle cx="180" cy="143" r="111" fill="#124352"/>
+<use xlink:href="#track"/><use xlink:href="#track" transform="translate(360) scale(-1 1)"/>
+<g stroke="#071626" stroke-linejoin="round" stroke-width="6"><use xlink:href="#ear"/><use xlink:href="#ear" transform="translate(360) scale(-1 1)"/>
+<path d="M55 175 91 88 159 56 148 39 202 54 228 46 220 65 269 88 305 175 271 183 286 192 180 260 74 192 89 183Z" fill="url(#fur)"/>
+<path fill="#fff3cd" d="M74 192 147 187 180 204 213 187 286 192 180 260Z"/>
+<path d="M78 119Q180 80 282 119L275 167Q270 195 224 192L180 180 136 192Q90 195 85 167Z" fill="url(#glass)" stroke="#43f4d0"/>
+<path d="M115 154l17-14 17 14m62 0 17-14 17 14" stroke="#61ffdc" fill="none" stroke-linecap="round" stroke-width="10"/>
+<path d="M167 204h26l-13 12Z" fill="#081529"/></g>
+<path d="m308 50 5 14 14 5-14 5-5 14-5-14-14-5 14-5ZM26 94l4 10 10 4-10 4-4 10-4-10-10-4 10-4Z" fill="#fbdf8b"/></svg>

@@ -558,5 +558,19 @@
       "showTime": true,
       "rule": "Bestes Ergebnis je Spieler: wenigste Fehlversuche, bei Gleichstand die schnellste Zeit."
     }
+  },
+  {
+    "key": "hacklabor",
+    "type": "html",
+    "title": "Hacklabor – Fuchs im Netz",
+    "description": "Rette mit KI-Fuchs Pixel die Baupläne! Prüfe Nachrichten, filtere Spuren und sichere den Tresor.",
+    "age": "ab 8 Jahren",
+    "zielgruppe": "kinder",
+    "orientation": "any",
+    "status": "live",
+    "emoji": "🦊",
+    "color": "linear-gradient(135deg, #123449, #061426)",
+    "saveKey": "hacklaborStand",
+    "highscore": null
   }
 ]
