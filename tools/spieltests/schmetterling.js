@@ -75,6 +75,20 @@ export default async function (t) {
     await warte('Qualle schnappen', () => SPIEL.state().liste.quallen >= 25);
     t.check(`${size}: Qualle geschnappt → 25 Punkte`, (await st()).liste.quallen % 25 === 0);
 
+    const zurueck = async (wer) => {
+      const weg = await game.evaluate(() => SPIEL.dinge().quallen.flatMap((q, i) => q.weg ? [i] : []));
+      t.check(size + ': Qualle gefressen von ' + wer, weg.length > 0);
+      await game.evaluate(() => SPIEL.zeitraffer(5));
+      await warte('Quallen wieder sichtbar', ids => {
+        const qs = SPIEL.dinge().quallen;
+        return ids.every(i => !qs[i].weg && qs[i].sichtbar);
+      }, weg);
+      await game.evaluate(() => SPIEL.zeitraffer(1));
+      t.check(size + ': Nach ' + wer + ' wieder da, weiterhin zwölf Quallen',
+        await game.evaluate(() => SPIEL.dinge().quallen.length === 12));
+    };
+    await zurueck('Flatter');
+
     /* Einhorn → Fuchs hilft und frisst eine Qualle */
     await game.evaluate((e) => SPIEL.teleport(e.x, e.z), d.einhoerner[0]);
     await warte('Einhorn', () => SPIEL.state().fuchs > 0);
@@ -88,6 +102,8 @@ export default async function (t) {
     await warte('Fuchs frisst', () => SPIEL.state().liste.fuchs >= 25);
     await game.evaluate(() => SPIEL.zeitraffer(1));
     t.check(`${size}: Fuchs frisst eine Qualle`, true);
+
+    await zurueck('Fuchs');
 
     /* Die 4 Zauberblumen */
     d = await game.evaluate(() => SPIEL.dinge());

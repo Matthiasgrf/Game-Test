@@ -26,8 +26,7 @@ const FUCHS_ZEIT = 60;        // so lange hilft der Fuchs (s)
 const PUNKTE = { muenze: 10, herz: 20, qualle: 25, einhorn: 50 };
 const ANZAHL = { muenzen: 40, herzen: 8, quallen: 12, einhoerner: 3 };
 const AUFGABEN = ['memory', 'labyrinth', 'memory', 'labyrinth'];
-const MAX_PUNKTE = ANZAHL.muenzen * PUNKTE.muenze + ANZAHL.herzen * PUNKTE.herz + ANZAHL.quallen * PUNKTE.qualle
-  + ANZAHL.einhoerner * PUNKTE.einhorn + AUFGABEN.length * 150;
+const QUALLEN_PAUSE = 5; // Sekunden auf der Blumenwiese
 const TIERE = ['🐶', '🐱', '🐰', '🐻', '🦁', '🐸', '🐵', '🐼', '🐷', '🐮', '🐯', '🐨', '🦊', '🐔', '🐧', '🐢', '🐘', '🦒', '🐴', '🐭'];
 const TIER_NAMEN = { '🐶': 'Hund', '🐱': 'Katze', '🐰': 'Hase', '🐻': 'Bär', '🦁': 'Löwe', '🐸': 'Frosch', '🐵': 'Affe', '🐼': 'Panda',
   '🐷': 'Schwein', '🐮': 'Kuh', '🐯': 'Tiger', '🐨': 'Koala', '🦊': 'Fuchs', '🐔': 'Huhn', '🐧': 'Pinguin', '🐢': 'Schildkröte',
@@ -744,6 +743,7 @@ function updateFlug(dt) {
   for (const q of quallen) {
     if (q.weg) {
       if (q.fall > 0) { q.fall -= dt; q.g.scale.setScalar(Math.max(0.01, q.fall / 0.4)); if (q.fall <= 0) { q.g.visible = false; q.schatten.visible = false; } }
+      if (S.zeit >= q.rueckkehr) qualleZurueck(q);
       continue;
     }
     q.phase += dt;
@@ -766,8 +766,20 @@ function updateFlug(dt) {
     if (!b.geloest && Math.hypot(b.x - F.x, b.z - F.z) < 2.3) { aufgabeOeffnen(i); return; }
   }
 }
+function qualleZurueck(q) {
+  const belegt = [...blumen, ...quallen.filter(andere => !andere.weg), { x: F.x, z: F.z, r: 12 }];
+  if (S.fuchs > 0) belegt.push({ x: FX.x, z: FX.z, r: 12 });
+  const p = platz(14, WELT_R - 5, 4, belegt);
+  // Auch der Ausweichplatz von platz() muss sicher sein.
+  if (!frei(p.x, p.z, 4, belegt)) { q.rueckkehr = S.zeit + 0.5; return; }
+  q.x = q.hx = p.x;
+  q.z = q.hz = p.z;
+  q.weg = false;
+  q.g.scale.setScalar(1);
+  q.g.visible = q.schatten.visible = true;
+}
 function quallWeg(q, wer) {
-  q.weg = true; q.fall = 0.4;
+  q.weg = true; q.fall = 0.4; q.rueckkehr = S.zeit + QUALLEN_PAUSE;
   punkte(PUNKTE.qualle, wer, new THREE.Vector3(q.x, q.y, q.z));
   glitzern(new THREE.Vector3(q.x, q.y, q.z), 12, 0xd0b0ff);
   sound.melody([[392, 0.06], [523, 0.06], [659, 0.12]], 'square', 0.1);
@@ -1267,7 +1279,7 @@ function spielEnde() {
     ['🦄 Einhörner', l.einhoerner], ['🃏 Tier-Memory', l.memory], ['🌀 Labyrinth', l.labyrinth],
   ].map(([t, p]) => `${t}: <b>${p}</b>`).join('<br>');
   $('ergebnis-zeit').textContent = `Zeit: ${Math.floor(S.sekunden / 60)} min ${S.sekunden % 60} s`;
-  kit.storage.saveScore({ points: S.punkte, maxPoints: MAX_PUNKTE, seconds: S.sekunden });
+  kit.storage.saveScore({ points: S.punkte, seconds: S.sekunden });
   sound.gewonnen();
   kit.setState('end');
   kit.show('ende');
@@ -1347,7 +1359,7 @@ window.SPIEL = {
   dinge: () => ({
     muenzen: muenzen.map((m) => ({ x: m.x, z: m.z, weg: m.weg })),
     herzen: herzen.map((h) => ({ x: h.x, z: h.z, weg: h.weg })),
-    quallen: quallen.map((q) => ({ x: q.x, z: q.z, weg: q.weg })),
+    quallen: quallen.map((q) => ({ x: q.x, z: q.z, weg: q.weg, sichtbar: q.g.visible && q.schatten.visible })),
     einhoerner: einhoerner.map((e) => ({ x: e.x, z: e.z, weg: e.weg })),
     blumen: blumen.map((b) => ({ x: b.x, z: b.z, art: b.art, geloest: b.geloest })),
     fuchs: { x: FX.x, z: FX.z, sichtbar: fuchs.visible },

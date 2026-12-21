@@ -19,16 +19,18 @@ Ausrichtung: hoch und quer (`any`). Im Hochformat zeigt die Kamera mehr von oben
 
 ## Punkte (Highscore)
 
-Mehr ist besser, bei Gleichstand zählt die kürzere Zeit. Höchstens 1 610 Punkte.
+Mehr ist besser, bei Gleichstand zählt die kürzere Zeit. Durch die wiederkehrenden Quallen gibt es keine feste Höchstpunktzahl.
 
 | | Punkte |
 |---|---|
 | Münze (40 Stück) | 10 |
 | Herz durchfliegen (8 Stück) | 20 – und ein Herz dazu (höchstens 5) |
-| Qualle schnappen oder vom Fuchs fressen lassen (12 Stück) | 25 |
+| Qualle schnappen oder vom Fuchs fressen lassen (bis zu 12 gleichzeitig) | 25 je Fang |
 | Einhorn (3 Stück) – der Fuchs hilft 60 Sekunden | 50 |
 | Tier-Memory | 150, ab dem 11. Zug 5 weniger je Zug, mindestens 50 |
 | Labyrinth | 100, + 50 bei kurzem Weg (höchstens 4 Schritte mehr als nötig), + 25 bis zum doppelten Weg |
+
+Gefressene Quallen kommen nach 5 Sekunden Flugzeit an einem neuen Platz wieder.
 
 Das Spiel endet, wenn alle 4 Zauberblumen gelöst sind. Dann wird das Ergebnis gespeichert.
 
