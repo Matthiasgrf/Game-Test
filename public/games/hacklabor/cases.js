@@ -1,18 +1,18 @@
 // Fall = Titel | entscheidender Befund | Ablenkung | Aktion | Erklärung | Situation | Auftrag
 export const missions = [
-  ['Köder im Postfach','Prüfe Links und Absender.','Link-Lupe',
+  ['Köder im Postfach','Untersuche Nachrichten und sortiere die Post.','Link-Lupe',
    ['Melden','Behalten','Nachfragen'],
    ['Schau auf die echte Adresse. Unser Club heißt fuchs.test. Geheimzahlen bleiben privat.',
     'Nur fuchs.test und seine Unterseiten sind bestätigt. Frage bei unbekannten Partnern über einen bekannten Kontakt nach.',
     'Vertraut sind fuchs.test und seine Subdomains. Prüfe Zielhost und Inhalt getrennt. Ungeklärte externe Anfragen separat bestätigen.',
     'Richtlinie: interne Links nur unter fuchs.test. DMARC muss bei internen Absendern bestehen. Partner separat verifizieren. Keine Codes teilen.']],
-  ['Spur im Archiv','Filtere das Protokoll und finde den Vorfall.','Logfilter',
+  ['Spur im Archiv','Spule die Aufzeichnung zurück und sichere die Spur.','Logfilter',
    ['Alarm','Alles normal','Weiter prüfen'],
-   ['Das Archiv ist von 8 bis 18 Uhr offen. Nur das Team darf hinein. Ein Versuch kann auch scheitern.',
+   ['Das Archiv öffnet um 8 Uhr und schließt um 18 Uhr. Nur das Team darf hinein. Ein Versuch kann auch scheitern.',
     'Teamzeiten 08–18 Uhr. Der Sicherungsroboter darf nachts lesen. Ein abgelehnter Versuch allein ist noch kein Einbruch.',
     'Team 08–18 Uhr Ortszeit, Backup nur lesend. Prüfe Sitzung und Ergebnis. Ein einzelner Fehler bleibt ungeklärt.',
     'Team 08–18 Uhr MEZ (UTC+1). Backup darf nur lesen. Widerruf gilt sofort. Dedupliziere nach ID. Unbestätigte Versuche untersuchen.']],
-  ['Tresor sichern','Vergleiche Rechte und schütze die Baupläne.','Rechtevergleich',
+  ['Tresor sichern','Programmiere die Schlüssel und teste die Tür.','Rechtevergleich',
    ['Recht entfernen','So lassen','Recht ergänzen'],
    ['Gäste dürfen nur schauen. Baumeister dürfen auch malen. Niemand darf löschen.',
     'Gäste lesen, Baumeister lesen und schreiben. Löschen ist verboten. Gib nur die benötigten Rechte.',
@@ -23,16 +23,16 @@ export const missions = [
 const data = [
 [
 `Gratis Sterne|Schick mir deine Geheimzahl!|Bild vom Club|0|Eine Geheimzahl gehört nur dir. Zeige die Nachricht einem Erwachsenen.|Hallo! Ich schenke dir 100 Sterne. Schick mir deine Geheimzahl, dann bekommst du sie sofort!|Darfst du deine Geheimzahl für Sterne verraten?
-Unser Spielplan|Ziel fuchs.test/plan|Betreff Spielplan|1|Das Ziel passt genau zum Club und der Plan fragt keine Geheimnisse ab.|Hallo Team! Am Samstag spielen wir wieder. Tippe auf „Spielplan ansehen“, um die Uhrzeit zu finden.|Führt „Spielplan ansehen“ wirklich zur Seite des Fuchsclubs?
+Unser Spielplan|Ziel fuchs.test/plan|Betreff Spielplan|1|Das Ziel passt genau zum Club und der Plan fragt keine Geheimnisse ab.|Hallo Team! Am Samstag spielen wir wieder. Die Uhrzeit findest du hier: Spielplan ansehen.|Führt „Spielplan ansehen“ wirklich zur Seite des Fuchsclubs?
 Neue Helferin|Ein fremder Verein möchte mitspielen.|Bild von einem Fuchs|2|Frag die Clubleitung, ob sie den Verein kennt.|Hallo, ich bin Lina vom Bärenverein. Können wir am Samstag bei euch mitspielen? Bitte sag heute noch zu.|Weißt du schon, ob der Club die Bären eingeladen hat?
-Du hast gewonnen|Ziel fuchs-trick.test|Name Fuchsclub|0|Der Name sieht richtig aus. Die Adresse führt aber woanders hin.|Glückwunsch! Dein Preis wartet auf der Clubseite. Tippe auf „Preis abholen“.|Gehört die Seite hinter „Preis abholen“ wirklich zum Fuchsclub?
+Du hast gewonnen|Ziel fuchs-trick.test|Name Fuchsclub|0|Der Name sieht richtig aus. Die Adresse führt aber woanders hin.|Glückwunsch! Dein Preis wartet auf der Clubseite. Hier geht es zum Gewinn: Preis abholen.|Gehört die Seite hinter „Preis abholen“ wirklich zum Fuchsclub?
 Warnung vor Tricks|Clubseite fuchs.test warnt davor, Geheimzahlen zu teilen.|Betreff Geheimzahl|1|Über eine Gefahr zu sprechen ist etwas anderes, als eine Geheimzahl zu verlangen.|Hallo vom Fuchsclub! Verrate deine Geheimzahl niemandem, auch wenn dir jemand Sterne verspricht.|Will hier jemand deine Geheimzahl haben oder dich vor einem Trick schützen?`,
 `Neues Abzeichen|Ziel fuchs.test.falle.test|Text fuchs.test|0|Am Ende des Namens steht falle.test. Das ist eine fremde Adresse.|Dein neues Abzeichen ist da! Hol es dir über den Link „fuchs.test“.|Passt das echte Linkziel zum angezeigten Namen?
 Spielplan|Ziel plan.fuchs.test/heute|Name Planer|1|Der Punkt vor fuchs.test trennt die erlaubte Unteradresse ab.|Die Anstoßzeiten haben sich geändert. Schau im heutigen Spielplan nach.|Gehört die Seite mit den neuen Zeiten zum Club?
 Partnerturnier|Ein neuer Verein bittet um Zusage.|Betreff Einladung|2|Prüfe beim Club, ob die Partnerschaft besteht.|Wir sind der Eulenverein. Bestätige bitte eure Teilnahme an unserem ersten gemeinsamen Turnier.|Ist die Einladung schon durch euren Club bestätigt?
 Hilfe vom Trainer|Sende deinen Anmeldecode im Chat.|Name Trainer|0|Auch ein vertrauter Name darf keinen Anmeldecode verlangen.|Hier ist dein Trainer. Schick mir den Code aus deiner Anmeldung, damit ich dich ins Team holen kann.|Darf der Trainer deinen Anmeldecode verlangen?
 Gratis Training|Ziel fuchs.test/gratis ohne Datenabfrage|Betreff Gratis|1|Gratis allein beweist keinen Trick. Prüfe immer auch das Ziel.|Diese Woche ist das Training kostenlos. Hier findest du die Termine. Du musst dich dafür nicht anmelden.|Ist das Gratisangebot auf einer Clubseite oder auf einer fremden Seite?`,
-`Dokument bereit|Host fuchs.test.docs.test|Pfad /fuchs.test|0|Der Host gehört zu docs.test. Ein Pfad kann den Betreiber nicht ändern.|Die Turnierliste liegt bereit. Öffne „Dokument ansehen“, um eure Startnummern zu prüfen.|Wer betreibt die Zielseite laut Hostnamen?
+`Dokument bereit|Host fuchs.test.docs.test|Pfad /fuchs.test|0|Der Host gehört zu docs.test. Ein Pfad kann den Betreiber nicht ändern.|Die Turnierliste liegt bereit. Eure Startnummern findet ihr hier: Dokument ansehen.|Wer betreibt die Zielseite laut Hostnamen?
 Sicherheitsmeldung|Host info.fuchs.test · reine Warnung|Titel Code gestohlen|1|Der Host ist intern. Die Warnung fordert keinen Code an.|Ein Code wurde gestohlen. Lies die Warnung des Clubs. Du musst nichts eingeben.|Warnt die Nachricht vor einem Vorfall oder verlangt sie Daten?
 Neue Kooperation|Externer Absender bittet um Terminbestätigung.|Signatur Partnerteam|2|Die Signatur belegt die Kooperation nicht.|Unser Verein möchte mit euch trainieren. Bestätige bitte den vorgeschlagenen Termin.|Kannst du die Kooperation anhand der Mail bestätigen?
 Support|Interne Mail fordert einen zweiten Faktor per Antwort.|Host mail.fuchs.test|0|Auch ein internes Konto kann missbraucht werden. Teile keine Einmalcodes.|Wir prüfen dein Konto. Antworte bitte mit dem zweiten Code aus deiner App.|Ist die Aufforderung trotz der internen Absenderadresse zulässig?
@@ -40,7 +40,7 @@ Rückblick|Ziel archiv.fuchs.test/extern.test · nur Text|Betreff extern.test|1|
 `Interne Rechnung|From fuchs.test · DMARC fail|SPF pass für versand.test|0|SPF für eine andere Domain belegt keine Ausrichtung zur sichtbaren Absenderdomain.|Die Buchhaltung des Clubs bittet um Freigabe der letzten Turnierrechnung.|Besteht die Nachricht die vorgeschriebene Prüfung der sichtbaren Absenderdomain?
 Archivmeldung|DMARC pass · Ziel archiv.fuchs.test · Lesetext|SPF fail|1|Ein ausgerichtetes DKIM kann DMARC trotz SPF-Fehler bestehen lassen.|Die Archivwartung ist abgeschlossen. Den Bericht gibt es jetzt im internen Lesebereich.|Reicht das SPF-Ergebnis allein aus, um die Nachricht zu verwerfen?
 Partnerfreigabe|From partner.test · DMARC pass · Termin erbeten|TLS aktiv|2|Authentizität einer Domain bestätigt keine Geschäftsbeziehung.|Bitte bestätigen Sie im Namen des Clubs den gemeinsamen Termin mit unserem Partnerteam.|Belegt die Domainprüfung auch die Freigabe des Partners?
-Support-Ticket|Ziel support.fuchs.test · Einmalcode per Mail gefordert|DMARC pass|0|Ein authentifizierter Absender kann trotzdem unzulässige Daten verlangen.|Zur Bearbeitung Ihres Tickets benötigen wir per Antwort den aktuellen Einmalcode.|Ist die Datenanforderung bei erfolgreicher Absenderprüfung zulässig?
+Support-Ticket|Ziel support.fuchs.test · Einmalcode per Mail gefordert|DMARC pass|0|Ein authentifizierter Absender kann trotzdem unzulässige Daten verlangen.|Den Status Ihres Tickets finden Sie im Portal. Bitte antworten Sie mit dem aktuellen Einmalcode.|Ist die Datenanforderung bei erfolgreicher Absenderprüfung zulässig?
 Schulungslink|DMARC pass · Host lernen.fuchs.test · statischer Text|Pfad /warnung/fremd.test|1|Der Pfad ändert den Zielhost nicht. Die Richtlinie ist erfüllt.|Die neue Lerneinheit zeigt Beispiele fremder Domains. Öffnen Sie den Lesetext.|Verlässt der Link den zugelassenen Namensraum?`],
 [
 `Nacht im Archiv|23 Uhr · Team ging hinein|12 Uhr · Team ging hinein|0|Um 23 Uhr war das Archiv geschlossen.|Im Archiv der Baupläne brennt spät am Abend noch Licht.|Durfte das Team so spät noch hineingehen?
@@ -79,7 +79,7 @@ Bau C|C direkt R · Gruppe W|A direkt R|1|Zusammen ergibt das RW.|Person C wechs
 Bau B|B direkt – · Gruppe R|C direkt RW|2|W fehlt auch nach Berücksichtigung der Gruppe.|Person B soll eine Zeichnung bearbeiten und hat nur Gruppenrechte.|Kann B den Plan auch ändern?
 Gast D|D direkt RD · Gruppe R|C direkt R|0|Entferne das direkte Löschrecht D.|Gast D hat noch eine direkte Zuweisung aus einem früheren Projekt.|Passen die wirksamen Rechte zum Gastprofil?
 Bot E|E direkt – · Gruppe R|B direkt W|1|Das geerbte R reicht aus.|Bot E hat keine direkte Zuweisung. Der Dienst liest die Baupläne für die Sicherung.|Deckt die Gruppe den Auftrag bereits ab?`,
-`Bot A|A direkt R · geerbt RWD · gesperrt D|B direkt R · geerbt –|0|Effektiv RW. Entziehe A das geerbte W oder sperre es für A.|Bot A übernimmt eine Gruppenrolle mit einer zusätzlichen Sperre.|Welche Befugnis bleibt nach Anwendung der Sperre zu viel?
+`Bot A|A direkt R · geerbt RWD · gesperrt D|B direkt R · geerbt –|0|Effektiv RW. Entziehe A das geerbte W oder sperre es für A.|Bot A übernimmt eine Gruppenrolle mit einer zusätzlichen Sperre.|Welche Rechte bleiben nach der Sperre wirksam?
 Bau B|B direkt W · geerbt RD · gesperrt D|A direkt RW · gesperrt W|1|D ist gesperrt, RW bleibt wirksam.|Bau B erhält Schreibzugriff direkt und weitere Rechte über die Gruppe.|Entspricht die wirksame Kombination nach Abzug der Sperre dem Soll?
 Bau C|C direkt RW · geerbt W · gesperrt W|B direkt RW · gesperrt D|2|Hebe die W-Sperre für C auf. Eine weitere Zuweisung hilft nicht.|Bau C erhält dasselbe Recht aus zwei Quellen. Eine Sperre gilt für beide.|Kann C den Plan effektiv bearbeiten?
 Gast D|D direkt – · geerbt RWD · gesperrt W|C direkt RW · gesperrt W|0|RD bleibt. Entziehe oder sperre D für diesen Gast.|Gast D übernimmt die Gruppenrechte. Die Administration hat das Schreiben gesperrt.|Ist damit auch das Entfernen von Plänen ausgeschlossen?
