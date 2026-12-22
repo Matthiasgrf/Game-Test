@@ -142,3 +142,26 @@ export function correct(task,selected){
   return selected.length===task.goal.length && new Set(selected).size===selected.length &&
     task.goal.every((id,i)=>task.kind==='order'?selected[i]===id:selected.includes(id));
 }
+
+// Spielstände kommen auch aus früheren Installationen. Nur bekannte Zahlenfelder übernehmen.
+export function readProgress(raw){
+  const int=(n,max=1e9)=>Number.isInteger(n)&&n>=0&&n<=max;
+  const validIds=(ids,size)=>Array.isArray(ids)&&ids.every(n=>int(n,size-1))&&new Set(ids).size===ids.length;
+  const data={level:int(raw?.level,3)?raw.level:0,best:Array.from({length:12},(_,i)=>int(raw?.best?.[i],5)?raw.best[i]:-1),operation:{},practice:{}};
+  function resume(r,l,daily){
+    if(!int(r?.seed,2147483647)||!int(r.m,daily?6:8)||!int(r.step,20)||!int(r.xp,800)||!int(r.hints,2)||!int(r.fail))return;
+    const task=build(r.seed,l)[r.m]?.steps[r.step];
+    if(r.m!==8&&(!task||!validIds(r.opened,task.choices.length)||(r.selection!==null&&!validIds(r.selection,task.choices.length))))return;
+    return {seed:r.seed,m:r.m,step:r.step,xp:r.xp,hints:r.hints,fail:r.fail,opened:r.opened,selection:r.selection,done:daily&&r.done===true};
+  }
+  for(let l=0;l<4;l++){
+    const p=raw?.operation?.[l],run=resume(p?.run,l,false);
+    if(run)data.operation[l]={run,record:int(p.record,800)?p.record:0,finished:int(p.finished)?p.finished:0,daily:resume(p.daily,l,true)};
+  }
+  for(let i=0;i<12;i++){
+    const r=raw?.practice?.[i];
+    if(!validIds(r?.order,5)||r.order.length!==5||!int(r.step,5)||!int(r.correct,r.step)||!int(r.streak,5)||!int(r.topStreak,5)||!int(r.mistakes)||!int(r.bonus)||!Number.isFinite(r.elapsed)||r.elapsed<0)continue;
+    data.practice[i]={order:r.order,step:r.step,correct:r.correct,streak:r.streak,topStreak:r.topStreak,mistakes:r.mistakes,bonus:r.bonus,elapsed:r.elapsed};
+  }
+  return data;
+}

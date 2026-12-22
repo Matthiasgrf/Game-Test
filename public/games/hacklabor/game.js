@@ -1,3 +1,4 @@
+import { readProgress } from './operation.js';
 import { campaign } from './campaign.js';
 import { startKit } from '../shared/kit/kit.js';
 import { mailFor, records, localTime, effective, rightsFor } from './lab.js';
@@ -7,11 +8,9 @@ const main = document.querySelector('main');
 const lab = document.querySelector('#lab');
 const levels = ['8 Jahre','10–12 Jahre','16–18 Jahre','Experten'];
 const kit = startKit({ key: 'hacklabor', orientation: 'any', pause:()=>window.speechSynthesis?.cancel(), saveKey: 'hacklaborStand' });
-const raw = kit.storage.loadProgress();
-const saved=raw&&typeof raw==='object'&&!Array.isArray(raw)?raw:{};
-let level = levels[saved.level] ? Number(saved.level) : 0;
-const practice=saved.practice??={};
-const best = Array.from({length:12}, (_,i) => [0,1,2,3,4,5].includes(saved.best?.[i]) ? saved.best[i] : -1);
+const saved=readProgress(kit.storage.loadProgress());
+let level=saved.level;
+const {practice,best}=saved;
 let mission, deck, step, correct, mistakes, elapsed, last, round, solved, streak, topStreak, bonus;
 const button = (action, label, cls='', attrs='') =>
   '<button class="'+cls+'" data-action="'+action+'" '+attrs+'>'+label+'</button>';

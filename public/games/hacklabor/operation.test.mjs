@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {build,correct} from './operation.js';
+import {build,correct,readProgress} from './operation.js';
 import {campaign} from './campaign.js';
 import {cases} from './cases.js';
 import {effective,records,mailFor,rightsFor} from './lab.js';
@@ -72,7 +72,7 @@ test('Vier Kampagnen, Unterbrechen, Hinweise, Fehlversuch, Tagesfall und Urkunde
       ui.click('check');
     }
     ui.click('open0');ui.click('hint');ui.click('home');
-    ui=mount(ui.state());ui.click('launch');
+    ui=mount(readProgress(ui.state()));ui.click('launch');
     assert.deepEqual(run().opened,[0]);assert.equal(run().hints,1);
     const first=stages[0].steps[0];
     first.choices.forEach((_,i)=>ui.click('open'+i));
@@ -99,6 +99,14 @@ test('Vier Kampagnen, Unterbrechen, Hinweise, Fehlversuch, Tagesfall und Urkunde
     assert.equal(ui.state().operation[l].record,790);
     ui.click('home');
   }
-  assert.deepEqual(ui.state().best,[4,3,5]);
+  assert.deepEqual(ui.state().best.slice(0,3),[4,3,5]);
   assert.ok(JSON.stringify(ui.state()).length<100000);
+});
+
+test('Ungültige Stände werden verworfen, frühere Trainingssterne bleiben erhalten',()=>{
+  const save=readProgress({level:20,best:[5,4,0,9],operation:{0:{run:{seed:2,m:7,step:15}}},practice:{0:{order:[1,1]}}});
+  assert.equal(save.level,0);
+  assert.deepEqual(save.best.slice(0,4),[5,4,0,-1]);
+  assert.deepEqual(save.operation,{});
+  assert.deepEqual(save.practice,{});
 });
