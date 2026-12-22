@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {build,correct,readProgress} from './operation.js';
+import {build,correct,readProgress,points} from './operation.js';
 import {campaign} from './campaign.js';
 import {cases} from './cases.js';
 import {effective,records,mailFor,rightsFor} from './lab.js';
@@ -15,13 +15,16 @@ test('500 Startwerte pro Stufe: vollständige, reproduzierbare und eindeutige R�
       assert.equal(new Set(choices).size,choices.length);
       assert.ok(goal.every(i=>i>=0 && i<choices.length));
       assert.ok(correct(task,goal));
-      assert.ok(!correct(task,goal.slice(1)));
-      if(goal.length>1)assert.equal(correct(task,goal.slice().reverse()),kind!=='order');
+      if(goal.length)assert.ok(!correct(task,goal.slice(1)));
+      if(goal.length>1)assert.equal(correct(task,goal.slice().reverse()),!['response','order'].includes(kind));
       if(inspect)assert.ok(choices.every(c=>inspect[c]));
     }
     const last=stages[7].steps;
-    assert.ok(stages[1].proof.includes(last[1].choices[last[1].goal[0]]));
-    assert.ok(stages[5].proof.includes(last[2].choices[last[2].goal[0]].split(' · ')[1]));
+    const finale=last.at(-1), alt=finale.goal.slice();
+    [alt[0],alt[1]]=[alt[1],alt[0]];
+    assert.ok(correct(finale,alt));
+    assert.ok(stages[1].proof.includes(stages.meta.session));
+    if(stages.meta.damage)assert.ok(stages[5].proof.includes(last[1].choices[last[1].goal[0]].split(' · ')[1]));
     const diff=stages[5].steps[0];
     assert.deepEqual(diff.choices.filter(x=>diff.values[x][0]!==diff.values[x][1]).sort(),diff.goal.map(i=>diff.choices[i]).sort());
   }
@@ -80,7 +83,7 @@ test('Vier Kampagnen, Unterbrechen, Hinweise, Fehlversuch, Tagesfall und Urkunde
     assert.equal(run().fail,1);
     for(let i=0;i<8;i++){
       for(const t of stages[i].steps){
-        ui.click('book');ui.click('book');ui.click('hint');
+        ui.click('book');ui.click('book');
         if(l>=2){ui.click('terminal');ui.click('terminal');}
         solve(t);
         if(run().m!==8)ui.click('next');
@@ -109,4 +112,34 @@ test('Ungültige Stände werden verworfen, frühere Trainingssterne bleiben erha
   assert.deepEqual(save.best.slice(0,4),[5,4,0,-1]);
   assert.deepEqual(save.operation,{});
   assert.deepEqual(save.practice,{});
+});
+
+test('Hilfe, Netzunterbrechung und Bonus überleben das Laden',()=>{
+  let ui=mount({});
+  ui.click('launch');
+  for(const [i,n] of [100,85,50].entries()){
+    ui.click('hint');
+    assert.equal(points(ui.state().operation[0].run),n);
+    ui=mount(readProgress(ui.state()));ui.click('launch');
+  }
+  ui.click('network');ui.click('cut0');
+  ui.click('check');
+  assert.deepEqual(ui.state().operation[0].run.cut,[0]);
+  ui.click('cut0');
+  const data=ui.state();
+  data.operation[0].run.m=1;
+  ui=mount(readProgress(data));ui.click('launch');ui.click('network');
+  const group=build(data.operation[0].run.seed,0);
+  ui.click('inspect'+group[1].steps[0].goal[0]);ui.click('collect');ui.click('collect');
+  assert.equal(ui.state().operation[0].run.bonus,20);
+});
+
+test('Acht Ursachen, zwei Richtungen und unveränderte Zeichnungen',()=>{
+  const delta=new Set(),causes=new Set();
+  for(let i=0;i<80;i++){
+    const c=build(i,0);
+    causes.add(c.meta.conclusion);
+    for(const [a,b] of Object.values(c[5].steps[0].values))delta.add(Math.sign(b-a));
+  }
+  assert.equal(causes.size,8);assert.equal(delta.size,3);
 });

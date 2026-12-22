@@ -1,5 +1,48 @@
 import { cases } from '../../public/games/hacklabor/cases.js';
-import { mailFor, records, rightsFor, localTime } from '../../public/games/hacklabor/lab.js';
+import { effective, mailFor, records, rightsFor, localTime } from '../../public/games/hacklabor/lab.js';
+
+import { build } from '../../public/games/hacklabor/operation.js';
+
+async function campaign(t,frame,level){
+  const op=a=>frame.locator('[data-op="'+a+'"]');
+  const hit=a=>op(a).click({timeout:5000});
+  await hit('level'+level);
+  await hit('launch');
+  const seed=await frame.evaluate(l=>JSON.parse(localStorage.getItem('hacklaborStand')).operation[l].run.seed,level);
+  const chapters=build(seed,level);
+  for(const [m,ch] of chapters.entries()){
+    for(const [k,q] of ch.steps.entries()){
+      t.check('Auftrag '+level+'/'+m+'/'+k,(await frame.locator('h3').innerText())===q.title);
+      if(!m&&!k){
+        await hit('hint');await hit('hint');await hit('hint');
+        t.check('Hilfe sichtbar',(await frame.locator('#help').innerText()).includes('Beispiellösung'));
+        await hit('home');await hit('launch');
+        t.check('Hinweis bleibt beim Fortsetzen',await op('hint').isDisabled());
+      }
+      if(m===1&&!k){
+        await hit('network');await hit('cut'+q.choices.length);
+        t.check('Ausfall sichtbar',(await frame.locator('#gauges').innerText()).includes('Verfügbar 0 %'));
+        await hit('cut'+q.choices.length);
+        await hit('inspect'+q.goal[0]);await hit('collect');await hit('network');
+        await hit('terminal');await hit('cmd0');
+        t.check('Geräte im Terminal',(await frame.locator('#output').innerText()).includes(chapters.meta.id));
+        await hit('terminal');
+      }
+      if(q.inspect)for(const i of q.choices.keys())await hit('open'+i);
+      for(const x of q.initial||[])if(!q.goal.includes(q.choices.indexOf(x)))await hit('choose'+q.choices.indexOf(x));
+      const ids=q.goal.slice();
+      if(q.kind==='response')[ids[0],ids[1]]=[ids[1],ids[0]];
+      for(const i of ids)if(!q.initial?.includes(q.choices[i]))await hit('choose'+i);
+      await hit('check');
+      if(!m&&k===ch.steps.length-1)t.check('Musterlösung begrenzt XP',(await frame.locator('.reward').innerText()).includes('50 XP'));
+      if(m<7||k<ch.steps.length-1)await hit('next');
+    }
+  }
+  await hit('certificate');
+  t.check('Urkunde und Bonus '+level,(await frame.locator('.cert').innerText()).includes('750 / 800 XP + 45 Bonus'));
+  await hit('home');
+  await hit('training');
+}
 
 export default async function (t) {
   for (const [level,size] of [t.DESK,t.PHONE,t.PHONE_QUER,t.DESK].entries()) {
@@ -9,6 +52,7 @@ export default async function (t) {
     const btn=a=>frame.locator('[data-action="'+a+'"]');
     const click=a=>btn(a).click({timeout:4500});
     const value=id=>frame.locator('#'+id).textContent();
+    await campaign(t,frame,level);
     await click('level'+level);
     for(let m=0;m<3;m++){
       await click('start'+m);
@@ -59,8 +103,12 @@ export default async function (t) {
           t.check('Test ist Pflicht '+tag,await btn('seal').isDisabled());
           const masks=rightsFor(level,id);
           const goal=title.startsWith('Bau')?3:1;
-          for(let col=0;col<masks.length;col++){
-            for(let k=0;k<3;k++)if((masks[col]^(col===0?goal:0))&(1<<k))await click('key'+col+k);
+          for(let k=0;k<3;k++){
+            const bit=1<<k;
+            if((effective(masks)^goal)&bit){
+              const col=masks[2]&bit?2:masks[0]&bit?0:masks[1]&bit?1:0;
+              await click('key'+col+k);
+            }
           }
           await click('try');
           if(!j){
@@ -79,7 +127,9 @@ export default async function (t) {
           await click('box'+k);
           if([0,3,5].includes(k))await click('mark'+k);
         }else if(m===1){
-          if([1,3,5].includes(k))await click('mark'+k);
+          const flag=frame.locator('#frame button');
+          const line=await frame.locator('#frame .monitor').innerText();
+          if(/Gast · Eintritt|schreibt|17:05Z/.test(line))await flag.click();
           if(k<n-1)await click('advance');
         }else{
           await click('code'+k+'0');

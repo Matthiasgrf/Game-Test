@@ -41,3 +41,25 @@
 [aria-pressed=true] .wire{background:#318e85}
 [aria-pressed=true] .wire:before{left:92%;background:#83ffe1;width:8px;height:8px;top:-3px;border-radius:3px;box-shadow:0 0 8px #67ffd2}
 @media(prefers-reduced-motion:no-preference){[aria-pressed=true] .wire:before{animation:deliver 1.8s linear infinite}@keyframes deliver{0%{left:0;opacity:0}20%,80%{opacity:1}100%{left:92%;opacity:0}}}
+.meters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:12px 14px;margin:10px 0 16px;border:1px solid #326075;border-radius:17px;background:#0b1c2c;color:#b5eee5;font:700 clamp(12px,1.8vw,15px)/1.35 system-ui}
+.meters span:nth-child(2) progress{accent-color:#ffc678}
+.meters span:last-child progress{accent-color:#88beff}
+.ops .meters progress{height:8px;margin:5px 0 0}
+#lab .network .router{display:block;margin:auto;background:#502a36}
+#lab .network button[aria-pressed=true]{background:#123e48}
+.network small{display:block;color:inherit;margin-top:3px}
+#lab .network [aria-pressed=false]{border:1px dashed #ff947d;color:#ffc1ab;background:#482635}
+#lab .network [aria-pressed=false]:before{border-color:#ff947d}
+.network .nodes{margin:18px 0}
+.network .compact{margin-right:5px!important}
+.ops details{margin:14px 0;font-size:.94em}
+.ops summary{cursor:pointer;color:var(--mint)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:7px 0}
+.sketch{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;min-height:44px;background:#081e30;border-radius:7px;padding:6px;color:#8cead8;gap:3px}
+.sketch+ .sketch{color:#ffcf88}
+.sketch svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sketch small{display:block;width:100%;text-align:center}
+.option>span{flex:1;min-width:0}
+.ops .row>button{min-width:0}
+#lab .ops .tools button{flex:1 1 124px}
+@media(max-width:540px){.ops .tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#lab .ops .tools button:first-child{grid-column:span 2}.meters{gap:5px;padding:9px}.ops .panel{min-width:0}.sketch svg{width:18px}}
