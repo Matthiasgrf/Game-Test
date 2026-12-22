@@ -1,0 +1,104 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {build,correct} from './operation.js';
+import {campaign} from './campaign.js';
+import {cases} from './cases.js';
+import {effective,records,mailFor,rightsFor} from './lab.js';
+
+test('500 Startwerte pro Stufe: vollständige, reproduzierbare und eindeutige Rätsel',()=>{
+  for(let level=0;level<4;level++)for(let seed=0;seed<500;seed++){
+    const stages=build(seed,level);
+    assert.deepEqual(stages,build(seed,level));
+    assert.equal(stages.length,8);
+    for(const {steps} of stages)for(const task of steps){
+      const {choices,goal,kind,inspect}=task;
+      assert.equal(new Set(choices).size,choices.length);
+      assert.ok(goal.every(i=>i>=0 && i<choices.length));
+      assert.ok(correct(task,goal));
+      assert.ok(!correct(task,goal.slice(1)));
+      if(goal.length>1)assert.equal(correct(task,goal.slice().reverse()),kind!=='order');
+      if(inspect)assert.ok(choices.every(c=>inspect[c]));
+    }
+    const last=stages[7].steps;
+    assert.ok(stages[1].proof.includes(last[1].choices[last[1].goal[0]]));
+    assert.ok(stages[5].proof.includes(last[2].choices[last[2].goal[0]].split(' · ')[1]));
+    const diff=stages[5].steps[0];
+    assert.deepEqual(diff.choices.filter(x=>diff.values[x][0]!==diff.values[x][1]).sort(),diff.goal.map(i=>diff.choices[i]).sort());
+  }
+});
+
+test('60 Trainingsfälle: Link, Logfilter und minimale Rechteänderung möglich',()=>{
+  for(let l=0;l<4;l++)for(let i=0;i<5;i++){
+    const [type,,label]=mailFor(l,i);
+    if(['link','both','text'].includes(type))assert.ok(cases(0,l)[i][5].includes(label));
+    const {who,event,rows}=records(l,i,cases(1,l)[i]);
+    assert.ok(rows.includes(event)&&event.includes(who));
+    const keys=rightsFor(l,i), goal=cases(2,l)[i][0].startsWith('Bau')?3:1;
+    assert.ok(effective(keys)===goal||keys.some((_,k)=>[1,2,4].some(bit=>effective(keys.map((v,j)=>k===j?v^bit:v))===goal)));
+  }
+});
+
+// Kleines DOM-Testdouble für die echte Klicksteuerung. Kein Layouttest.
+function mount(state){
+  globalThis.window={};
+  let l=state.level||0,html='',elements={},saved=structuredClone(state);
+  const handlers={};
+  const main={
+    addEventListener:(event,fn)=>handlers[event]=fn,
+    querySelector:key=>elements[key]??={innerHTML:'',focus(){},scrollIntoView(){}}
+  };
+  const kit={setState(){},storage:{saveProgress(v){saved=structuredClone(v);}},sound:{richtig(){},falsch(){},gewonnen(){}}};
+  const home=campaign({main,kit,save:state,level:()=>l,setLevel:v=>l=v,training(){},house:()=>'',show:v=>{html=v;elements={};}});
+  home();
+  function click(op){
+    const view=html+Object.values(elements).map(a=>a.innerHTML).join('');
+    assert.ok(view.includes('data-op="'+op+'"'),op+' fehlt');
+    handlers.click({target:{closest:()=>({dataset:{op}})}});
+  }
+  return {click,state:()=>saved,html:()=>html};
+}
+
+test('Vier Kampagnen, Unterbrechen, Hinweise, Fehlversuch, Tagesfall und Urkunde',()=>{
+  let ui=mount({best:[4,3,5]});
+  for(let l=0;l<4;l++){
+    ui.click('level'+l);
+    ui.click('launch');
+    const run=()=>ui.state().operation[l].run;
+    const stages=build(run().seed,l);
+    function solve(task){
+      if(task.inspect)task.choices.forEach((_,i)=>ui.click('open'+i));
+      for(const x of task.initial||[])if(!task.goal.includes(task.choices.indexOf(x)))ui.click('choose'+task.choices.indexOf(x));
+      for(const i of task.goal)if(!task.initial?.includes(task.choices[i]))ui.click('choose'+i);
+      ui.click('check');
+    }
+    ui.click('open0');ui.click('hint');ui.click('home');
+    ui=mount(ui.state());ui.click('launch');
+    assert.deepEqual(run().opened,[0]);assert.equal(run().hints,1);
+    const first=stages[0].steps[0];
+    first.choices.forEach((_,i)=>ui.click('open'+i));
+    ui.click('choose'+((first.goal[0]+1)%first.choices.length));ui.click('check');
+    assert.equal(run().fail,1);
+    for(let i=0;i<8;i++){
+      for(const t of stages[i].steps){
+        ui.click('book');ui.click('book');ui.click('hint');
+        if(l>=2){ui.click('terminal');ui.click('terminal');}
+        solve(t);
+        if(run().m!==8)ui.click('next');
+      }
+      assert.equal(run().m,i+1);
+    }
+    assert.equal(run().xp,790);
+    ui.click('certificate');ui.click('home');
+    ui.click('daily');
+    const d=ui.state().operation[l].daily;
+    for(const step of build(d.seed,l)[d.m].steps){
+      solve(step);
+      if(!ui.state().operation[l].daily.done)ui.click('next');
+    }
+    ui.click('home');assert.equal(run().m,8);ui.click('restart');assert.equal(run().m,0);
+    assert.equal(ui.state().operation[l].record,790);
+    ui.click('home');
+  }
+  assert.deepEqual(ui.state().best,[4,3,5]);
+  assert.ok(JSON.stringify(ui.state()).length<100000);
+});
