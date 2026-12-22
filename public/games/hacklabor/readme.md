@@ -1,11 +1,30 @@
-# Fuchs im Netz – Hacklabor
+# Hacklabor – Fuchs im Netz
 
-Drei frei wählbare Missionen mit je fünf Bauteilen und einem Finale. Für jede der vier Stufen gibt es eigene Fälle. Richtwert fünf Minuten je Mission. Kein Zeitlimit. Alle Adressen, Ereignisse und Rechte sind simuliert.
+Operation Schattenfuchs ist eine lokale Simulation in acht Stationen. Eine Spielrunde umfasst eine Fallakte. Die nächste Ermittlung wechselt zur nächsten der acht Ursachen. Daneben gibt es einen Tagesfall und 60 Trainingsaufgaben. Alle Adressen, Personen, Prüfzeichen und Datenwege sind erfunden. Das Terminal wertet nur vorgegebene Wörter aus.
 
-- Postfach. Mit der Maus auf einen Übungslink zeigen, auf dem Touchscreen gedrückt halten, antippen, Tab und Enter nutzen oder die Lupe wählen. Es erfolgt keine Navigation. Andere Nachrichten erfordern einen Vergleich von Kontakten, Mailkopf oder Text. Den Brief zum Ziel ziehen oder ein Ziel antippen.
-- Archiv. Person oder Sitzung filtern, Aufzeichnung mit Schieberegler oder Pfeilen durchsuchen und Ereignis sichern. Für Experten gibt es Zeitumrechnung und Deduplizierung.
-- Tresor. Rechte ändern, wirksamen Zugriff testen und Schlüssel aktivieren. Gruppenänderungen gelten im Labor nur für die gewählte Figur.
-- Pixel. Lokaler Naive-Bayes-Klassifikator auf den sichtbaren Daten. Er lernt während der Mission aus bestätigten Beispielen und kann irren. Keine Datenübermittlung an KI-Dienste.
-- Je ein Stern für einen Fall ohne Fehlversuch. Das Kit speichert nach dem Finale die Stufe und die bisherigen persönlichen Bestwerte. Pause über P oder die Leiste. Keine öffentliche Bestenliste.
+## Umsetzungsplan und Abnahme
 
-Der Durchspieltest prüft die vier Stufen einschließlich Werkzeugen und Finales. Die Grafiken sind eigene SVGs.
+| Schritt | Spielerlebnis | Umsetzung und Prüfkriterium |
+|---|---|---|
+| 1. Zusammenhängende Akten | Angriff, Bedienfehler, Panne oder Fehlalarm erkennen | Ein Startwert erzeugt Briefe, Gerät, Ereignisse, Rechte, Zeichnung und Bericht. Die Aussagen dürfen sich über alle acht Stationen hinweg nicht widersprechen. |
+| 2. Selbst ermitteln | Hinweise vergleichen und im Terminal sichern | Netz und Terminal zeigen dieselbe Gerätespur. Die Zusatzspur kann nur einmal pro Akte punkten. |
+| 3. Auswirkungen beobachten | Verbindungen testen, Paketwege und Zugriffe freigeben | Der Verteiler legt das Übungsnetz still. Getrennte Geräte müssen vor Abschluss wieder verbunden sein. Die Zugriffsprobe zeigt die Wirkung der Schalter. |
+| 4. Änderungen erkennen | Grafische Bauteile vergleichen und KI-Aussagen prüfen | Es gibt Zunahmen, Abnahmen, fehlende Dateien und unveränderte Zeichnungen. Nicht jede Warnung belegt einen Angriff. |
+| 5. Vorfall abschließen | Eine passende Reaktion planen | Das Finale erlaubt mehrere Reihenfolgen. Bei Schäden müssen Ursache und Beweissicherung vor der Wiederherstellung erledigt sein. Der Abschlussbericht kommt im Spiel zuletzt. Das ist eine Laborregel. |
+| 6. Fortschritt erhalten | Lernen, Punkte sammeln, später fortsetzen | Vier getrennte Stufen, keine öffentliche Bestenliste. Spielstände aus der früheren Kampagne behalten abgeschlossene Stationen und Punkte. Wegen neuer Inhalte beginnt die laufende Station mit einer neuen Akte. |
+| 7. Regressionen prüfen | Kampagne, Training und Urkunde erreichen | Logiktests, echte Browserinteraktionen mit nachgestellter App-Anmeldung und Abgleich der Speicherstände. |
+
+## Spielregeln
+
+Der Lernmodus ist ohne Wertung. In der Challenge startet jede Station mit 100 XP. Jeder Fehlversuch kostet zehn XP bis zum Minimum von 50. Ein erster Hinweis ist frei. Für den zweiten Hinweis gilt ein Abschlag von 15 XP je Station. Eine angezeigte Lösung begrenzt die Station auf 50 XP. Der höchste Hilfeabzug je Station gilt auch nach erneutem Laden. Zusätzlich gibt es 20 Bonuspunkte für die Gerätespur und 25 für den KI-Gegenbeweis ohne Fehler oder kostenpflichtige Hilfe. Der Rekord vergleicht nur die acht Grundwertungen.
+
+Die Anzeigen sind vereinfachte Spielwerte. Schutz bezieht sich auf die aktuelle Laboraufgabe. Verfügbarkeit zeigt erreichbare Geräte oder erforderliche Datenwege. Ermittelt zählt die absolvierten Stationen und Teilschritte. Die gezeigten Werte sind keine Risikomessung für reale Systeme.
+
+Das Terminal bietet geräte, untersuche 1, log, regel, beweise und beweis sichern. Für jüngere Spieler sind alle Befehle auch als Knöpfe vorhanden. Die Sprachausgabe hängt vom Browser ab.
+
+## Technische Prüfung
+
+- node --test public/games/hacklabor/operation.test.mjs
+- node tools/spieltest.js hacklabor
+- Die App übernimmt den Spielstand über das gemeinsame Kit und den Schlüssel hacklaborStand. In der Einzeldatei speichert der Browser lokal, sofern er dies zulässt.
+- Nach dem Veröffentlichen zusätzlich mit einem Testkonto die Synchronisierung zwischen zwei Geräten prüfen. Das Browser-Testgerüst simuliert Supabase.
