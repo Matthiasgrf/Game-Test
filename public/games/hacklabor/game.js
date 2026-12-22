@@ -1,3 +1,5 @@
+import { readProgress } from './operation.js';
+import { campaign } from './campaign.js';
 import { startKit } from '../shared/kit/kit.js';
 import { mailFor, records, localTime, effective, rightsFor } from './lab.js';
 import { cases, missions } from './cases.js';
@@ -5,11 +7,11 @@ import { cases, missions } from './cases.js';
 const main = document.querySelector('main');
 const lab = document.querySelector('#lab');
 const levels = ['8 Jahre','10–12 Jahre','16–18 Jahre','Experten'];
-const kit = startKit({ key: 'hacklabor', orientation: 'any', saveKey: 'hacklaborStand' });
-const saved = kit.storage.loadProgress() || {};
-let level = levels[saved.level] ? Number(saved.level) : 0;
-const best = Array.from({length:12}, (_,i) => [0,1,2,3,4,5].includes(saved.best?.[i]) ? saved.best[i] : -1);
-let mission, deck, step, correct, mistakes, elapsed, last, training, round, solved, streak, topStreak, bonus;
+const kit = startKit({ key: 'hacklabor', orientation: 'any', pause:()=>window.speechSynthesis?.cancel(), saveKey: 'hacklaborStand' });
+const saved=readProgress(kit.storage.loadProgress());
+let level=saved.level;
+const {practice,best}=saved;
+let mission, deck, step, correct, mistakes, elapsed, last, round, solved, streak, topStreak, bonus;
 const button = (action, label, cls='', attrs='') =>
   '<button class="'+cls+'" data-action="'+action+'" '+attrs+'>'+label+'</button>';
 const pressed = value => 'aria-pressed="'+value+'"';
@@ -29,47 +31,36 @@ function show(html) {
 }
 function menu() {
   kit.setState('menu');
-  show(`<div class="hero"><div><b>WELFENSTR / CYBER-TEAM</b>
-  <h1>Fuchs im <em>Netz</em></h1>
-  <p>Die Pläne für unser Baumhaus sind verschwunden! Hol dir mit KI-Fuchs Pixel fünf Bauteile pro Mission zurück.</p>
+  show(`<div class="hero"><div><b>FREIES TRAINING</b>
+  <h1>Übungs<em>labor</em></h1>
+  <p>Übe mit Pixel an fünf Fällen und einem Finale. Deine Sterne zählen separat.</p>
   </div><img src="fox.svg" alt="Pixel mit leuchtender Datenbrille"></div>
-  <b>01 / WÄHLE DEINE STUFE</b>
+  ${button("hub","‹ Zur Kampagne","primary")}<br><br><b>01 / WÄHLE DEINE STUFE</b>
   <div class="grid">${levels.map((l,i)=>button('level'+i,l,'',pressed(i===level))).join('')}</div>
   <div class="row"><b>02 / MISSION STARTEN</b><small>5 Fälle + Finale · ca. 5 Min.</small></div>
   ${missions.map(([name,desc],i)=>{
-    const score=best[level*3+i];
-    return button('start'+i,`<b>0${i+1}</b><span>${name}<small>${desc}</small></span><em>${score<0?'→':'★ '+score+'/5'}</em>`,'case');
+    const score=best[level*3+i],resume=practice[level*3+i];
+    return button('start'+i,`<b>0${i+1}</b><span>${name}<small>${resume?(resume.step===5?'Finale fortsetzen':'Weiter bei Fall '+(resume.step+1)+'/5'):desc}</small></span><em>${score<0?'→':'★ '+score+'/5'}</em>`,'case');
   }).join('')}
-  <small>Nur im Übungslabor und mit Erlaubnis testen. Alle Spuren sind erfunden. Pixel lernt lokal aus Beispielen.</small>`);
-}
-const examples = [
- ['geheimzahl code senden gratis gewonnen falle.test einmalcode trick schick anmeldecode faktor fail','plan.fuchs.test spielplan intern warnung archiv.fuchs.test text lesen schulung','partner verein termin extern neu kooperation'],
- ['gast eintritt erlaubt nacht 23 schreibt write ok widerruf','team liest 9 uhr read backup roboter team erlaubt','gast draußen deny abgelehnt versuch'],
- ['löschen schreibt gast rw d rwd rd malen','liest schauen team r rw bau malen','nichts fehlt nur bau gesperrt']
-];
-// Multinomial Naive Bayes with Laplace smoothing and equal class priors.
-// Only the visible case text and previously resolved examples enter the model.
-function classify(sentence) {
-  const tokens=s=>s.toLowerCase().match(/[\p{L}\d.]+/gu)||[];
-  const bags=training.map(tokens);
-  const vocab=new Set(bags.flat());
-  const known=tokens(sentence).filter(t=>vocab.has(t));
-  const scores=bags.map(bag=>known.reduce((sum,t)=>
-    sum+Math.log((1+bag.filter(w=>w===t).length)/(bag.length+vocab.size)),0));
-  const winner=scores.indexOf(Math.max(...scores));
-  const clues=[...new Set(known.filter(t=>bags[winner].includes(t)))].slice(0,4);
-  return clues.length ? 'Ich tippe auf „'+missions[mission][3][winner]+'“. Meine Wortspuren: '+clues.join(', ')+'.' :
-    'Dafür kenne ich noch zu wenige passende Wörter. Was sagt die Regel?';
+  <small>Nur im Übungslabor und mit Erlaubnis testen. Alle Spuren sind erfunden. Pixel hilft dir mit den Regeln.</small>`);
 }
 function start(i){
   mission=i;
-  training=examples[i].slice();
-  deck=shuffle(cases(i,level).map((row,id)=>({row,id})));
-  streak=topStreak=bonus=0;
-  step=correct=elapsed=0;
+
+  const old=practice[level*3+i];
+  const rows=cases(i,level);
+  const order=old?.order||shuffle(rows.map((_,id)=>id));
+  deck=order.map(id=>({row:rows[id],id}));
+  streak=old?.streak||0;topStreak=old?.topStreak||0;bonus=old?.bonus||0;
+  step=old?.step||0;correct=old?.correct||0;elapsed=old?.elapsed||0;
   last=performance.now();
   kit.setState('play');
-  next();
+  if(step===5)finale();else next();
+  mistakes=old?.mistakes||0;
+}
+function checkpoint(position=step){
+  practice[level*3+mission]={step:position,order:deck.map(c=>c.id),correct,elapsed,streak,topStreak,bonus,mistakes:position===step?mistakes:0};
+  kit.storage.saveProgress({...saved,level,best});
 }
 function clock(){
   const now=performance.now();
@@ -86,7 +77,7 @@ const $=id=>document.getElementById(id);
 const pieces=['Stamm','Plattform','Wände','Dach','Flagge'];
 const rights=()=>level===0?['Schauen','Malen','Löschen']:['Lesen','Schreiben','Löschen'];
 const statusText=mask=>rights().filter((_,i)=>mask&(1<<i)).join(' + ')||'Kein Zugriff';
-const routeLabels=[['⚑ Melden','✉ Behalten','☎ Club fragen'],['⚑ Alarm','✓ Freigeben','⌕ Weiter prüfen']];
+const routeLabels=[['⚑ Melden','✉ Behalten','☎ Club fragen'],['⚑ Alarm','✓ Alles erlaubt','⌕ Weiter prüfen']];
 function house(n){
   const shapes=[
     '<path fill="#975737" d="M56 96l7-57h15l8 57z"/><path d="M67 76L36 49M74 75l25-36" stroke="#975737" stroke-width="8"/>',
@@ -113,6 +104,7 @@ function say(msg,good=false){
 function fail(msg){
   mistakes++;
   streak=0;
+  checkpoint();
   kit.sound.falsch();
   $('hud').innerHTML=hud(step);
   say(msg);
@@ -145,8 +137,9 @@ function next(){
 function win(detail){
   solved=true;
   const [,fact,,answer,reason,story]=round.row;
-  training[answer]+=' '+story+' '+fact;
+
   if(!mistakes){correct++;streak++;topStreak=Math.max(streak,topStreak);}
+  checkpoint(step+1);
   kit.sound.richtig();
   $('hud').innerHTML=hud(step+1);
   $('desk').innerHTML=`<div class="reward"><div class="trophy">${house(step+1)}</div>
@@ -221,7 +214,7 @@ function send(i){
   if(main.querySelector('.dispatch').hidden)return;
   if(mission===1&&round.pinned!==round.log.event)return fail('Diese Spur gehört zu einem anderen Ereignis. Prüfe Zeit, Person und Aktion und sichere die passende Zeile.');
   if(i!==Number(round.row[3])){
-    const tips=mission?['Ein Alarm passt, wenn etwas Verbotenes wirklich passiert ist.','Prüfe, ob die Aktion erlaubt war und tatsächlich stattgefunden hat.','Ein abgewiesener Versuch muss noch geprüft werden.']:
+    const tips=mission?['Ein Alarm passt, wenn etwas Verbotenes wirklich passiert ist.','Prüfe, ob die Aktion erlaubt war und tatsächlich stattgefunden hat.','Prüfe weiter, wenn nur ein Versuch zu sehen ist. Bei einem erfolgreichen Verstoß wähle Alarm.']:
       ['Melde einen Trick oder eine verbotene Bitte. Ein unbekannter Verein allein ist noch kein Trick.',
        'Prüfe die echte Adresse und die Bitte im Text. Ist der Absender bestätigt?',
        'Frage beim Club nach, wenn eine Einladung noch nicht bestätigt ist.'];
@@ -232,7 +225,7 @@ function send(i){
 
 function archiveView(){
   const {log,id}=round;
-  const filters=level<2?['Team','Gast',level?'Roboter':'Licht']:[...new Set(log.rows.map(x=>x.split(' ')[0]))].sort();
+  const filters=level<2?['Team','Gast',level?'Roboter':'Licht'].filter(f=>log.rows.some(x=>x.includes(f))):[...new Set(log.rows.map(x=>x.split(' ')[0]))].sort();
   round.filters=filters;
   const special=level===3?(id===2?button('unique','Doppelte IDs bündeln','',pressed(false)):button('local','Uhr auf MEZ stellen','',pressed(false))):'';
   return `<b>◉ ARCHIV / AUFZEICHNUNG</b>
@@ -247,8 +240,14 @@ function archiveView(){
 }
 function scan(){
   const r=round;
-  const rows=r.log.rows.filter(x=>x.includes(r.filter));
-  r.visible=r.unique?[...new Set(rows)]:rows;
+  const rows=r.log.rows.filter(x=>!r.filter||(level<2?x.includes(r.filter):x.startsWith(r.filter+' ')));
+  const ids=new Set();
+  r.visible=r.unique?rows.filter(x=>{
+    const id=x.match(/\bID\d+\b/)?.[0];
+    if(!id)return true;
+    if(ids.has(id))return false;
+    ids.add(id);return true;
+  }):rows;
   r.position=Math.max(0,Math.min(r.position,r.visible.length-1));
   const line=r.visible[r.position];
   const screen=r.local?localTime(line):line;
@@ -297,7 +296,7 @@ main.addEventListener('input',e=>{
 function vaultView(){
   const {row,keys}=round;
   round.goal=row[0].startsWith('Bau')?3:1;
-  return `<b>🔑 SCHLÜSSELWERKSTATT</b><p>Stelle die Rechte für ${row[0]} ein. Wenn alles passt, teste den Schlüssel direkt.</p>
+  return `<b>🔑 SCHLÜSSELWERKSTATT</b><p>Stelle die Rechte für ${row[0]} ein. Wenn alles passt, teste den Schlüssel. Ändere so wenige Schalter wie möglich.</p>
     <div id="keypad" style="--cols:${keys.length}">
     <small>Recht</small>${['Direkt','Gruppe','Sperre'].slice(0,keys.length).map(x=>'<small>'+x+'</small>').join('')}
     ${rights().map((name,k)=>'<strong>'+name+'</strong>'+keys.map((mask,j)=>
@@ -328,6 +327,16 @@ function testKeys(){
     const bit=1<<k, correct=!((mask^r.goal)&bit);
     return '<div class="probe '+(correct?'pass':'miss')+'">'+(correct?'✓ ':'! ')+name+' · '+(mask&bit?'erlaubt':'gesperrt')+'</div>';
   }).join('');
+  if(mask===r.goal){
+    const original=rightsFor(level,r.id);
+    const bits=x=>x.toString(2).split('1').length-1;
+    const edits=r.keys.reduce((n,k,i)=>n+bits(k^original[i]),0);
+    if(edits>bits(effective(original)^r.goal)){
+      r.keys=original;
+      updateKeys();
+      return fail('Die Rechte stimmen, aber du hast mehr Schalter als nötig verändert. Zurück am Start. Ändere nur das betroffene Recht.');
+    }
+  }
   if(mask!==r.goal){
     const extra=mask&~r.goal;
     fail(extra?'Zu viel erlaubt. Entferne oder sperre '+statusText(extra)+'.':'Noch gesperrt: '+statusText(r.goal&~mask)+'. Prüfe auch die Sperren.');
@@ -349,7 +358,7 @@ function finale(){
   const masks=crew.map(x=>x==='Bau'?3:1);
   round={seq,links,events,crew,masks,opened:new Set(),marked:new Set(),codes:crew.map(()=>0)};
   const goal=[
-    'Prüfe jeden Paketlink mit der Lupe. Schiebe nur Post von fuchs.test oder seinen Unterseiten ins Baumhaus.',
+    'Prüfe jeden Paketlink mit der Lupe. Erlaube nur fuchs.test oder Namen, die auf .fuchs.test enden. Der Name endet vor dem ersten /. Hier geht es nur um das Linkziel.',
     'Spule durch alle Ereignisse. Markiere nur erfolgreiche Regelverstöße.',
     'Alle brauchen neue Schlüssel. Schalte für jede Rolle genau die erlaubten Rechte ein. Bau steht für Baumeister.'
   ][mission];
@@ -372,7 +381,8 @@ function finale(){
       for(const ev of ['pointerup','pointercancel','pointerleave'])b.addEventListener(ev,()=>clearTimeout(timer));
     });
   }else if(mission===1){
-    round.seq.sort((a,b)=>a-b);
+    const minutes=n=>{const [h,m]=events[n].slice(0,5).split(':').map(Number);return 60*(h+Number(events[n].includes('Z')))+m;};
+    round.seq.sort((a,b)=>minutes(a)-minutes(b));
     round.cursor=0;
     $('finalBoard').innerHTML='<div id="frame"></div><div class="row">'+button('back','◀ Zurück')+button('advance','Weiter ▶')+'</div><div id="flags"></div>';
     replay();
@@ -421,7 +431,7 @@ function finalAction(a,i,target){
   const bad=r.seq.filter(n=>mission===2?r.codes[n]!==r.masks[n]:
     r.marked.has(n)!==(mission===1?[1,3,5].includes(n):[0,3,5].includes(n)));
   if(bad.length){
-    bonus++;
+    bonus++;checkpoint();
     kit.sound.falsch();
     const j=r.seq.indexOf(bad[0])+1;
     return say(['Prüfe Paket '+j+'. Lies den Namen vor dem ersten Schrägstrich von rechts nach links.',
@@ -435,11 +445,12 @@ function finish(){
   kit.setState('end');
   kit.sound.gewonnen();
   const id=level*3+mission;
+  delete practice[id];
   best[id]=Math.max(best[id],correct);
-  kit.storage.saveProgress({level,best});
+  Object.assign(saved,{level,best});kit.storage.saveProgress(saved);
   const all=best.slice(level*3,level*3+3).every(n=>n>=0);
   show(`<div class="hero"><div><b>${levels[level]} / MISSION 0${mission+1}</b>
-  <h1>${all?'Pläne gerettet!':'Haus gebaut!'}</h1>
+  <h1>${all?'Training geschafft!':'Haus gebaut!'}</h1>
   <p>${correct} von 5 Fällen gleich richtig · Bestwert ${best[id]}/5</p></div><img src="fox.svg" alt="Pixel"></div>
   <div class="panel"><h2>${['Postfach geprüft','Archiv untersucht','Tresor gesichert'][mission]}</h2>
   ${['Prüfe das echte Ziel und die Bitte im Text. Ein Logo kann jeder kopieren. Im Archiv warten die Spuren der Besucher.',
@@ -452,11 +463,11 @@ function finish(){
 
 function askPixel(){
   const r=round;
-  const text=mission===0?[$('story').textContent,$('target').textContent,$('head').textContent,$('book').textContent].join(' '):
-    mission===1?$('event').textContent:r.row[0]+' '+$('effective').textContent;
-  const tip=mission===0?(!r.found.size?'Untersuche die Nachricht zuerst. Die Lupe zeigt nur das Ziel, ohne es zu öffnen.':'Prüfe meine Vermutung an der Clubregel.'):
-    mission===1?'Ich sehe nur das aktuelle Ereignis. Prüfe, ob es zum Auftrag passt.':'Ich sehe die aktiven Rechte. Der Schlüsseltest zeigt, ob die Rolle passt.';
-  $('advice').innerHTML='<p><img class="mini" src="fox.svg" alt="Pixel"> '+classify(text)+' '+tip+'</p>';
+  r.asks=(r.asks||0)+1;
+  const tip=mission===0?({book:'Vergleiche die Adresse mit dem Kontaktbuch. Frage den Club über einen bekannten Kontakt.',text:'Warnt jemand vor dem Teilen oder will er deinen Code?',header:'Welches Ergebnis zeigt DMARC?',both:'Prüfe Link, Mailkopf und die Bitte im Text einzeln.',link:'Die Lupe zeigt das Ziel. Lies den Namen bis zum ersten /.'})[r.mail[0]]:
+    mission===1?'Filtere nach '+r.log.who+'. Suche die Zeile mit der tatsächlichen Aktion. Ein gescheiterter Versuch allein belegt keinen Eintritt.':
+    'Vergleiche die angezeigten Rechte mit der Rolle. '+(level>=2?'Beachte auch Gruppenrechte und mögliche Sperren.':'Ändere nur das, was nicht zur Rolle passt.');
+  $('advice').textContent=r.asks===1?tip:r.row[4];
 }
 main.addEventListener('dragstart',e=>{
   if(!e.target.matches('.stamp')||kit.paused)return;
@@ -475,8 +486,10 @@ main.addEventListener('click',e=>{
   const target=e.target.closest('button');
   if(!target||target.disabled||kit.paused)return;
   const a=target.dataset.action;
+  if(!a)return;
+  if(a==='hub')return hub();
   const i=Number(a.slice(-1));
-  if(a==='menu')return menu();
+  if(a==='menu'){if(kit.state==='play'&&!solved)checkpoint();return menu();}
   if(a.startsWith('level')){level=i;return menu();}
   if(a.startsWith('start'))return start(i);
   if(a==='next'&&solved)return ++step===5?finale():next();
@@ -498,4 +511,5 @@ main.addEventListener('click',e=>{
   }else if(a==='try')testKeys();
   else if(a==='seal'&&round.tested)win('Schlüssel aktiviert');
 });
-menu();
+const hub=campaign({main,kit,save:saved,level:()=>level,setLevel:i=>{level=i;},training:menu,house,show});
+hub();

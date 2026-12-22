@@ -1,0 +1,43 @@
+.ops {--edge:#30536a;overflow-wrap:anywhere;padding:0 3px 22px}
+.ops .command{position:relative;isolation:isolate;border:1px solid var(--edge);background:radial-gradient(circle at 82% 55%,#17606c 0,transparent 35%),linear-gradient(128deg,#10283a,#0b1c2c);border-radius:24px;padding:clamp(15px,3vw,30px);overflow:hidden;margin-bottom:16px}
+.command:before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-radial-gradient(circle at 83% 52%,transparent 0 30px,#86ffe322 31px,transparent 32px 48px);mask-image:linear-gradient(90deg,transparent 28%,black)}
+.ops h1{font-size:clamp(26px,6.1vw,56px);margin:12px 0 18px}
+.ops h3{margin:8px 0;font-size:1.2em;line-height:1.2}
+.ops h2{margin-top:16px}
+.ops .grow{flex:1;min-width:120px}
+.ops progress{display:block;margin:10px 0}
+.ops .brief{overflow-wrap:anywhere}
+.ops .workspace>*{min-width:0}
+.ops .tools{margin-bottom:18px}
+#lab .ops .tools button,#lab .ops .compact{padding:9px;font-size:15px;min-height:44px}
+#lab .ops .compact{margin:7px 0}
+.stationlist,.nodes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:18px}
+#lab .station{position:relative;text-align:left;display:flex;align-items:center;gap:12px;min-height:84px}
+.station span{flex:1}
+.station small{display:block;font-weight:450;margin-top:3px}
+#lab .station.current{border-color:var(--gold);background:linear-gradient(120deg,#453825,#18283c);color:var(--gold)}
+#lab .station.done{background:#123a40;color:var(--mint)}
+#lab .station:disabled{opacity:.79;background:#102234}
+#lab .option{margin:5px 0;width:100%;display:flex;gap:9px;justify-content:space-between;text-align:left;align-items:center;font-size:.95em}
+.option strong{color:var(--gold);font:700 .9em monospace;text-align:right}
+.option[aria-pressed=true] strong{color:var(--mint)}
+#lab .ops .option[aria-pressed=true]:disabled{opacity:.85}
+.ops .coach{margin-top:12px}
+.ops .tutorial{font-size:.92em;color:#d0e6f4;border-top:1px solid var(--edge);padding-top:12px}
+#response:not(:empty),#help:not(:empty),#archive:not(:empty){margin:12px 0;padding:12px;color:var(--gold);border-radius:12px;background:#412e20;scroll-margin:88px 0 12px}
+#help:not(:empty),#archive:not(:empty){background:#133840;color:#ccfff1}
+.router{margin:8px auto 0;border-radius:12px;padding:10px;background:#16404b;color:var(--mint);text-align:center;font:700 14px monospace}
+.nodes{border-top:2px solid #50c8ba;padding:14px 0 0;margin-top:15px;gap:10px}
+#lab .nodes button{position:relative;text-align:center;margin:0}
+.nodes button:before{content:"";position:absolute;height:15px;left:50%;top:-16px;border-left:2px solid #50c8ba}
+#command{background:#071421;color:var(--mint);border:1px solid var(--mint);border-radius:10px;padding:10px;font:18px monospace;min-width:0;flex:2}
+.evidence,#output{white-space:pre-wrap;overflow-wrap:anywhere;font:500 16px/1.6 monospace;color:#d2fdf6}
+.cert{border:3px double var(--gold);padding:30px}
+@media(max-width:600px){.stationlist{grid-template-columns:1fr}#lab .ops .tools button{flex-basis:40%}.ops .command{display:block}.command img{position:absolute;top:3%;right:2%;width:24%}.command h1{font-size:clamp(22px,6.8vw,40px)}.command b{font-size:11px}.ops .station{padding:10px}.ops .tools{gap:5px}}
+@media(prefers-reduced-motion:no-preference){.command img{animation:hoverFox 4s ease-in-out infinite}.station.current{animation:beacon 2.6s ease-in-out infinite}.ops .trophy{animation:appear .38s ease-out}@keyframes hoverFox{50%{transform:translateY(-5px)}}@keyframes beacon{50%{box-shadow:0 0 14px #fbb05233}}}
+@media print{html.gt,html.gt body,#lab{position:static!important;height:auto!important;overflow:visible!important;background:white!important;color:#16324f!important}body>*:not(#lab),#lab header,#lab button{display:none!important}.cert,.cert *:not(svg *){color:#16324f!important;background:white!important}}
+.wire{display:block;position:relative;margin:7px 0 0;height:3px;border-radius:4px;background:linear-gradient(90deg,#d78361 48%,transparent 48% 54%,#415466 54%)}
+.wire:before{content:"";position:absolute;left:46%;top:-4px;width:3px;height:11px;background:#ffb380}
+[aria-pressed=true] .wire{background:#318e85}
+[aria-pressed=true] .wire:before{left:92%;background:#83ffe1;width:8px;height:8px;top:-3px;border-radius:3px;box-shadow:0 0 8px #67ffd2}
+@media(prefers-reduced-motion:no-preference){[aria-pressed=true] .wire:before{animation:deliver 1.8s linear infinite}@keyframes deliver{0%{left:0;opacity:0}20%,80%{opacity:1}100%{left:92%;opacity:0}}}

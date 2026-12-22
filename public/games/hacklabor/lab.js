@@ -44,13 +44,16 @@ export function records(level,id,row){
     '13:10 · Licht aus','15:30 · Kamera bereit','16:01 · Türsensor bereit'
   ] : ['S6 Team 09:00 READ OK','S2 Gast 10:30 READ DENY','S5 Team 14:02 READ OK','S9 Backup 15:10 READ OK','S6 Gast 16:00 READ DENY','S2 Team 17:00 READ OK'];
   const event=level===3&&id===2 ? fact.split(' ×')[0] : fact;
-  const before=level<2 ? who+' · Karte erkannt' : who+' · Sitzung gestartet';
-  const after=level<2 ? who+' · Türsensor bereit' : who+' · Sitzung beendet';
-  const earlier=(id===0||level===1&&id===3||level===3&&id===3);
-  const rows=[extra[0],before,...(earlier?[other,event]:[event,other]),...extra.slice(1,3+level),after];
-  if(level===3&&id===2) rows.splice(rows.indexOf(event)+1,0,event);
+  const rows=[...extra.slice(0,3+level),event,other];
+  if(level===3&&id===2) rows.push(event);
+  const minutes=line=>{
+    const t=localTime(line).match(/(\d{1,2})(?::(\d{2})| Uhr)/);
+    return t?Number(t[1])*60+Number(t[2]||0)+(line.includes('23:00Z')?1440:0):Infinity;
+  };
+  rows.sort((a,b)=>minutes(a)-minutes(b));
   return {who,rows,event};
 }
 export function localTime(line){
   return line.replace(/(\d\d):(\d\d)Z/g,(_,h,m)=>String((Number(h)+1)%24).padStart(2,'0')+':'+m+' MEZ'+(h==='23'?' (+1 Tag)':''));
 }
+

@@ -3,15 +3,15 @@ export const missions = [
   ['Köder im Postfach','Untersuche Nachrichten und sortiere die Post.','Link-Lupe',
    ['Melden','Behalten','Nachfragen'],
    ['Schau auf die echte Adresse. Unser Club heißt fuchs.test. Geheimzahlen bleiben privat.',
-    'Nur fuchs.test und seine Unterseiten sind bestätigt. Frage bei unbekannten Partnern über einen bekannten Kontakt nach.',
+    'Der Name vor dem / muss fuchs.test sein oder auf .fuchs.test enden. Frage bei unbekannten Partnern über einen bekannten Kontakt nach.',
     'Vertraut sind fuchs.test und seine Subdomains. Prüfe Zielhost und Inhalt getrennt. Ungeklärte externe Anfragen separat bestätigen.',
     'Richtlinie: interne Links nur unter fuchs.test. DMARC muss bei internen Absendern bestehen. Partner separat verifizieren. Keine Codes teilen.']],
   ['Spur im Archiv','Spule die Aufzeichnung zurück und sichere die Spur.','Logfilter',
    ['Alarm','Alles normal','Weiter prüfen'],
-   ['Das Archiv öffnet um 8 Uhr und schließt um 18 Uhr. Nur das Team darf hinein. Ein Versuch kann auch scheitern.',
-    'Teamzeiten 08–18 Uhr. Der Sicherungsroboter darf nachts lesen. Ein abgelehnter Versuch allein ist noch kein Einbruch.',
-    'Team 08–18 Uhr Ortszeit, Backup nur lesend. Prüfe Sitzung und Ergebnis. Ein einzelner Fehler bleibt ungeklärt.',
-    'Team 08–18 Uhr MEZ (UTC+1). Backup darf nur lesen. Widerruf gilt sofort. Dedupliziere nach ID. Unbestätigte Versuche untersuchen.']],
+   ['Das Archiv öffnet um 8 Uhr und schließt um 18 Uhr. Nur das Team darf hinein. Bleibt ein Gast draußen, prüfe weiter.',
+    'Teamzeiten 08–18 Uhr. Gäste dürfen nicht hinein. Der Sicherungsroboter darf nur lesen. Ein abgelehnter Versuch allein ist noch kein Einbruch.',
+    'Team 08–18 Uhr Ortszeit, Backup nur lesend. Prüfe Sitzung und Ergebnis. Gäste haben keinen Zutritt. Abgelehnte Anfragen weiter prüfen.',
+    'Gäste haben keinen Zutritt. Team 08–18 Uhr MEZ (UTC+1). Backup darf nur lesen. Widerruf gilt sofort. Dedupliziere nach ID. Unbestätigte Versuche untersuchen.']],
   ['Tresor sichern','Programmiere die Schlüssel und teste die Tür.','Rechtevergleich',
    ['Recht entfernen','So lassen','Recht ergänzen'],
    ['Gäste dürfen nur schauen. Baumeister dürfen auch malen. Niemand darf löschen.',
@@ -87,3 +87,4 @@ Bot E|E direkt D · geerbt RW · gesperrt WD|A direkt R · geerbt W|1|Effektiv b
 ];
 
 export const cases = (m,l) => data[m][l].split('\n').map(line => line.split('|'));
+
