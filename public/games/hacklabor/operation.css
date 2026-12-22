@@ -63,3 +63,7 @@
 .ops .row>button{min-width:0}
 #lab .ops .tools button{flex:1 1 124px}
 @media(max-width:540px){.ops .tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#lab .ops .tools button:first-child{grid-column:span 2}.meters{gap:5px;padding:9px}.ops .panel{min-width:0}.sketch svg{width:18px}}
+.timeline,.collection{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:9px 0 15px;font-size:.86em}
+.collection{grid-template-columns:repeat(8,minmax(0,1fr));text-align:center;font:700 14px monospace}
+.collection span{background:#102539;color:#aac0d7;border:1px solid #2a4964;border-radius:8px;padding:8px 0}
+.collection .lit{color:var(--gold);border-color:#e4b571;background:#453825}

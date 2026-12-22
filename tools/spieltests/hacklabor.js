@@ -4,8 +4,11 @@ import { effective, mailFor, records, rightsFor, localTime } from '../../public/
 import { build } from '../../public/games/hacklabor/operation.js';
 
 async function campaign(t,frame,level){
-  const op=a=>frame.locator('[data-op="'+a+'"]');
-  const hit=a=>op(a).click({timeout:5000});
+  const op=a=>frame.locator((a==='launch'?'.primary':'')+'[data-op="'+a+'"]');
+  const hit=async a=>{
+    try{await op(a).click({timeout:5000});}
+    catch(e){throw new Error('Station '+level+' / '+a+' · '+(await frame.locator('main').innerText()).slice(-230).replaceAll('\n',' ')+' · '+e.message);}
+  };
   await hit('level'+level);
   await hit('launch');
   const seed=await frame.evaluate(l=>JSON.parse(localStorage.getItem('hacklaborStand')).operation[l].run.seed,level);
@@ -50,9 +53,13 @@ export default async function (t) {
     await page.goto(t.url,{waitUntil:'load'});
     const frame=await t.frame(page);
     const btn=a=>frame.locator('[data-action="'+a+'"]');
-    const click=a=>btn(a).click({timeout:4500});
+    const click=async a=>{
+      try{await btn(a).click({timeout:4500});}
+      catch(e){throw new Error('Training '+level+' / '+a+' · '+(await frame.locator('main').innerText()).slice(-200).replaceAll('\n',' ')+' · '+e.message);}
+    };
     const value=id=>frame.locator('#'+id).textContent();
     await campaign(t,frame,level);
+    t.check('Spielstand an App übergeben '+level,page.states.some(row=>row.game_key==='hacklabor'&&row.data.operation?.[level]?.run?.version===3));
     await click('level'+level);
     for(let m=0;m<3;m++){
       await click('start'+m);

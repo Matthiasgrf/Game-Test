@@ -37,12 +37,12 @@ export function campaign({main,kit,save,level,setLevel,training,house,show}){
       </div><img src="fox.svg" alt="Pixel, dein Coach"></div>
       <div class="row"><b>EINSATZSTUFE</b>${voice()}</div>
       <div class="grid">${levels.map((x,i)=>btn('level'+i,x,'',pressed(i===level()))).join('')}</div>
-      <div class="row"><b>${history.meta.tag}</b>${!done&&!n&&r.selection===null?btn('mode',r.learn?'Lernmodus · ohne Wertung':'Challenge · mit XP','compact'):''}</div>
+      <div class="row"><b>${history.meta.tag}</b>${!done&&!n&&!r.step&&r.selection===null?btn('mode',r.learn?'Lernmodus · ohne Wertung':'Challenge · mit XP','compact'):''}</div>
       ${r.migrated?'<p>Neues Labor! Abgeschlossene Stationen und Punkte bleiben. Deine aktuelle Station beginnt mit einer neuen Akte. Lies die Beweise noch einmal.</p>':''}
       <div class="brief"><div class="row">${house(Math.floor(n*5/8))}<div class="grow"><b>${r.learn?'Lernmodus':rank(r.xp)+' · '+r.xp+' XP + '+(r.bonus||0)+' Bonus'}</b>
       <progress value="${n}" max="8" aria-label="Gelöste Missionen"></progress><small>${n}/8 Abzeichen · Rekord ${Math.max(p.record,r.xp)} XP</small></div></div>
       ${done?btn('certificate','✦ Urkunde ansehen','primary'):btn('launch',name(n)+' · '+(n||r.step||r.opened.length||r.selection?'Fortsetzen':'Fall starten')+' →','primary')}</div>
-      <h2>Einsatzkarte</h2><div class="stationlist">${stages.map(([label,title,badge],i)=>btn(i<n?'proof'+i:'launch',
+      <h2>Einsatzkarte</h2><small>Fallarchiv · ${(p.solved||0).toString(2).split('1').length-1}/8 Ursachen aufgeklärt</small><div class="collection">${Array.from({length:8},(_,i)=>'<span class="'+((p.solved||0)&(1<<i)?'lit':'')+'">'+((p.solved||0)&(1<<i)?'◆':pad(i+1))+'</span>').join('')}</div><div class="stationlist">${stages.map(([label,title,badge],i)=>btn(i<n?'proof'+i:'launch',
       '<b>'+pad(i+1)+'</b><span>'+label+'<small>'+(i<n?'✓ '+badge:title)+'</small></span>'+(i<n?'◆':i===n?'→':'○'),'station '+(i===n?'current':i<n?'done':''),i>n?'disabled':'')).join('')}</div>
       <div id="archive" role="status"></div>
       <div class="row">${btn('daily',p.daily?.seed===day()&&p.daily.done?'✓ Tagesfall gelöst':'◷ Tagesfall','',p.daily?.seed===day()&&p.daily.done?'disabled':'')}${btn('training','Freies Training · 60 Fälle')}</div>
@@ -52,7 +52,7 @@ export function campaign({main,kit,save,level,setLevel,training,house,show}){
   function launch(isDaily){
     daily=isDaily;
     const p=profile();
-    if(daily&&p.daily?.seed!==day())p.daily=fresh(day(),day()%7);
+    if(daily&&p.daily?.seed!==day()){p.daily=fresh(day(),day()%7);p.daily.learn=p.run.learn;}
     run=daily?p.daily:p.run;
     run.migrated=false;
     if(run.m>=8||run.done)return hub();
@@ -123,6 +123,15 @@ export function campaign({main,kit,save,level,setLevel,training,house,show}){
       else effect=chosen.includes(task.fix)?'Ursache bearbeitet. Prüfe nun die übrigen Maßnahmen.':'Die Ursache ist noch offen.';
     }
     el('gauges').innerHTML='<div class="meters">'+[['Schutz',security],['Verfügbar',availability],['Ermittelt',Math.floor(100*(run.m+run.step/chapter.steps.length)/8)]].map(([label,v])=>'<span>'+label+' '+v+' %<progress aria-label="'+label+'" value="'+v+'" max="100"></progress></span>').join('')+'</div>';
+    if(task.kind==='response'){
+      const state=[
+        [chosen.includes('Spuren sichern')&&!chosen.includes('Alle Beweise löschen'),'Spuren gesichert'],
+        [chosen.includes(task.repair)&&chosen.includes(task.fix),'Ursache geklärt'],
+        [!task.damage||chosen.includes('Plan zurückholen'),task.damage?'Plan zurückgeholt':'Original erhalten'],
+        [chosen.includes('Club informieren'),'Bericht']
+      ];
+      return '<div class="readout"><b>PROBELAUF</b><div class="timeline">'+state.map(([on,label])=>'<span>'+(on?'✓ ':'○ ')+label+'</span>').join('')+'</div>'+effect+'</div>';
+    }
     return effect?'<div class="readout" role="status">'+effect+'</div>':'';
   }
   function inspect(i){
@@ -184,7 +193,8 @@ export function campaign({main,kit,save,level,setLevel,training,house,show}){
     if(!run.learn)run.cost=Math.max(run.cost,run.hints===3?50:run.hints===2?15:0);
     const second=task.kind==='response'?'Löse das Problem an der Quelle. Sichere die Beweise vor der Wiederherstellung.':
       task.kind==='order'?'Beginne mit „'+labels[0]+'“.':
-      task.kind==='pick'?'Du kannst „'+task.choices.find(x=>!labels.includes(x))+'“ ausschließen.':
+      task.kind==='pick'&&task.choices.length>2?'Du kannst „'+task.choices.find(x=>!labels.includes(x))+'“ ausschließen.':
+      task.kind==='pick'?'Lies die Meldung noch einmal. Begründe deine Wahl mit der passenden Spur.':
       'Genau '+labels.length+' Felder müssen markiert sein.';
     hint=run.hints===1?task.hint:run.hints===2?second:'Beispiellösung · '+(labels.join(['order','response'].includes(task.kind)?' → ':' / ')||'Alles frei lassen');
     const button=main.querySelector('[data-op="hint"]');
@@ -211,7 +221,7 @@ export function campaign({main,kit,save,level,setLevel,training,house,show}){
         else{
           run.m++;
           const p=profile();
-          if(run.m===8){p.finished++;p.record=Math.max(p.record,run.xp);}
+          if(run.m===8){p.solved=(p.solved||0)|(1<<list.meta.path);p.finished++;p.record=Math.max(p.record,run.xp);}
         }
         run.step=run.fail=run.cost=0;
       }else run.step++;
@@ -232,9 +242,9 @@ export function campaign({main,kit,save,level,setLevel,training,house,show}){
       message=task.kind==='order'?'Die Reihenfolge stimmt ab Schritt '+(s.findIndex((v,i)=>task.goal[i]!==v)+1)+' noch nicht. Nimm die letzten Schritte zurück.':
         wrong!==undefined?'Prüfe „'+task.choices[wrong]+'“ noch einmal.':'Da fehlt noch etwas. '+task.hint;
       if(task.kind==='response')message=wrong!==undefined?'Passt „'+task.choices[wrong]+'“ zu den Beweisen? Nimm unpassende Schritte zurück.':
-        s.length<task.goal.length?'Noch nicht vollständig. Prüfe die Ursache, die Spuren und die Meldung.':'Sichere die Spuren vor der Wiederherstellung. Stoppe zuerst den fremden Vorgang, falls vorhanden. Melde den Abschluss zuletzt.';
-      if(run.m===3&&wrong!==undefined)message+=' Dieser Weg würde die Regel verletzen. Das Paket bleibt im Testnetz.';
-      if(run.m===4)message+=' Der Testschlüssel wurde nicht aktiviert.';
+        s.length<task.goal.length?'Noch nicht vollständig. Prüfe die Ursache, die Spuren und die Meldung.':s.at(-1)!==task.goal.at(-1)?'Informiere den Club über das Ergebnis erst zum Schluss.':task.attack&&s.indexOf(task.goal[1])>s.indexOf(task.goal[2])?'Stoppe den fremden Vorgang vor der weiteren Reparatur.':'Sichere die Spuren und behebe die Ursache vor dem Zurückspielen.';
+      if(run.m===3&&task.kind==='switch'&&wrong!==undefined)message+=' Dieser Weg würde die Regel verletzen. Das Paket bleibt im Testnetz.';
+      if(task.key)message+=' Der Testschlüssel wurde nicht aktiviert.';
       store();
     }
     el('response').textContent=message;el('response').scrollIntoView({block:'nearest'});
@@ -278,7 +288,7 @@ export function campaign({main,kit,save,level,setLevel,training,house,show}){
     if(a==='launch'||a==='daily')return launch(a==='daily');
     if(a==='certificate')return certificate();
     if(a==='print')return window.print();
-    if(a==='restart'){const old=profile().run;profile().run=fresh((random()&2147483640)+((old.seed+1)%8));profile().run.learn=old.learn;store();return launch(false);}
+    if(a==='restart'){const old=profile().run;profile().run=fresh((random()&2147483640)+((old.seed+1)%8));profile().run.learn=old.learn;store();return hub();}
     if(a.startsWith('proof')){
       el('archive').innerHTML='<div class="brief">'+build(profile().run.seed,level())[i].proof+'</div>';
       return el('archive').scrollIntoView({block:'nearest'});

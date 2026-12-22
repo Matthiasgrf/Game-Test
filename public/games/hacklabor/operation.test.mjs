@@ -100,7 +100,7 @@ test('Vier Kampagnen, Unterbrechen, Hinweise, Fehlversuch, Tagesfall und Urkunde
     }
     ui.click('home');assert.equal(run().m,8);ui.click('restart');assert.equal(run().m,0);
     assert.equal(ui.state().operation[l].record,790);
-    ui.click('home');
+    assert.ok(ui.html().includes('Einsatzkarte'));
   }
   assert.deepEqual(ui.state().best.slice(0,3),[4,3,5]);
   assert.ok(JSON.stringify(ui.state()).length<100000);

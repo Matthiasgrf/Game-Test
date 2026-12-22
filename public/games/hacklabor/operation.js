@@ -23,9 +23,9 @@ export function build(seed,level){
   const path=seed%8;
   const [subject,mail,trigger,events,role,conclusion,repair]=[
     ['Heute im Finale','Hol dein Trikot! Gib den Anmeldecode auf fuchs.test.los.test ein.','Code auf fremder Seite benutzt',['Anmeldung mit fremdem Code','Plan nach draußen kopiert','Plan verändert'],'Gast','Codefalle und unerlaubte Kopie','Zugang erneuern'],
-    ['Nachricht von Mira','Mein Konto verschickt Briefe, obwohl ich abgemeldet bin.','Mira widerspricht der Anmeldung',['Anmeldung als Mira','Plan verändert','Plan nach draußen kopiert'],'Zeichner','Fremde Anmeldung mit Miras Konto','Zugang erneuern'],
-    ['Besuch im Club','Ich kann den Plan ohne Anmeldung bearbeiten. Soll das so sein?','Öffentliche Freigabe gemeldet',['Offenen Link benutzt','Plan verändert','Link weitergegeben'],'Besucher','Bearbeitung über offenen Link','Öffentlichen Link schließen'],
-    ['Aufräumtag','Beim Aufräumen ist unsere Zeichnung verschwunden.','Löschung gemeldet',['Aufräumprogramm gestartet','Plandatei gelöscht','Plan beim Öffnen nicht gefunden'],'Aufräumbot','Versehentliche Löschung durch Aufräumbot','Aufräumbot stoppen'],
+    ['Nachricht von Mira','Mein Konto verschickt Briefe, obwohl ich abgemeldet bin.','Mira widerspricht der Anmeldung',['Von Mira nicht genehmigte Anmeldung','Plan verändert','Plan nach draußen kopiert'],'Zeichner','Fremde Anmeldung mit Miras Konto','Zugang erneuern'],
+    ['Besuch im Club','Ich kann den Plan ohne Anmeldung bearbeiten. Soll das so sein?','Öffentliche Freigabe gemeldet',['Offenen Link ohne Erlaubnis benutzt','Plan verändert','Link weitergegeben'],'Besucher','Bearbeitung über offenen Link','Öffentlichen Link schließen'],
+    ['Aufräumtag','Beim Aufräumen ist unsere Zeichnung verschwunden.','Löschung gemeldet',['Aufräumprogramm für alte Entwürfe gestartet','Aktuelle Plandatei versehentlich gelöscht','Plan beim Öffnen nicht gefunden'],'Aufräumbot','Versehentliche Löschung durch Aufräumbot','Aufräumbot stoppen'],
     ['Schwarzes Bild','Die Kamera zeigt nichts mehr. Der Rest läuft.','Kamera ohne Bild',['Batterie bei 1 %','Strom ausgefallen','Bild fehlt'],'Kamera','Leere Kamerabatterie','Batterie tauschen'],
     ['Spätschicht','Der Club hat heute eine Nachtkopie genehmigt.','Geplante Nachtkopie',['Freigegebene Sicherung gestartet','Kopie im Clubtresor gespeichert','Prüfung erfolgreich'],'Sicherung','Genehmigte Sicherung ohne Angriff','Freigabe bestätigen'],
     ['Probe im Labor','Unser Lesebot hat gerade einen Strich auf den Plan gemalt!','Lesebot schreibt',['Lesebot gestartet','Plan verändert','Test beendet'],'Lesebot','Schreibrecht für den Lesebot zu weit gefasst','Bot neu starten'],
@@ -48,8 +48,9 @@ export function build(seed,level){
   const id=device+' '+device[0]+ip;
   const tag='Fall '+titles[path];
   const target=path===0?['Turnierliste','Dein Trikot','Teamfoto','Preis für dich'][rand(4)]:subject;
+  const fake=['fuchs.test.los.test','foto-fuchs.test','fuchs.test.foto.test/club','verein.test/fuchs.test'][rand(4)];
   const mails=[
-    [target,mail],
+    [target,mail.replace('fuchs.test.los.test',fake)],
     ['Preisverleihung','Die Fotos sind auf foto.fuchs.test/club. Du brauchst keinen Code.'],
     ['Clubtipp','Gib deinen Anmeldecode niemals weiter.'],
     ['Neues Training','Der Plan steht auf fuchs.test/sport.'],
@@ -61,7 +62,7 @@ export function build(seed,level){
   ][path];
   stage('23:47 Uhr · '+tag+'. '+intro+' Finde heraus, was wirklich passiert ist.',trigger+' · Spur '+token+'.');
   pick('Welcher Brief passt zur Meldung?',path===0?'Nur fuchs.test und Namen mit der Endung .fuchs.test gehören zum Club. Achte auch auf die Bitte um einen Code.':'Lies die Briefe. Eine Behauptung ist erst ein Hinweis. Später prüfst du sie im digitalen Tagebuch.',
-    mails.map(m=>m[0]),target,path===0?'Wo sollst du ein Geheimnis eingeben?':'Vergleiche den Inhalt mit der Meldung oben.',path===0?'Die Adresse endet auf los.test. Codes bleiben geheim.':'Die Briefnummer verbindet die Meldung mit einem Gerät.',
+    mails.map(m=>m[0]),target,path===0?'Wo sollst du ein Geheimnis eingeben?':'Vergleiche den Inhalt mit der Meldung oben.',path===0?'Der Name '+fake.split('/')[0]+' gehört nicht zum Club. Codes bleiben geheim.':'Die Briefnummer verbindet die Meldung mit einem Gerät.',
     {inspect:Object.fromEntries(mails.map(([n,s],i)=>[n,s+'\nSpur '+(i?'Wald'+(ip+i):token)]))});
   if(level>0){
     const host=['foto.fuchs.test','fuchs.test.foto.test','post-fuchs.test','club.fuchs.test'][rand(4)];
@@ -71,9 +72,11 @@ export function build(seed,level){
   }
   if(pro)pick('Was belegt der Prüfbericht einer zweiten Mail?','From fuchs.test · SPF pass für post.test · DKIM none · DMARC fail. Der Club verlangt DMARC pass.',
     ['Clubprüfung gescheitert','Absender bestätigt','Diebstahl bewiesen'],'Clubprüfung gescheitert','Welche Domain hat SPF bestanden?','Der SPF-Erfolg für post.test bestätigt die sichtbare Clubdomain hier nicht.');
-  const devices=[id,...mix(['Kamera','Sicherung',...names].filter(x=>x!==device)).slice(0,2+level).map((x,i)=>x+' '+x[0]+(ip+i+1))];
+  const rest=mix(['Sicherung',...names].filter(x=>x!==device));
+  if(device!=='Kamera')rest.unshift('Kamera');
+  const devices=[id,...rest.slice(0,2+level).map((x,i)=>x+' '+x[0]+(ip+i+1))];
   const info=Object.fromEntries(devices.map((x,i)=>[x,'Spur '+(i?'Wald'+(ip+i):token)+' · '+(i?'S0'+(10+i):session)+(tech?' · 192.0.2.'+(ip+i):'')]));
-  stage('Eine Spur führt von der Meldung zum Gerät. Tippe die Geräte am Verteiler an.',id+' · Spur '+token+' · Vorgang '+session+'.');
+  stage('Der Club hat den Brief mit der Spur des betroffenen Geräts verknüpft. Tippe die Geräte am Verteiler an.',id+' · Spur '+token+' · Vorgang '+session+'.');
   pick('Welches Gerät trägt '+token+'?', 'Vergleiche die ganze Spur. Im Netz kannst du Verbindungen probeweise trennen und wieder anschalten.',devices,id,
     'Suche die gleiche Kombination aus Wort und Zahl.','Eine Spur ordnet ein Gerät zu. Sie verrät nicht sicher, wer es benutzt hat.',{map:true,inspect:info});
   if(tech)pick('Welcher Vorgang gehört zu 192.0.2.'+ip+'?', 'Vergleiche die letzte Zahl. Nutze das Terminal oder öffne die Einträge.',
@@ -129,11 +132,16 @@ export function build(seed,level){
     ['Der neue Filter macht jede frühere Übertragung rückgängig.',false],
     ['Die Meldung trägt die Spur '+token+'.',true]
   ].slice(0,3+level);
-  stage('Eine KI hat die Spuren ausgewertet. Sie kann sich irren. Prüfe die Aussagen im Beweisordner.',conclusion+'. Die Identität einer Person ist damit nicht bewiesen.');
+  stage('Eine KI hat die Spuren ausgewertet. Sie kann sich irren. Prüfe die Aussagen im Beweisordner.','KI-Aussagen geprüft. Die Identität einer Person ist durch ein Gerät allein nicht bewiesen.');
   puzzle('switch','Welche Aussagen stimmen?','Schalte nur Aussagen ein, für die du Beweise hast.',claims.map(c=>c[0]),claims.filter(c=>c[1]).map(c=>c[0]),
     'Vergleiche Tagebuch und Zeichnung. Ein Gerät ist keine Person.','Gut geprüft. Eine Vermutung bleibt eine Vermutung.',{on:'Belegt',off:'Nicht belegt'});
-  const falseClaim=damage?'Alle Bauteile sind unverändert.':'Im Archiv fehlt mindestens ein Teil.';
-  pick('Widerlege die KI: „'+falseClaim+'“','Welche Quelle zeigt den direkten Vergleich?',['Postfach','Planvergleich','Netzkarte'],'Planvergleich','Wo stehen beide Zeichnungen nebeneinander?','Die zwei Fassungen lassen sich direkt vergleichen.',{bonus:25});
+  const [falseClaim,source,why]=[
+    [damage?'Alle Bauteile sind unverändert.':'Im Archiv fehlt mindestens ein Teil.','Planvergleich','Dort sind Vorlage und Archiv direkt verglichen.'],
+    ['Der Vorgang gehört zu Gerät X99.','Netzkarte','Die Gerätespur zeigt auf '+id+'.'],
+    ['Der erste Eintrag lautet „'+events[2]+'“.','Zeitleiste','Der erste Eintrag lautet „'+events[0]+'“.'],
+    ['Die Meldung trägt die Spur Nebel00.','Postfach','Im Brief steht '+token+'.']
+  ][rand(4)];
+  pick('Widerlege die KI: „'+falseClaim+'“','Welche Quelle widerlegt diese Behauptung direkt?',['Postfach','Planvergleich','Netzkarte','Zeitleiste'],source,'Lies die ursprüngliche Spur im Beweisordner nach.',why,{bonus:25});
   const reason=path===5?'Geplante Arbeit':path===7?'Fehlalarm der KI':camera?'Technischer Ausfall':attack?'Unbefugter Zugriff':'Fehler im Club';
   stage('Leite den Einsatz. Nutze deine Beweise und halte den Club arbeitsfähig.',conclusion+'. '+(sent?'Die versandte Kopie ist gemeldet. ':'')+(damage?'Der geprüfte Plan ist zurück.':camera?'Die Kamera läuft wieder.':'Der Originalplan blieb erhalten.'));
   pick('Was ist passiert?','Prüfe vor allem die Zeitleiste und den Planvergleich.', ['Geplante Arbeit','Fehlalarm der KI','Technischer Ausfall','Unbefugter Zugriff','Fehler im Club'],reason,'Unterscheide einen erfolgreichen Zugriff von einem Versuch.',conclusion+'.');
@@ -187,7 +195,7 @@ export function readProgress(raw){
   }
   for(let l=0;l<4;l++){
     const p=raw?.operation?.[l],run=resume(p?.run,l,false);
-    if(run)data.operation[l]={run,record:int(p.record,800)?p.record:0,finished:int(p.finished)?p.finished:0,daily:resume(p.daily,l,true)};
+    if(run)data.operation[l]={run,solved:int(p.solved,255)?p.solved:0,record:int(p.record,800)?p.record:0,finished:int(p.finished)?p.finished:0,daily:resume(p.daily,l,true)};
   }
   for(let i=0;i<12;i++){
     const r=raw?.practice?.[i];
