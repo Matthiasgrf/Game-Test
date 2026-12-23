@@ -58,7 +58,7 @@ function mount(state){
     assert.ok(view.includes('data-op="'+op+'"'),op+' fehlt');
     handlers.click({target:{closest:()=>({dataset:{op}})}});
   }
-  return {click,state:()=>saved,html:()=>html};
+  return {click,state:()=>saved,html:()=>html,element:main.querySelector};
 }
 
 test('Vier Kampagnen, Unterbrechen, Hinweise, Fehlversuch, Tagesfall und Urkunde',()=>{
@@ -69,7 +69,7 @@ test('Vier Kampagnen, Unterbrechen, Hinweise, Fehlversuch, Tagesfall und Urkunde
     const run=()=>ui.state().operation[l].run;
     const stages=build(run().seed,l);
     function solve(task){
-      if(task.inspect)task.choices.forEach((_,i)=>ui.click('open'+i));
+      if(task.inspect)task.choices.forEach((_,i)=>{if(!run().opened.includes(i))ui.click('open'+i);});
       for(const x of task.initial||[])if(!task.goal.includes(task.choices.indexOf(x)))ui.click('choose'+task.choices.indexOf(x));
       for(const i of task.goal)if(!task.initial?.includes(task.choices[i]))ui.click('choose'+i);
       ui.click('check');
@@ -78,7 +78,7 @@ test('Vier Kampagnen, Unterbrechen, Hinweise, Fehlversuch, Tagesfall und Urkunde
     ui=mount(readProgress(ui.state()));ui.click('launch');
     assert.deepEqual(run().opened,[0]);assert.equal(run().hints,1);
     const first=stages[0].steps[0];
-    first.choices.forEach((_,i)=>ui.click('open'+i));
+    first.choices.forEach((_,i)=>{if(i!==0)ui.click('open'+i);});
     ui.click('choose'+((first.goal[0]+1)%first.choices.length));ui.click('check');
     assert.equal(run().fail,1);
     for(let i=0;i<8;i++){
@@ -142,4 +142,28 @@ test('Acht Ursachen, zwei Richtungen und unveränderte Zeichnungen',()=>{
     for(const [a,b] of Object.values(c[5].steps[0].values))delta.add(Math.sign(b-a));
   }
   assert.equal(causes.size,8);assert.equal(delta.size,3);
+});
+
+test('Alle acht Suchaufträge führen vom Öffnen zur Wahl direkt am Brief',()=>{
+  const questions=new Set();
+  for(let seed=0;seed<8;seed++){
+    const ui=mount({level:0,operation:{0:{run:{seed,m:0,step:0,opened:[],selection:null,hints:0,cut:[]}}}});
+    const q=build(seed,0)[0].steps[0];
+    questions.add(q.search);
+    ui.click('launch');
+    assert.ok(ui.html().includes(q.search));
+    assert.match(ui.element('#action').textContent,/Öffne alle 2 Briefe/);
+    ui.click('open1');
+    assert.match(ui.element('#action').textContent,/noch 1 Brief\./);
+    assert.ok(ui.element('#board').innerHTML.includes(q.inspect[q.choices[1]]));
+    assert.doesNotMatch(ui.element('#board').innerHTML,/data-op="choose/);
+    ui.click('open0');
+    assert.match(ui.element('#action').textContent,/Auswählen/);
+    assert.equal(ui.element('[data-op="check"]').disabled,true);
+    ui.click('choose'+q.goal[0]);
+    assert.equal(ui.element('[data-op="check"]').disabled,false);
+    ui.click('check');
+    assert.equal(ui.state().operation[0].run.m,1);
+  }
+  assert.equal(questions.size,8);
 });
