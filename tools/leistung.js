@@ -52,22 +52,19 @@ function messen() {
     get() { return three; },
     set(v) {
       three = v;
-      let Wrapped;
-      Object.defineProperty(v, 'WebGLRenderer', {
-        configurable: true, enumerable: true,
-        get() { return Wrapped; },
-        set(Orig) {
-          Wrapped = function (...args) {
-            const r = new Orig(...args);
-            const render = r.render;
-            r.render = function (...ra) {
-              const out = render.apply(this, ra);
-              m.renders++; m.triangles += r.info.render.triangles; m.calls += r.info.render.calls;
-              return out;
-            };
-            return r;
+      // Das r188-Bundle weist THREE erst nach dem Aufbau aller Exporte zu.
+      // Den fertigen Konstruktor samt Prototyp und statischen Eigenschaften erhalten.
+      if (typeof v?.WebGLRenderer !== 'function') return;
+      v.WebGLRenderer = new Proxy(v.WebGLRenderer, {
+        construct(target, args, newTarget) {
+          const r = Reflect.construct(target, args, newTarget);
+          const render = r.render;
+          r.render = function (...ra) {
+            const out = render.apply(this, ra);
+            m.renders++; m.triangles += r.info.render.triangles; m.calls += r.info.render.calls;
+            return out;
           };
-          Wrapped.prototype = Orig.prototype;
+          return r;
         },
       });
     },
