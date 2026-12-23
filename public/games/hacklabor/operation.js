@@ -28,8 +28,8 @@ export function build(seed,level){
     ['Aufräumtag','Beim Aufräumen ist unsere Zeichnung verschwunden.','Löschung gemeldet',['Aufräumprogramm für alte Entwürfe gestartet','Aktuelle Plandatei versehentlich gelöscht','Plan beim Öffnen nicht gefunden'],'Aufräumbot','Versehentliche Löschung durch Aufräumbot','Aufräumbot stoppen'],
     ['Schwarzes Bild','Die Kamera zeigt nichts mehr. Der Rest läuft.','Kamera ohne Bild',['Batterie bei 1 %','Strom ausgefallen','Bild fehlt'],'Kamera','Leere Kamerabatterie','Batterie tauschen'],
     ['Spätschicht','Der Club hat heute eine Nachtkopie genehmigt.','Geplante Nachtkopie',['Freigegebene Sicherung gestartet','Kopie im Clubtresor gespeichert','Prüfung erfolgreich'],'Sicherung','Genehmigte Sicherung ohne Angriff','Freigabe bestätigen'],
-    ['Probe im Labor','Unser Lesebot hat gerade einen Strich auf den Plan gemalt!','Lesebot schreibt',['Lesebot gestartet','Plan verändert','Test beendet'],'Lesebot','Schreibrecht für den Lesebot zu weit gefasst','Bot neu starten'],
-    ['Warnung der KI','Laut KI hat jemand den Plan gestohlen. Prüfe bitte das digitale Tagebuch.','KI meldet Datendiebstahl',['Falscher Code','Anmeldung abgelehnt','Versand blockiert'],'Gast','KI-Fehlalarm nach blockiertem Versuch','KI-Meldung korrigieren']
+    ['Probe im Labor','Unser Roboter, der Lesebot, hat gerade einen Strich auf den Plan gemalt!','Lesebot schreibt',['Lesebot gestartet','Plan verändert','Test beendet'],'Lesebot','Schreibrecht für den Lesebot zu weit gefasst','Bot neu starten'],
+    ['Warnung der KI','Laut KI (einem Computerprogramm) hat jemand den Plan gestohlen. Prüfe bitte das digitale Tagebuch.','KI meldet Datendiebstahl',['Falscher Code','Anmeldung abgelehnt','Versand blockiert'],'Gast','KI-Fehlalarm nach blockiertem Versuch','KI-Meldung korrigieren']
   ][path];
   const attack=path<3, damage=attack||path===3||path===6, sent=path<2, camera=path===4;
   const titles=['Wolkentor','Doppelspur','Glastür','Leeres Blatt','Nachtlicht','Mondpost','Tintentropfen','Echo'];
@@ -61,9 +61,19 @@ export function build(seed,level){
     'Ein Gerät liefert kein Bild.', 'Eine Kopie lief spät in der Nacht.', 'Ein Roboter hat etwas gezeichnet.', 'Ein Computerprogramm meldet einen Diebstahl.'
   ][path];
   stage('23:47 Uhr · '+tag+'. '+intro+' Finde heraus, was wirklich passiert ist.',trigger+' · Spur '+token+'.');
-  pick('Welcher Brief passt zur Meldung?',path===0?'Nur fuchs.test und Namen mit der Endung .fuchs.test gehören zum Club. Achte auch auf die Bitte um einen Code.':'Lies die Briefe. Eine Behauptung ist erst ein Hinweis. Später prüfst du sie im digitalen Tagebuch.',
-    mails.map(m=>m[0]),target,path===0?'Wo sollst du ein Geheimnis eingeben?':'Vergleiche den Inhalt mit der Meldung oben.',path===0?'Der Name '+fake.split('/')[0]+' gehört nicht zum Club. Codes bleiben geheim.':'Die Briefnummer verbindet die Meldung mit einem Gerät.',
-    {inspect:Object.fromEntries(mails.map(([n,s],i)=>[n,s+'\nSpur '+(i?'Wald'+(ip+i):token)]))});
+  const search=[
+    'In welchem Brief sollst du deinen geheimen Code eingeben?',
+    'In welchem Brief steht, dass Miras Konto ohne sie Briefe verschickt?',
+    'In welchem Brief steht, dass man ohne Anmeldung zeichnen kann?',
+    'In welchem Brief geht es um eine verschwundene Zeichnung?',
+    'In welchem Brief geht es um eine Kamera ohne Bild?',
+    'In welchem Brief erlaubt der Club eine Kopie in der Nacht?',
+    'In welchem Brief malt ein Roboter auf den Plan?',
+    'In welchem Brief warnt ein Computerprogramm vor einem Diebstahl?'
+  ][path];
+  pick('Finde den passenden Brief.',level&&path===0?'Zum Club gehören nur fuchs.test und Namen, die auf .fuchs.test enden. Lies bis zum ersten /.':'',
+    mails.map(m=>m[0]),target,path===0?'Wo sollst du ein Geheimnis eingeben?':'Lies den Satz über der Spur. '+search,path===0?'Der Name '+fake.split('/')[0]+' gehört nicht zum Club. Codes bleiben geheim.':'Unten im Brief steht eine Spur aus einem Wort und einer Zahl. Suche sie gleich auf einem Gerät wieder.',
+    {search,objects:'Briefe',look:'Lies den Text unter dem Titel.',inspect:Object.fromEntries(mails.map(([n,s],i)=>[n,s+'\nSpur '+(i?'Wald'+(ip+i):token)]))});
   if(level>0){
     const host=['foto.fuchs.test','fuchs.test.foto.test','post-fuchs.test','club.fuchs.test'][rand(4)];
     const good=host.endsWith('.fuchs.test');
@@ -77,23 +87,23 @@ export function build(seed,level){
   const devices=[id,...rest.slice(0,2+level).map((x,i)=>x+' '+x[0]+(ip+i+1))];
   const info=Object.fromEntries(devices.map((x,i)=>[x,'Spur '+(i?'Wald'+(ip+i):token)+' · '+(i?'S0'+(10+i):session)+(tech?' · 192.0.2.'+(ip+i):'')]));
   stage('Der Club hat den Brief mit der Spur des betroffenen Geräts verknüpft. Tippe die Geräte am Verteiler an.',id+' · Spur '+token+' · Vorgang '+session+'.');
-  pick('Welches Gerät trägt '+token+'?', 'Vergleiche die ganze Spur. Im Netz kannst du Verbindungen probeweise trennen und wieder anschalten.',devices,id,
-    'Suche die gleiche Kombination aus Wort und Zahl.','Eine Spur ordnet ein Gerät zu. Sie verrät nicht sicher, wer es benutzt hat.',{map:true,inspect:info});
+  pick('Welches Gerät trägt '+token+'?', 'Suche hinter „Spur“ genau das Wort und die Zahl aus dem Brief.',devices,id,
+    'Suche die gleiche Kombination aus Wort und Zahl.','Eine Spur ordnet ein Gerät zu. Sie verrät nicht sicher, wer es benutzt hat.',{map:true,objects:'Geräte',look:'Vergleiche die Spuren mit '+token+'.',inspect:info});
   if(tech)pick('Welcher Vorgang gehört zu 192.0.2.'+ip+'?', 'Vergleiche die letzte Zahl. Nutze das Terminal oder öffne die Einträge.',
     [session,'S011','S012'],session,'Vergleiche die Nummer mit dem Netzplan.','Die Adresse verbindet in diesem Labor das Gerät mit dem Vorgang.',
-    {inspect:{[session]:'192.0.2.'+ip,S011:'192.0.2.'+(ip+1),S012:'192.0.2.'+(ip+2)}});
+    {objects:'Vorgänge',look:'Vergleiche die Adressen.',inspect:{[session]:'192.0.2.'+ip,S011:'192.0.2.'+(ip+1),S012:'192.0.2.'+(ip+2)}});
   const entries=events.map((e,i)=>session+' · '+time(i,pro&&i===1)+' · '+e);
   const logs=[...entries];
   if(level)logs.push('S011 · '+time(1)+' · Licht an');
   if(tech)logs.push('S012 · '+time(2)+' · Fenster zu');
   stage('Das digitale Tagebuch nennt Uhrzeiten und Vorgänge. Rekonstruiere '+session+'.',events.map((e,i)=>time(i)+' '+e).join(' → ')+'.');
-  puzzle('order','Was geschah zuerst?',(pro?'Z ist UTC. Addiere eine Stunde für MEZ. ':'')+'Wähle die drei Zeilen von '+session+' von früh nach spät.',logs,entries,'Prüfe erst den Vorgang, dann die Uhrzeit.','Erst die Reihenfolge macht den Ablauf sichtbar.');
+  puzzle('order','Was geschah zuerst?',(pro?'Z ist UTC. Addiere eine Stunde für MEZ. ':'')+'Suche '+session+'. Lies die Uhrzeit in der Mitte. Beginne mit der frühesten Zeit.',logs,entries,'Die kleinste Uhrzeit von '+session+' kommt zuerst.','Erst die Reihenfolge macht den Ablauf sichtbar.');
   if(pro)pick('Wie viele erfolgreiche Prüfungen gab es?',session+' · ID7 TEST OK / ID7 TEST OK / ID9 TEST DENY. Dieselbe ID ist dasselbe Ereignis.',
     ['1','2','3'],'1','Zähle verschiedene IDs mit OK.','Eine doppelte Meldung ist kein zweiter Erfolg.');
   const allow=['Bauplatz → Plan lesen','Sicherung → Plan lesen',...(level?['Kamera → Bild senden']:[])];
   const flow=[...allow,'Gast → Plan ändern','Plan → Fremdnetz senden',...(tech?['Sicherung → Plan löschen']:[])];
   stage('Im Testnetz prüfst du die Tore. Ein grüner Weg lässt Daten durch. Die Regeln gelten für diese Übung.', 'Der Plan bleibt im Club. Bauplatz und Sicherung können ihn lesen.');
-  puzzle('switch','Welche Wege dürfen offen sein?', 'Nur Bauplatz und Sicherung dürfen lesen.'+(level?' Die Kamera darf ihr Bild senden.':'')+' Sperre alle anderen Wege.',flow,allow,
+  puzzle('switch','Welche Wege dürfen offen sein?', 'Stelle beide Wege mit „Plan lesen“ auf „Offen“.'+(level?' Öffne auch „Kamera → Bild senden“.':'')+' Alle anderen Wege sollen „Gesperrt“ zeigen.',flow,allow,
     'Alle Wege zu schließen legt die Arbeit lahm.','Die nötigen Wege sind offen. Eine neue Sperre holt eine bereits versandte Kopie nicht zurück.',{on:'Offen',off:'Gesperrt',initial:mix(flow).slice(0,2)});
   if(tech){
     const rules=['Sperre Gast → Plan','Erlaube Club → Plan','Sperre alle übrigen'];
@@ -106,7 +116,7 @@ export function build(seed,level){
   const desired=rights.filter((_,k)=>mask&(1<<k));
   const policy=role+' darf '+(mask===3?'lesen und ändern':mask?'nur lesen':'gar nichts am Plan tun')+'.';
   stage('Teste einen Übungsschlüssel für die Rolle „'+role+'“. Ein passender Schlüssel darf bleiben.',policy+' Vorher war erlaubt: '+(rights.filter((_,k)=>before&(1<<k)).join(', ')||'nichts')+'.');
-  if(!tech)puzzle('switch','Was darf '+role+' am Plan tun?',policy+' Teste den Schlüssel auch dann, wenn er schon passt.',rights,desired,'Lesen heißt anschauen. Ändern heißt ummalen.','Der Schlüssel passt zur Aufgabe.',{initial:rights.filter((_,k)=>before&(1<<k)),on:'Erlaubt',off:'Gesperrt',key:true});
+  if(!tech)puzzle('switch','Was darf '+role+' am Plan tun?',policy+' Prüfe rechts „Erlaubt“ und „Gesperrt“. Passt schon alles? Dann teste sofort.',rights,desired,'Lesen heißt anschauen. Ändern heißt ummalen.','Der Schlüssel passt zur Aufgabe.',{initial:rights.filter((_,k)=>before&(1<<k)),on:'Erlaubt',off:'Gesperrt',key:true});
   else{
     const switches=['Direkt · Lesen','Direkt · Ändern','Direkt · Löschen','Sperre · Lesen','Sperre · Ändern','Sperre · Löschen'];
     const inherited=before|(pro?4:0);
@@ -120,7 +130,7 @@ export function build(seed,level){
   const values=Object.fromEntries(parts.map(p=>{const n=2+rand(3);return [p,[n,path===3?0:n+(changed.includes(p)?(rand(2)?1:-1):0)]];}));
   const seal='P'+(100+rand(899));
   stage('Vergleiche die Zeichnung der Werkstatt mit dem Archiv.'+(path===3?' Die leere Seite steht für eine gelöschte Datei.':''), (changed.length?'Abweichung bei '+changed.join(', '):'Beide Zeichnungen stimmen überein')+'. Geprüftes Siegel '+seal+'.');
-  puzzle('diff','Welche Bauteile weichen ab?','Links siehst du die Vorlage, rechts das Archiv. Bei Gleichstand lass alles frei.',parts,changed,
+  puzzle('diff','Wo hat sich die Anzahl geändert?','Vergleiche in jeder Reihe die Zahlen unter den Bildern. Links ist der alte Plan, rechts der heutige.',parts,changed,
     'Zähle die Teile auf beiden Seiten.','Ein Unterschied allein erklärt noch nicht, wer ihn verursacht hat.',{values});
   if(tech)pick('Welche Quelle eignet sich zum unabhängigen Vergleich?','Das Archiv steht unter Verdacht. Die Werkstatt bewahrt eine getrennte Prüfliste auf.',
     ['Prüfliste der Werkstatt','Name der Datei','Notiz im Archiv'],'Prüfliste der Werkstatt','Welche Quelle ist vom Archiv getrennt?','Gleiche Dateinamen belegen keinen gleichen Inhalt.');
@@ -133,7 +143,7 @@ export function build(seed,level){
     ['Die Meldung trägt die Spur '+token+'.',true]
   ].slice(0,3+level);
   stage('Eine KI hat die Spuren ausgewertet. Sie kann sich irren. Prüfe die Aussagen im Beweisordner.','KI-Aussagen geprüft. Die Identität einer Person ist durch ein Gerät allein nicht bewiesen.');
-  puzzle('switch','Welche Aussagen stimmen?','Schalte nur Aussagen ein, für die du Beweise hast.',claims.map(c=>c[0]),claims.filter(c=>c[1]).map(c=>c[0]),
+  puzzle('switch','Welche Aussagen stimmen?','Lies oben die Beweise. Stelle passende Sätze auf „Belegt“. Ein Gerät verrät dir nicht, wer es benutzt hat.',claims.map(c=>c[0]),claims.filter(c=>c[1]).map(c=>c[0]),
     'Vergleiche Tagebuch und Zeichnung. Ein Gerät ist keine Person.','Gut geprüft. Eine Vermutung bleibt eine Vermutung.',{on:'Belegt',off:'Nicht belegt'});
   const [falseClaim,source,why]=[
     [damage?'Alle Bauteile sind unverändert.':'Im Archiv fehlt mindestens ein Teil.','Planvergleich','Dort sind Vorlage und Archiv direkt verglichen.'],
@@ -141,21 +151,21 @@ export function build(seed,level){
     ['Der erste Eintrag lautet „'+events[2]+'“.','Zeitleiste','Der erste Eintrag lautet „'+events[0]+'“.'],
     ['Die Meldung trägt die Spur Nebel00.','Postfach','Im Brief steht '+token+'.']
   ][rand(4)];
-  pick('Widerlege die KI: „'+falseClaim+'“','Welche Quelle widerlegt diese Behauptung direkt?',['Postfach','Planvergleich','Netzkarte','Zeitleiste'],source,'Lies die ursprüngliche Spur im Beweisordner nach.',why,{bonus:25});
+  pick('Die KI sagt: „'+falseClaim+'“','Die KI hat sich geirrt. In welchem der vier Beweise oben siehst du den Fehler?',['Postfach','Planvergleich','Netzkarte','Zeitleiste'],source,'Lies die ursprüngliche Spur im Beweisordner nach.',why,{bonus:25});
   const reason=path===5?'Geplante Arbeit':path===7?'Fehlalarm der KI':camera?'Technischer Ausfall':attack?'Unbefugter Zugriff':'Fehler im Club';
   stage('Leite den Einsatz. Nutze deine Beweise und halte den Club arbeitsfähig.',conclusion+'. '+(sent?'Die versandte Kopie ist gemeldet. ':'')+(damage?'Der geprüfte Plan ist zurück.':camera?'Die Kamera läuft wieder.':'Der Originalplan blieb erhalten.'));
-  pick('Was ist passiert?','Prüfe vor allem die Zeitleiste und den Planvergleich.', ['Geplante Arbeit','Fehlalarm der KI','Technischer Ausfall','Unbefugter Zugriff','Fehler im Club'],reason,'Unterscheide einen erfolgreichen Zugriff von einem Versuch.',conclusion+'.');
+  pick('Was ist passiert?','Lies oben die drei Ereignisse. Welche Erklärung passt dazu?', ['Geplante Arbeit','Fehlalarm der KI','Technischer Ausfall','Unbefugter Zugriff','Fehler im Club'],reason,'Unterscheide einen erfolgreichen Zugriff von einem Versuch.',conclusion+'.');
   if(damage){
     const copies=[time(-1)+' · '+seal,time(3)+' · '+seal,time(-2)+' · '+seal+'X'];
     if(tech)copies.push(time(-3)+' · '+seal);
-    pick('Welche Kopie hältst du bereit?', 'Wähle die neueste geprüfte Kopie vor '+time(0)+'. Das Siegel findest du im Planvergleich.',copies,copies[0],
+    pick('Welche Kopie hältst du bereit?', 'Wähle die neueste geprüfte Kopie vor '+time(0)+'. Vergleiche die Nummer mit P im Planvergleich oben. Sie muss genau gleich sein.',copies,copies[0],
       'Vergleiche erst das Siegel und dann die Uhrzeit.','Die Kopie liegt für die Wiederherstellung bereit.');
   }
   if(pro)pick('Ordne die zweite Meldung dem Original zu.','Vergleiche die Uhrzeit im Tagebuch. Z bedeutet MEZ minus eine Stunde.',[time(1,true),time(1)+'Z',time(2,true)],time(1,true),'Rechne die Ortszeit zurück.','Zeit und Vorgang passen zusammen.');
   const fix=attack?'Vorgang '+session+' stoppen':repair;
   const actions=['Spuren sichern',fix,...(attack?[repair]:[]),...(damage?['Plan zurückholen']:[]),'Club informieren'];
   const trash=['Alle Beweise löschen','Gesamtes Netz abschalten',...(damage?[]:['Plan zurückholen']),...(attack?['Vorgang S011 stoppen']:[])];
-  puzzle('response','Übernimm den Leitstand.',(damage?'Stoppe die Ursache vor dem Zurückspielen. ':'Lass den intakten Plan in Ruhe. ')+'Sichere die Spuren und halte den Club online. Melde das Ergebnis zum Schluss. Mehrere Wege sind möglich.',
+  puzzle('response','Wie rettest du den Club?',conclusion+'. '+(attack?'Stoppe zuerst den fremden Vorgang '+session+', bevor du den Zugang sicherst. ':'')+(damage?'Sichere die Spuren und behebe das Problem, bevor du den Plan zurückholst. ':'Sichere die Spuren. Der Plan ist in Ordnung. ')+'Lass das Netz an. Informiere den Club zuletzt.',
     [...actions,...trash],actions,'Du kannst zuerst die Spuren sichern oder die Ursache beheben. Der Bericht kommt zuletzt.','Der Club hat deinen Bericht erhalten.',{fix,repair,damage,attack});
   tasks.meta={path,tag,id,device,session,damage,sent,camera,attack,conclusion,token};
   return tasks;
