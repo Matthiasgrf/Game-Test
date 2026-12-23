@@ -32,10 +32,10 @@ export function campaign({main,kit,save,level,setLevel,training,house,show}){
     active=false;daily=false;kit.setState('menu');
     const p=profile(),r=p.run,n=r.m,done=n===8;
     const history=build(r.seed,level());
-    display(`<div class="hero command"><div><b>FUCHS IM NETZ / 03</b><h1>Operation<br><em>Schattenfuchs</em></h1>
-      <p>${done?'Das Baumhaus ist wieder sicher. Deine Beweise sind im Archiv.':n?history[n-1].proof:'Alarm im Baumhaus! Angriff, Panne oder falscher Alarm? Sammle mit Pixel Beweise und halte den Club am Laufen.'}</p>
+    display(`<div class="hero command"><div><b>FUCHS IM NETZ</b><h1><em>Schattenfuchs</em></h1>
+      <p>${done?'Das Baumhaus ist wieder sicher. Deine Beweise sind im Archiv.':n?history[n-1].proof:'Hilf Pixel, das Baumhaus zu schützen! Finde den ersten Hinweis in der Post. Sammle 8 Abzeichen für deine Urkunde.'}</p>
       </div><img src="fox.svg" alt="Pixel, dein Coach"></div>
-      <div class="row"><b>EINSATZSTUFE</b>${voice()}</div>
+      <div class="row"><b>Wähle dein Alter</b>${voice()}</div>
       <div class="grid">${levels.map((x,i)=>btn('level'+i,x,'',pressed(i===level()))).join('')}</div>
       <div class="row"><b>${history.meta.tag}</b>${!done&&!n&&!r.step&&r.selection===null?btn('mode',r.learn?'Lernmodus · ohne Wertung':'Challenge · mit XP','compact'):''}</div>
       ${r.migrated?'<p>Neues Labor! Abgeschlossene Stationen und Punkte bleiben. Deine aktuelle Station beginnt mit einer neuen Akte. Lies die Beweise noch einmal.</p>':''}
@@ -66,23 +66,50 @@ export function campaign({main,kit,save,level,setLevel,training,house,show}){
     tool=hint=message='';store();render();
   }
   const note=()=>list.slice(0,run.m).map((c,i)=>'<p><b>'+name(i)+'</b><br>'+c.proof+'</p>').join('')||'<p>Hier landet dein erster Beweis, sobald du die Post geprüft hast.</p>';
+  function trail(n){
+    return '<div class="trail" aria-label="'+n+' von 8 Abzeichen">'+stages.map(([label],i)=>
+      '<span class="'+(i<n?'won':i===n?'here':'')+'" title="'+label+'">'+(i<n?'✓':i===n?'<img src="fox.svg" alt="Pixel">':i+1)+'</span>').join('')+'</div>';
+  }
+  function clues(){
+    const {m,step}=run;
+    if(task.inspect&&!m)return task.search;
+    if(m===6||m===7){
+      const ids=m===6?(step?[0,1,2,5]:[0,2,5]):task.kind==='response'?[]:step&&list.meta.damage&&task.choices.some(x=>x.includes(' · P'))?[5,2]:[2,5];
+      return ids.map(i=>'<div class="clue"><b>'+stages[i][0]+'</b> '+list[i].proof+'</div>').join('');
+    }
+    return '';
+  }
+  function instruction(){
+    const {kind,choices,goal}=task;
+    if(task.inspect){
+      const left=choices.length-run.opened.length;
+      if(left===1)return 'Öffne noch 1 '+task.objects.slice(0,-1)+'. '+task.look;
+      if(left)return 'Öffne '+(left===choices.length?'alle ':'noch ')+left+' '+task.objects+'. '+task.look;
+      return run.selection.length?'Prüfe deine Wahl unten.':'Tippe bei deiner Antwort auf „Auswählen“.';
+    }
+    if(kind==='order'||kind==='response')return 'Tippe '+goal.length+' Zeilen in der richtigen Reihenfolge an. „Zurück“ entfernt die letzte.';
+    if(kind==='switch')return 'Tippe auf eine Zeile, um sie umzuschalten. Wenn alles stimmt, tippe auf „Testen“.';
+    if(kind==='diff')return 'Tippe jede Zeile mit zwei verschiedenen Zahlen an. Sind alle Paare gleich? Dann prüfe ohne Auswahl.';
+    return 'Tippe eine Antwort an. Prüfe dann deine Wahl.';
+  }
   function render(){
-    const first=!daily&&!run.m&&!run.step;
-    display(`<div class="row tools">${btn('home','‹ Zentrale')}${btn('book','▤ Beweise')}${btn('network','◉ Netz')}${btn('terminal','>_ Terminal')}${voice()}</div>
-      <div id="gauges"></div><div id="tool" aria-live="polite"></div>
-      <div class="row"><b>${daily?'TAGESFALL':name(run.m)} / ${run.step+1} VON ${chapter.steps.length}</b><em>${run.learn?'Lernen':run.xp+' XP · +'+run.bonus+' Bonus'}</em></div>
-      <h2>${stages[run.m][1]}</h2>
-      <div class="workspace"><section class="brief">
-      <p>${chapter.story}</p>
-      ${first?'<p class="tutorial"><strong>So geht’s</strong><br>1. Öffne die Briefe im Labor.<br>2. Lies die Briefe und ihre Spuren.<br>3. Markiere den passenden Brief und prüfe deine Wahl. Kein Link öffnet eine Seite.</p>':''}
-      ${level()<2?'<details><summary>Wörterbuch</summary><p>Firewall = digitaler Türsteher. Vorgang = zusammengehörige Schritte. Sicherung = Ersatzkopie. KI = Computerprogramm, das sich irren kann. Archiv = Ordner für Baupläne. Siegel = Prüfzeichen.</p></details>':''}
-      <div class="row coach"><img src="fox.svg" class="mini" alt="">${btn('hint','Pixel fragen','ai')}</div>
-      <div id="help" role="status"></div></section>
-      <section class="panel"><b>${stages[run.m][0].toUpperCase()} / LABOR</b>
-      <h3>${task.title}</h3><p>${task.rule}</p>
+    const {m,step}=run;
+    display(`<div class="playarea">
+      <div class="row">${btn('home','‹ Zentrale','compact')}<b>${daily?'Tagesfall':'Station '+(m+1)+' von 8'}</b>${voice()}</div>
+      ${daily?'':trail(m)}
+      <section class="panel mission">
+      <h2>${stages[m][0]} · Schritt ${step+1}/${chapter.steps.length}</h2>
+      <h3>${task.title}</h3>
+      <div class="facts">${clues()}</div>
+      ${task.rule?'<p>'+task.rule+'</p>':''}
+      <div class="guide"><img src="fox.svg" alt="Pixel"><span id="action" aria-live="polite"></span></div>
       <div id="board"></div><div id="response" role="status"></div>
-      ${btn('check',task.kind==='switch'?'Einstellung testen →':'Auswahl prüfen →','primary')}
-      </section></div>`);
+      ${btn('check',task.kind==='switch'?'Testen →':'Auswahl prüfen →','primary')}
+      ${btn('hint','Pixel fragen','compact ai')}<div id="help" role="status"></div></section>
+      <div class="row"><b>${daily?'Tagesfall':m+'/8 Abzeichen'}</b><em>${run.learn?'Lernen':run.xp+' XP · +'+run.bonus+' Bonus'}</em></div>
+      <div class="row tools">${btn('book','▤ Beweise')}${btn('network','◉ Netz')}${btn('terminal','>_ Terminal')}</div>
+      <div id="tool" aria-live="polite"></div><div id="gauges"></div>
+      <details><summary>Geschichte & Wörterbuch</summary><p>${chapter.story}</p><p>Firewall = digitaler Türsteher. Vorgang = zusammengehörige Schritte. Sicherung = Ersatzkopie. KI = Computerprogramm, das sich irren kann. Archiv = Ordner für Baupläne. Siegel = Prüfzeichen.</p></details></div>`);
     board();
     if(run.hints)giveHint(false);
   }
@@ -153,20 +180,28 @@ export function campaign({main,kit,save,level,setLevel,training,house,show}){
     const {kind,choices,inspect,values}=task;
     let html='';
     const ordered=kind==='order'||kind==='response';
+    el('action').textContent=instruction();
+    const ready=!inspect||run.opened.length===choices.length;
+    const checkButton=main.querySelector('[data-op="check"]');
+    checkButton.disabled=!ready||kind==='pick'&&!s.length;
     if(inspect){
-      html+=(task.map?'<div class="router">◉ &nbsp; NETZVERTEILER</div>':'')+'<div class="'+(task.map?'nodes':'')+'">';
-      html+=choices.map((x,i)=>btn('open'+i,(run.opened.includes(i)?'✓ ':task.map?'◉ ':'✉ ')+x,'line','aria-expanded="'+run.opened.includes(i)+'"')).join('')+'</div>';
-      html+=run.opened.map(i=>'<div class="readout"><b>'+choices[i]+'</b><div class="evidence">'+inspect[choices[i]]+'</div></div>').join('');
-      html+='<small>'+run.opened.length+' / '+choices.length+' untersucht · Tippe dann auf deine Wahl.</small>';
+      html+='<small>'+run.opened.length+' / '+choices.length+' geöffnet</small>';
+      html+=choices.map((x,i)=>{
+        const opened=run.opened.includes(i),on=s.includes(i);
+        const title=(task.map?'◉ ':'✉ ')+x;
+        if(!opened)return btn('open'+i,title+' · Öffnen','option unopened');
+        return '<article class="card'+(on?' marked':'')+'"><b>'+title+'</b><div class="contents">'+inspect[x]+'</div>'+
+          (ready?btn('choose'+i,on?'✓ Gewählt':'Auswählen','option',pressed(on)):'')+'</article>';
+      }).join('');
     }
     if(ordered)html+='<div class="readout">'+(s.length?s.map((v,i)=>(i+1)+'. '+choices[v]).join('<br>'):'Noch keine Reihenfolge')+'</div>'+btn('undo','↶ Letzten Schritt zurück','compact',s.length?'':'disabled');
-    if(kind==='diff')html+='<small>Bauteil · Geprüft → Heute</small>';
-    html+=choices.map((x,i)=>{
+    if(kind==='diff')html+='<small>Links: Vorlage · Rechts: Archiv</small>';
+    if(!inspect)html+=choices.map((x,i)=>{
       const on=s.includes(i);
       const mark=kind==='switch'?(on?'✓ '+(task.on||'An'):'– '+(task.off||'Aus')):ordered&&on?s.indexOf(i)+1:on?'✓':'○';
       const text=values?'<b>'+x+'</b><span class="pair">'+sketch(x,values[x][0])+sketch(x,values[x][1])+'</span>':x;
       const packet=run.m===3&&kind==='switch'?'<i class="wire" aria-hidden="true"></i>':'';
-      return btn('choose'+i,'<span>'+text+packet+'</span><strong>'+mark+'</strong>','option',pressed(on)+(ordered&&on||inspect&&!run.opened.includes(i)?' disabled':''));
+      return btn('choose'+i,'<span>'+text+packet+'</span><strong>'+mark+'</strong>','option',pressed(on)+(ordered&&on?' disabled':''));
     }).join('');
     if(run.m===3&&kind==='order'){
       const test=['Gast','Bauplatz','Fremdnetz'].map(source=>{
@@ -181,9 +216,11 @@ export function campaign({main,kit,save,level,setLevel,training,house,show}){
     }
     el('board').innerHTML=html+gauges();
     el('response').textContent=message;
-    if(task.inspect&&focus?.startsWith('open')){
-      const index=Number(focus.slice(4));
-      el('board').querySelectorAll?.('.readout')[run.opened.indexOf(index)]?.scrollIntoView({block:'nearest'});
+    if(inspect&&focus?.startsWith('open')){
+      const next=choices.findIndex((_,i)=>!run.opened.includes(i));
+      focus=next<0?'choose0':'open'+next;
+      if(ready)el('action').scrollIntoView({block:'nearest'});
+      else main.querySelector('[data-op="'+focus+'"]')?.scrollIntoView({block:'nearest'});
     }
     if(focus)main.querySelector('[data-op="'+focus+'"]:not(:disabled)')?.focus({preventScroll:true});
   }
@@ -232,6 +269,7 @@ export function campaign({main,kit,save,level,setLevel,training,house,show}){
       display(`<div class="panel reward"><b>${last?'◆ '+stages[m][2]+(run.learn?'':' · +'+score+' XP')+(bonus?' · +25 Bonus':''):'✓ TEILSCHRITT GESCHAFFT'}</b>
       <div class="trophy">${house(last?Math.ceil((m+1)*5/8):Math.floor(m*5/8))}</div>
       <h2>${end?daily?'Tagesfall gelöst!':ending(run)+'!':last?'Beweis gesichert':'Richtig kombiniert!'}</h2>
+      ${daily?'':trail(run.m)}
       <p>${task.why}</p>${last?'<div class="brief">'+chapter.proof+'</div>':''}
       ${btn(end?daily?'home':'certificate':'next',end?daily?'Zur Zentrale':'Urkunde ansehen':last?'Weiter zu '+name(run.m)+' →':'Weiter →','primary')}
       ${!end?btn('home','Zur Zentrale','compact'):''}${voice()}</div>`);
@@ -240,7 +278,7 @@ export function campaign({main,kit,save,level,setLevel,training,house,show}){
       run.fail++;kit.sound.falsch();
       const wrong=s.find((v,i)=>task.kind==='order'?v!==task.goal[i]:!task.goal.includes(v));
       message=task.kind==='order'?'Die Reihenfolge stimmt ab Schritt '+(s.findIndex((v,i)=>task.goal[i]!==v)+1)+' noch nicht. Nimm die letzten Schritte zurück.':
-        wrong!==undefined?'Prüfe „'+task.choices[wrong]+'“ noch einmal.':'Da fehlt noch etwas. '+task.hint;
+        wrong!==undefined?'Prüfe „'+task.choices[wrong]+'“ noch einmal. '+task.hint:'Da fehlt noch etwas. '+task.hint;
       if(task.kind==='response')message=wrong!==undefined?'Passt „'+task.choices[wrong]+'“ zu den Beweisen? Nimm unpassende Schritte zurück.':
         s.length<task.goal.length?'Noch nicht vollständig. Prüfe die Ursache, die Spuren und die Meldung.':s.at(-1)!==task.goal.at(-1)?'Informiere den Club über das Ergebnis erst zum Schluss.':task.attack&&s.indexOf(task.goal[1])>s.indexOf(task.goal[2])?'Stoppe den fremden Vorgang vor der weiteren Reparatur.':'Sichere die Spuren und behebe die Ursache vor dem Zurückspielen.';
       if(run.m===3&&task.kind==='switch'&&wrong!==undefined)message+=' Dieser Weg würde die Regel verletzen. Das Paket bleibt im Testnetz.';
@@ -278,7 +316,7 @@ export function campaign({main,kit,save,level,setLevel,training,house,show}){
     const a=button.dataset.op,i=Number(a.replace(/\D/g,''));
     if(a==='read'){
       if(speech().speaking)return stop();
-      const u=new SpeechSynthesisUtterance(main.innerText.slice(0,3500));u.lang='de-DE';u.rate=.92;speech().speak(u);return;
+      const u=new SpeechSynthesisUtterance((main.querySelector('.mission')||main).innerText.slice(0,3500));u.lang='de-DE';u.rate=.92;speech().speak(u);return;
     }
     stop();
     if(a==='home')return hub();
@@ -295,7 +333,7 @@ export function campaign({main,kit,save,level,setLevel,training,house,show}){
     }
     if(!active)return;
     if(a==='next')return loadStep();
-    if(a==='hint')return giveHint();
+    if(a==='hint'){giveHint();el('help').scrollIntoView({block:'nearest'});return;}
     if(a==='check')return check();
     if(a.startsWith('cut')){
       if(run.cut.includes(i))run.cut.splice(run.cut.indexOf(i),1);
@@ -329,6 +367,7 @@ export function campaign({main,kit,save,level,setLevel,training,house,show}){
       else s.push(i);
     }
     board(a);store();
+    if(a.startsWith('choose')&&task.kind==='pick')el('response').nextElementSibling?.scrollIntoView({block:'nearest'});
   });
   return hub;
 }
