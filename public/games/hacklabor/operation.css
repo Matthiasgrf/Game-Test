@@ -67,3 +67,26 @@
 .collection{grid-template-columns:repeat(8,minmax(0,1fr));text-align:center;font:700 14px monospace}
 .collection span{background:#102539;color:#aac0d7;border:1px solid #2a4964;border-radius:8px;padding:8px 0}
 .collection .lit{color:var(--gold);border-color:#e4b571;background:#453825}
+
+.ops .playarea{max-width:680px;margin:auto}
+.trail{display:grid;grid-template-columns:repeat(8,1fr);align-items:center;margin:4px 0 14px;background:linear-gradient(#386276,#386276) center/90% 3px no-repeat}
+.trail span{display:grid;place-items:center;justify-self:center;width:clamp(28px,7vw,40px);aspect-ratio:1;border:2px solid #406580;background:#0d2438;border-radius:50%;font-weight:750;color:#c0d0e2}
+.trail .here{border-color:var(--gold);background:#433526}
+.trail img{width:93%}
+.trail .won{background:var(--mint);color:#082535}
+.ops .mission h2{color:var(--mint);font-size:.92em;margin:0}
+.ops .mission h3{font-size:1.32em;margin:10px 0}
+.mission p{margin:8px 0}
+.guide{display:flex;align-items:center;gap:10px;padding:10px;margin:12px 0;border-radius:14px;background:#153e49;color:#e3fff8}
+.guide img{width:42px}
+.facts{color:var(--gold);font-weight:650}
+.clue{font-size:.94em;color:#e0eaf4;font-weight:450;margin:6px 0}
+.clue b{color:var(--gold)}
+.card{background:#102e43;border:2px solid #406580;border-radius:16px;margin:8px 0;padding:12px}
+.contents{white-space:pre-line;margin:6px 0}
+.card.marked{border-color:var(--mint)}
+#lab .ops .unopened{border-color:var(--gold);color:var(--gold)}
+#lab .card .option{justify-content:center;margin-bottom:0}
+#lab .mission .ai{width:100%}
+.mission button,.guide{scroll-margin:80px 0 12px}
+@media(max-width:600px){.ops .command h1{font-size:6vw}}
