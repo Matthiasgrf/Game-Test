@@ -27,6 +27,8 @@ Spielstand:       Muss etwas über Runden hinweg bleiben (gesammelte Dinge, Stuf
 Besonderheiten:   z. B. Vorlesen, Zeitlimit (nur Erwachsene), eigene Bilder (bitte mitschicken), Datenschutz
 ```
 
+Adminregel für jedes Spiel: Alle Inhalte, Items und Kräfte sofort freigeben, Guthaben unbegrenzt. Beide Rollen gemäß [Spielstandard](GAME_STANDARD.md) testen.
+
 ## Was Claude daraus macht
 
 1. `node tools/neues-spiel.js <key> "<Titel>" --zielgruppe … --ausrichtung … --kategorie … --gruppe …`

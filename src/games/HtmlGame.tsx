@@ -26,7 +26,8 @@ function storage(fn: () => void) {
 }
 
 export default function HtmlGame({ game }: { game: GameInfo }) {
-  const { session } = useAuth();
+  const { session, profile } = useAuth();
+  const isAdmin = profile?.role === "admin" && profile.id === session?.user.id;
   const userId = session?.user.id ?? null;
   const frame = useRef<HTMLIFrameElement>(null);
   const [toast, setToast] = useState<{ text: string; error?: boolean } | null>(null);
@@ -152,7 +153,7 @@ export default function HtmlGame({ game }: { game: GameInfo }) {
   return (
     <>
       {ready
-        ? <iframe ref={frame} className="html-game" src={game.html} title={game.title} allow="fullscreen" />
+        ? <iframe key={isAdmin ? "admin" : "user"} data-game-admin={isAdmin ? "true" : undefined} ref={frame} className="html-game" src={game.html} title={game.title} allow="fullscreen" />
         : <p className="center muted">Spielstand wird geladen…</p>}
       {toast && <div className={`html-game-toast${toast.error ? " error" : ""}`} role="status">{toast.text}</div>}
     </>

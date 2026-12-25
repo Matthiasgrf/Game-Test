@@ -132,6 +132,20 @@ Alle Spiele speichern in **eine** Tabelle, `game_scores`
 - Die alten Tabellen `scores` / `labyrinth_scores` (und ihre Views) werden nicht mehr benutzt.
   Ihre Daten wurden nach `game_scores` kopiert; entfernen in einer späteren Migration.
 
+### Adminrechte in allen Spielen
+
+Für jedes bestehende und jedes neue Spiel gilt die Adminrolle aus dem angemeldeten Profil.
+Admins haben von Anfang an Zugang zu allen Spielinhalten, Modi, Stufen, Items und Superkräften.
+Spielguthaben steht unbegrenzt zur Verfügung. Dafür werden keine Käufe oder Gutschriften gebucht.
+
+- Bei **Robi in der Zahlenfabrik** zeigt die Werkstatt ∞ Zahnräder. Alle Teile sind sofort
+  auswählbar und Superkräfte lassen sich einzeln ein- und ausschalten.
+- Im **Hacklabor** können Admins alle acht Stationen einzeln üben und den Tagesfall wiederholen.
+  Die normale Kampagne bleibt über den Startknopf spielbar.
+
+Punkte, Rekorde und gelöste Aufgaben werden weiterhin erspielt. Die Freigaben gelten nur
+für die Dauer der Adminrolle. Technische Vorgaben stehen im [Spielstandard](docs/GAME_STANDARD.md).
+
 ### Neues Spiel hinzufügen
 
 ```bash

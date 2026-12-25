@@ -134,6 +134,7 @@ export function startKit(options = {}) {
 
   const api = {
     viewport, input, sound, storage, fullscreen,
+    isAdmin: window.GameTest?.isAdmin === true,
     get state() { return state; },
     get paused() { return paused; },
     /* 'menu' (Start, Auswahl), 'play' (Spiel läuft), 'end' (Ergebnis) */

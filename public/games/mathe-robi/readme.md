@@ -119,3 +119,7 @@ Highscore: Punkte = Fehlversuche (weniger ist besser), bei Gleichstand die kürz
 Bestenliste (`variant` = Thema, z. B. `mal`, `geteilt`, `plus`, `mix`; Liste `variants` in games.json). Ergebnisse von vor der Aufteilung (ohne Thema) stehen unter „📜 Ältere Ergebnisse“ (`id: ""`). Fehlversuche und Zeit stehen auf dem Gewinn-Bildschirm.
 
 Durchspiel-Test: `node tools/spieltest.js mathe-robi`
+
+## Adminrechte
+
+Die Werkstatt zeigt ∞ Zahnräder. Alle Teile und Superkräfte sind ohne Kauf verfügbar. Das echte Konto und die Liste der Käufe bleiben beim Ausrüsten unverändert.
