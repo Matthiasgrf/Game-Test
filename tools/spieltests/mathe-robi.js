@@ -65,6 +65,22 @@ async function bisZumZiel(game) {
 }
 
 export default async function (t) {
+  const free = await t.newPage(t.PHONE, { role: 'admin', states: { 'mathe-robi': { bank: 7, own: ['stern'] } } });
+  await free.goto(t.url);
+  const workshop = await t.frame(free);
+  await workshop.click('#shopBtn');
+  t.check('Admin hat alle Teile und unbegrenzte Zahnräder',
+    (await workshop.textContent('#bank')).includes('∞') &&
+    await workshop.locator('#shopList .item:not(.have):not(.on)').count() === 0 &&
+    await workshop.locator('.item.kraft.on').count() === 12);
+  await workshop.click('[data-item="zeitreise"]');
+  await workshop.click('[data-item="regen"]');
+  const adminState = await workshop.evaluate(() => JSON.parse(localStorage.getItem('mathe_robi_v1')));
+  t.check('Admin kann Ausrüstung ändern und Kräfte abschalten, ohne Guthaben oder Käufe zu verändern',
+    adminState.wear.farbe === 'zeitreise' && adminState.off.includes('regen') &&
+    adminState.bank === 7 && adminState.own.join() === 'stern');
+  await free.close();
+
   // Eine Gutschrift während eines offenen Spiels, danach einkaufen und neu laden.
   const child = await t.newPage(t.DESK, { states: { 'mathe-robi': { bank: 25, credited: 100, own: ['stern'] } } });
   let total = 100;

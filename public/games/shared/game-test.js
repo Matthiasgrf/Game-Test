@@ -29,6 +29,8 @@
   });
   window.GameTest = {
     embedded: embedded,
+    // Nur Spielfunktionen. Serverrechte werden weiterhin in Supabase geprüft.
+    isAdmin: embedded && window.frameElement?.dataset.gameAdmin === 'true',
     reportScore: function (result) {
       if (!embedded || !result) return;
       window.parent.postMessage({

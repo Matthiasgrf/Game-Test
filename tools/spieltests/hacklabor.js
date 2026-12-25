@@ -48,6 +48,17 @@ async function campaign(t,frame,level){
 }
 
 export default async function (t) {
+  const admin=await t.newPage(t.PHONE,{role:'admin'});
+  await admin.goto(t.url);
+  const lab=await t.frame(admin);
+  await lab.waitForSelector('[data-op="preview7"]');
+  t.check('Admin kann alle acht Stationen üben',await lab.locator('.station:enabled').count()===8);
+  await lab.click('[data-op="preview7"]');
+  await lab.waitForSelector('[data-op="home"]');
+  await lab.click('[data-op="home"]');
+  t.check('Üben verändert den Fortschritt nicht',await lab.locator('progress[aria-label="Gelöste Missionen"]').getAttribute('value')==='0');
+  await admin.close();
+
   for (const [level,size] of [t.DESK,t.PHONE,t.PHONE_QUER,t.DESK].entries()) {
     const page=await t.newPage(size);
     await page.goto(t.url,{waitUntil:'load'});
@@ -58,6 +69,8 @@ export default async function (t) {
       catch(e){throw new Error('Training '+level+' / '+a+' · '+(await frame.locator('main').innerText()).slice(-200).replaceAll('\n',' ')+' · '+e.message);}
     };
     const value=id=>frame.locator('#'+id).textContent();
+    await frame.waitForSelector('.station');
+    t.check('Normale Spieler starten mit einer Station',await frame.locator('.station:enabled').count()===1);
     await campaign(t,frame,level);
     t.check('Spielstand an App übergeben '+level,page.states.some(row=>row.game_key==='hacklabor'&&row.data.operation?.[level]?.run?.version===3));
     await click('level'+level);

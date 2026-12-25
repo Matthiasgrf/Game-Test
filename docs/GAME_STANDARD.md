@@ -7,6 +7,17 @@ vorher das Briefing [`docs/GAME_BRIEF.md`](GAME_BRIEF.md) ausfüllen.
 
 **Qualitätsmaßstab** für Grafik und Bedienung: „Flug über die Welt“ und „Flug über Europa“.
 
+## Adminrechte bei jedem neuen Spiel
+
+- Admins haben alle spielinternen Rechte. Alle Modi, Stationen, Levels, Items, Ausrüstung und Kräfte
+  sind ohne Kauf oder Vorleistung nutzbar. Guthaben ist unbegrenzt (Anzeige ∞), ohne Abbuchung.
+- Beim Prüfen des Zugangs und beim Anwenden der Spielmechanik `kit.isAdmin` verwenden
+  (in älteren HTML-Spielen `GameTest.isAdmin`). Ohne App gilt der normale Spielmodus.
+  Die Rolle kommt aus dem angemeldeten Profil. Sie gehört weder in den Spielstand noch in die URL.
+  Die Anzeige im Browser ersetzt keine serverseitige Berechtigungsprüfung.
+- Keine künstlichen Käufe, Gutschriften, gelösten Aufgaben oder Highscores erzeugen.
+  In der Spiel-README beschreiben und im Durchspieltest beide Rollen mit frischem Spielstand prüfen.
+
 ## 1. Plattform und Aufbau
 
 Eine App für alle Spiele: Login, Übersicht (Kacheln), Highscores und Admin sind eine React-App

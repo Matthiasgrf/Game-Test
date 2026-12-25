@@ -359,7 +359,10 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
       });
     }
   } catch (e) {}
-  function owns(it) { return it.cost === 0 || store.own.indexOf(it.id) >= 0; }
+  // Admin-Freigaben werden weder als Kauf noch als echtes Guthaben gespeichert.
+  var admin = window.GameTest && GameTest.isAdmin;
+  function balance() { return admin ? '∞' : store.bank; }
+  function owns(it) { return admin || it.cost === 0 || store.own.indexOf(it.id) >= 0; }
   /* Robi trägt nur, was es gibt und was gekauft ist – sonst den Standard. */
   SHOP.forEach(function (row) {
     if (row.multi) return;
@@ -367,7 +370,7 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
     store.wear[row.part] = owns(it) ? it.id : row.items[0].id;
   });
   /* Superkraft gekauft und eingeschaltet? */
-  function kraft(id) { return store.own.indexOf(id) >= 0 && store.off.indexOf(id) < 0; }
+  function kraft(id) { return (admin || store.own.indexOf(id) >= 0) && store.off.indexOf(id) < 0; }
   /* Zusätzlich an die App melden: Sie speichert den Stand pro Spieler in Supabase (game-test.js). */
   function persist() {
     try { localStorage.setItem(SAVE, JSON.stringify(store)); } catch (e) {}
@@ -2404,7 +2407,7 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
       b.querySelector('small').textContent = starText(store.best[b.getAttribute('data-topic')] || 0);
     });
     $('keys').hidden = touch;
-    $('shopBank').textContent = '⚙️ ' + store.bank;
+    $('shopBank').textContent = '⚙️ ' + balance();
     musicStop();
     G = newGame('mal', 'start');
     screen('start');
@@ -2430,7 +2433,7 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
       $('stars').appendChild(s);
     }
     $('winText').textContent = 'Super gemacht! ' + G.first + ' von ' + total + ' Aufgaben hast du gleich beim ersten Versuch gelöst. ' +
-      'Du hast Stufe ' + stufe(G) + ' von 5 erreicht und ' + G.gears + ' Zahnräder gesammelt. In der Werkstatt hast du jetzt ' + store.bank + '.';
+      'Du hast Stufe ' + stufe(G) + ' von 5 erreicht und ' + G.gears + ' Zahnräder gesammelt. In der Werkstatt hast du jetzt ' + balance() + '.';
     /* Game-Test: Ergebnis zeigen und an die Bestenliste melden */
     var sek = Math.min(86400, Math.round((Date.now() - G.start) / 1000));
     $('winResult').textContent = 'Fehlversuche: ' + G.fehler + ' · Zeit: ' + (sek >= 60 ? Math.floor(sek / 60) + ' min ' + (sek % 60) + ' s' : sek + ' s');
@@ -2452,8 +2455,8 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
   /* ---------- Robis Werkstatt ---------- */
   var shopFrom = 'start', pv = $('preview'), pctx = pv.getContext('2d');
   function shopFill() {
-    $('bank').textContent = '⚙️ ' + store.bank + ' Zahnräder';
-    $('shopBank').textContent = '⚙️ ' + store.bank;
+    $('bank').textContent = '⚙️ ' + balance() + ' Zahnräder';
+    $('shopBank').textContent = '⚙️ ' + balance();
     var list = $('shopList');
     list.innerHTML = '';
     SHOP.forEach(function (row) {
@@ -2523,7 +2526,7 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
     store.bank += extra;
     store.credited = msg.total;
     persist();
-    $('shopBank').textContent = '⚙️ ' + store.bank;
+    $('shopBank').textContent = '⚙️ ' + balance();
     if (!$('shop').hidden) {
       shopFill();
       $('shopMsg').textContent = 'Geschenk erhalten! +' + extra + ' ⚙️';
@@ -2532,7 +2535,7 @@ p{font-size:17px;line-height:1.4;margin:8px 0}
   function showShop(from) {
     requestCredits();
     shopFrom = from;
-    $('shopMsg').textContent = 'Sammle Zahnräder im Spiel und kauf damit neue Teile für Robi.';
+    $('shopMsg').textContent = admin ? 'Admin · Alle Teile und Superkräfte sind frei. Du hast unbegrenzt Zahnräder.' : 'Sammle Zahnräder im Spiel und kauf damit neue Teile für Robi.';
     shopFill();
     screen('shop');
   }

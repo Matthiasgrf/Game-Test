@@ -21,17 +21,18 @@ const ending=r=>r.outages?'Netz wieder online':r.extra?'Spurenprofi':'Fall gelö
 const name=(m)=>pad(m+1)+' · '+stages[m][0];
 
 export function campaign({main,kit,save,level,setLevel,training,house,show}){
-  let daily=false, run, chapter, task, list, hint='', message='', tool='', active=false;
+  let preview=false, daily=false, run, chapter, task, list, hint='', message='', tool='', active=false;
   const profiles=save.operation??={};
   const profile=()=>profiles[level()]??={run:fresh(random()),record:0,finished:0};
-  const store=()=>kit.storage.saveProgress({...save,level:level()});
+  const store=()=>!preview&&kit.storage.saveProgress({...save,level:level()});
   const stop=()=>speech()?.cancel();
   const voice=()=>speech()&&window.SpeechSynthesisUtterance?btn('read','◖ Vorlesen','compact'):'';
   const display=html=>{stop();show('<div class="ops">'+html+'</div>');};
   function hub(){
-    active=false;daily=false;kit.setState('menu');
+    active=false;daily=false;preview=false;kit.setState('menu');
     const p=profile(),r=p.run,n=r.m,done=n===8;
     const history=build(r.seed,level());
+    const dailyDone=p.daily?.seed===day()&&p.daily.done;
     display(`<div class="hero command"><div><b>FUCHS IM NETZ</b><h1><em>Schattenfuchs</em></h1>
       <p>${done?'Das Baumhaus ist wieder sicher. Deine Beweise sind im Archiv.':n?history[n-1].proof:'Hilf Pixel, das Baumhaus zu schützen! Finde den ersten Hinweis in der Post. Sammle 8 Abzeichen für deine Urkunde.'}</p>
       </div><img src="fox.svg" alt="Pixel, dein Coach"></div>
@@ -42,18 +43,24 @@ export function campaign({main,kit,save,level,setLevel,training,house,show}){
       <div class="brief"><div class="row">${house(Math.floor(n*5/8))}<div class="grow"><b>${r.learn?'Lernmodus':rank(r.xp)+' · '+r.xp+' XP + '+(r.bonus||0)+' Bonus'}</b>
       <progress value="${n}" max="8" aria-label="Gelöste Missionen"></progress><small>${n}/8 Abzeichen · Rekord ${Math.max(p.record,r.xp)} XP</small></div></div>
       ${done?btn('certificate','✦ Urkunde ansehen','primary'):btn('launch',name(n)+' · '+(n||r.step||r.opened.length||r.selection?'Fortsetzen':'Fall starten')+' →','primary')}</div>
-      <h2>Einsatzkarte</h2><small>Fallarchiv · ${(p.solved||0).toString(2).split('1').length-1}/8 Ursachen aufgeklärt</small><div class="collection">${Array.from({length:8},(_,i)=>'<span class="'+((p.solved||0)&(1<<i)?'lit':'')+'">'+((p.solved||0)&(1<<i)?'◆':pad(i+1))+'</span>').join('')}</div><div class="stationlist">${stages.map(([label,title,badge],i)=>btn(i<n?'proof'+i:'launch',
-      '<b>'+pad(i+1)+'</b><span>'+label+'<small>'+(i<n?'✓ '+badge:title)+'</small></span>'+(i<n?'◆':i===n?'→':'○'),'station '+(i===n?'current':i<n?'done':''),i>n?'disabled':'')).join('')}</div>
+      <h2>Einsatzkarte</h2><small>Fallarchiv · ${(p.solved||0).toString(2).split('1').length-1}/8 Ursachen aufgeklärt</small><div class="collection">${Array.from({length:8},(_,i)=>'<span class="'+((p.solved||0)&(1<<i)?'lit':'')+'">'+((p.solved||0)&(1<<i)?'◆':pad(i+1))+'</span>').join('')}</div><div class="stationlist">${stages.map(([label,title,badge],i)=>btn(kit.isAdmin?'preview'+i:i<n?'proof'+i:'launch',
+      '<b>'+pad(i+1)+'</b><span>'+label+'<small>'+(i<n?'✓ '+badge:title)+'</small></span>'+(i<n?'◆':i===n?'→':'○'),'station '+(i===n?'current':i<n?'done':''),i>n&&!kit.isAdmin?'disabled':'')).join('')}</div>
+      ${kit.isAdmin?'<small>Admin · Alle Stationen zum Üben. Dein Fortschritt bleibt erhalten.</small>':''}
+      ${kit.isAdmin&&n?'<div class="row">'+stages.slice(0,n).map((_,i)=>btn('proof'+i,'Beweis '+(i+1),'compact')).join('')+'</div>':''}
       <div id="archive" role="status"></div>
-      <div class="row">${btn('daily',p.daily?.seed===day()&&p.daily.done?'✓ Tagesfall gelöst':'◷ Tagesfall','',p.daily?.seed===day()&&p.daily.done?'disabled':'')}${btn('training','Freies Training · 60 Fälle')}</div>
+      <div class="row">${btn('daily',dailyDone?(kit.isAdmin?'Tagesfall wiederholen':'✓ Tagesfall gelöst'):'◷ Tagesfall','',dailyDone&&!kit.isAdmin?'disabled':'')}${btn('training','Freies Training · 60 Fälle')}</div>
       ${done?btn('restart','Neue Ermittlung starten','primary'):''}
       <p><small>Nur im erfundenen Übungsnetz mit Erlaubnis testen. Deine Ermittlung wird nach jedem Schritt gespeichert. Challenge · 100 XP je Einsatz. Erster Tipp frei, zweiter −15, Lösung höchstens 50 XP, Fehler −10 bis zum Minimum von 50. Im Lernmodus kannst du ohne Wertung üben.</small></p>`);
   }
-  function launch(isDaily){
+  function launch(isDaily,station){
     daily=isDaily;
     const p=profile();
     if(daily&&p.daily?.seed!==day()){p.daily=fresh(day(),day()%7);p.daily.learn=p.run.learn;}
-    run=daily?p.daily:p.run;
+    preview=kit.isAdmin&&(station!==undefined||(daily&&p.daily.done));
+    if(preview){
+      run=station!==undefined?fresh(p.run.seed,station):fresh(day(),day()%7);
+      run.learn=true;
+    }else run=daily?p.daily:p.run;
     run.migrated=false;
     if(run.m>=8||run.done)return hub();
     active=true;kit.setState('play');
@@ -106,7 +113,7 @@ export function campaign({main,kit,save,level,setLevel,training,house,show}){
       <div id="board"></div><div id="response" role="status"></div>
       ${btn('check',task.kind==='switch'?'Testen →':'Auswahl prüfen →','primary')}
       ${btn('hint','Pixel fragen','compact ai')}<div id="help" role="status"></div></section>
-      <div class="row"><b>${daily?'Tagesfall':m+'/8 Abzeichen'}</b><em>${run.learn?'Lernen':run.xp+' XP · +'+run.bonus+' Bonus'}</em></div>
+      <div class="row"><b>${preview?'Admin · Übung':daily?'Tagesfall':m+'/8 Abzeichen'}</b><em>${run.learn?'Lernen':run.xp+' XP · +'+run.bonus+' Bonus'}</em></div>
       <div class="row tools">${btn('book','▤ Beweise')}${btn('network','◉ Netz')}${btn('terminal','>_ Terminal')}</div>
       <div id="tool" aria-live="polite"></div><div id="gauges"></div>
       <details><summary>Geschichte & Wörterbuch</summary><p>${chapter.story}</p><p>Firewall = digitaler Türsteher. Vorgang = zusammengehörige Schritte. Sicherung = Ersatzkopie. KI = Computerprogramm, das sich irren kann. Archiv = Ordner für Baupläne. Siegel = Prüfzeichen.</p></details></div>`);
@@ -254,7 +261,7 @@ export function campaign({main,kit,save,level,setLevel,training,house,show}){
       run.bonus+=bonus;
       if(last){
         run.xp+=score;
-        if(daily)run.done=true;
+        if(daily||preview)run.done=true;
         else{
           run.m++;
           const p=profile();
@@ -263,15 +270,16 @@ export function campaign({main,kit,save,level,setLevel,training,house,show}){
         run.step=run.fail=run.cost=0;
       }else run.step++;
       run.hints=0;run.opened=[];run.selection=null;store();
-      const end=last&&(daily||run.m===8);
+      const single=daily||preview;
+      const end=last&&(single||run.m===8);
       if(end){kit.setState('end');kit.sound.gewonnen();}
-      const m=daily||!last?run.m:run.m-1;
+      const m=single||!last?run.m:run.m-1;
       display(`<div class="panel reward"><b>${last?'◆ '+stages[m][2]+(run.learn?'':' · +'+score+' XP')+(bonus?' · +25 Bonus':''):'✓ TEILSCHRITT GESCHAFFT'}</b>
       <div class="trophy">${house(last?Math.ceil((m+1)*5/8):Math.floor(m*5/8))}</div>
-      <h2>${end?daily?'Tagesfall gelöst!':ending(run)+'!':last?'Beweis gesichert':'Richtig kombiniert!'}</h2>
+      <h2>${end?preview?'Übung geschafft!':daily?'Tagesfall gelöst!':ending(run)+'!':last?'Beweis gesichert':'Richtig kombiniert!'}</h2>
       ${daily?'':trail(run.m)}
       <p>${task.why}</p>${last?'<div class="brief">'+chapter.proof+'</div>':''}
-      ${btn(end?daily?'home':'certificate':'next',end?daily?'Zur Zentrale':'Urkunde ansehen':last?'Weiter zu '+name(run.m)+' →':'Weiter →','primary')}
+      ${btn(end?single?'home':'certificate':'next',end?single?'Zur Zentrale':'Urkunde ansehen':last?'Weiter zu '+name(run.m)+' →':'Weiter →','primary')}
       ${!end?btn('home','Zur Zentrale','compact'):''}${voice()}</div>`);
       return;
     }else{
@@ -323,6 +331,7 @@ export function campaign({main,kit,save,level,setLevel,training,house,show}){
     if(a==='mode'){profile().run.learn=!profile().run.learn;store();return hub();}
     if(a==='training')return training();
     if(a.startsWith('level')){setLevel(i);store();return hub();}
+    if(kit.isAdmin&&a.startsWith('preview'))return launch(false,i);
     if(a==='launch'||a==='daily')return launch(a==='daily');
     if(a==='certificate')return certificate();
     if(a==='print')return window.print();

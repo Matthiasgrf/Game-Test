@@ -28,3 +28,7 @@ Das Terminal bietet geräte, untersuche 1, log, regel, beweise und beweis sicher
 - node tools/spieltest.js hacklabor
 - Die App übernimmt den Spielstand über das gemeinsame Kit und den Schlüssel hacklaborStand. In der Einzeldatei speichert der Browser lokal, sofern er dies zulässt.
 - Nach dem Veröffentlichen zusätzlich mit einem Testkonto die Synchronisierung zwischen zwei Geräten prüfen. Das Browser-Testgerüst simuliert Supabase.
+
+## Adminrechte
+
+Alle acht Stationen sind auf der Einsatzkarte direkt zum Üben verfügbar. Der Tagesfall lässt sich wiederholen. Die Übungen überschreiben weder den laufenden Fall noch die Abzeichen.
