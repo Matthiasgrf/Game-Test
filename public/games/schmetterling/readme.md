@@ -6,6 +6,17 @@ als Helfer: Er läuft vor Flatter her und frisst die Quallen. In 4 Zauberblumen 
 zweimal Tier-Memory (5 × 4 Karten, 10 Tier-Paare) und zweimal ein Labyrinth (7 × 7 und 9 × 9 Felder).
 Die Kinder üben Merkfähigkeit, räumliches Denken und Orientierung (Pfeil zur nächsten Zauberblume).
 
+## Endlosflug
+
+Im Startmenü zwischen „Zauberblumen“ (klassische Runde) und „Endlosflug“ wählen.
+Im Endlosflug folgen Blütenfrühling, Sonnensommer, Kürbisherbst, Schneewinter und Zauberwald
+aufeinander. Danach beginnt der Frühling erneut. Flatter wechselt am Rand der Wiese,
+nach 180 Metern Flug oder beim Tippen auf „Weiter“ die Welt. Alle Welten sind frei zugänglich.
+Herzen, Punkte und die verbleibende Zeit des Fuchses bleiben erhalten. Münzen, Herzen,
+Quallen und Einhörner werden neu verteilt. Es gibt keine Pflichtaufgaben und keinen Zeitdruck.
+Über die Haus-Schaltfläche geht es zurück zur Übersicht. Punkte aus dem Endlosflug zählen
+nur während des Flugs. Die Bestenliste gehört der klassischen Runde.
+
 ## Steuerung
 
 - **Computer:** Pfeiltasten ↑ vor, ↓ zurück, ← → drehen · Leertaste: schnappen · P = Pause, M = Ton
@@ -32,7 +43,7 @@ Mehr ist besser, bei Gleichstand zählt die kürzere Zeit. Durch die wiederkehre
 
 Gefressene Quallen kommen nach 5 Sekunden Flugzeit an einem neuen Platz wieder.
 
-Das Spiel endet, wenn alle 4 Zauberblumen gelöst sind. Dann wird das Ergebnis gespeichert.
+Die klassische Runde endet, wenn alle 4 Zauberblumen gelöst sind. Dann wird das Ergebnis gespeichert.
 
 ## Kindgerecht
 
