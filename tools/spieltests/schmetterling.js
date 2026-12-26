@@ -168,8 +168,35 @@ export default async function (t) {
     await game.click('[data-action="nochmal"]');
     await warte('Nochmal spielen', () => SPIEL.state().phase === 'play');
     t.check(`${size}: „Nochmal spielen“ startet neu`, await game.evaluate(() => SPIEL.state().phase === 'play' && SPIEL.state().punkte === 0 && SPIEL.state().geloest === 0), JSON.stringify(await st()));
-    /* Seite schließen: Nach „Nochmal spielen“ läuft das Spiel sonst im Hintergrund weiter und bremst mit echtem 3D
-       (--zeichnen) die nächste Größe aus. */
+    // Eigene Runde ohne Aufgaben und ohne Eintrag in der klassischen Bestenliste.
+    await page.reload();
+    const frei = await t.frame(page);
+    await frei.click('[data-action="endlos"]');
+    await frei.waitForFunction(() => SPIEL.state().endlos);
+    t.check(size + ': Endlosflug ohne Zauberblumen', await frei.evaluate(() => SPIEL.dinge().blumen.length === 0));
+    await frei.evaluate(() => {
+      const m = SPIEL.dinge().muenzen[0];
+      SPIEL.teleport(m.x, m.z);
+    });
+    await frei.waitForFunction(() => SPIEL.state().liste.muenzen > 0);
+    const vorher = await frei.evaluate(() => SPIEL.state().punkte);
+    await frei.evaluate(() => { SPIEL.teleport(0, 61.9, 0); SPIEL.eingabe({vor: 1}); });
+    await frei.waitForFunction(() => SPIEL.state().welt === 1);
+    await frei.evaluate(() => SPIEL.eingabe(null));
+    t.check(size + ': Am Rand in den Sommer, Punkte bleiben erhalten', await frei.evaluate(n =>
+      SPIEL.state().punkte >= n && SPIEL.dinge().muenzen.every(m => !m.weg), vorher));
+    const namen = new Set([await frei.textContent('#welt-name')]);
+    for (let i = 2; i <= 5; i++) {
+      await frei.click('#welt');
+      namen.add(await frei.textContent('#welt-name'));
+      if (size === 'computer' && i === 3) {
+        await frei.waitForTimeout(800);
+        await t.shot(page, 'endlos-winter');
+      }
+    }
+    t.check(size + ': Fünf Welten, dann wieder Frühling, ohne Ende oder zweiten Score',
+      namen.size === 5 && (await frei.textContent('#welt-name')).includes('frühling') &&
+      await frei.evaluate(() => SPIEL.state().phase === 'play' && SPIEL.state().welt === 5) && page.scores.length === 1);
     await page.context().close();
   }
 }

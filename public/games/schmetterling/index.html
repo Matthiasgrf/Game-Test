@@ -23,6 +23,18 @@
 .gt-hud { flex-wrap: nowrap; }
 .gt-pill { font-size: 17px; padding: 7px 12px; }
 @media (max-width: 520px) { html #hinweis { font-size: 16px; } #hud .gt-pill { font-size: 15px; padding: 6px 9px; } #hud { gap: 5px; } }
+#welt { position: fixed; z-index: 51; bottom: calc(var(--gt-bottom) + 10px); left: 50%; transform: translateX(-50%);
+  font: inherit; font-size: clamp(12px, 3.4vw, 17px); font-weight: 800; border: 0; color: #442772; cursor: pointer; }
+#welt small { display: block; font-size: .82em; }
+#hud.reise { flex-wrap: wrap; }
+@media (max-width: 470px) {
+  #welt { bottom: auto; top: calc(var(--gt-top) + 86px); }
+  #welt:not([hidden]) ~ #hinweis { top: auto; bottom: calc(var(--gt-bottom) + 140px); width: max-content; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #szene.ankunft { animation: ankunft .7s ease-out; }
+  @keyframes ankunft { from { opacity: .15; } to { opacity: 1; } }
+}
 #hud-fuchs { background: #ffe3c4; }
 #kompass { position: fixed; z-index: 50; left: 50%; bottom: calc(var(--gt-bottom) + 6px); transform: translateX(-50%);
   display: flex; align-items: center; gap: 6px; pointer-events: none; }
@@ -92,6 +104,7 @@
   <span class="gt-pill" id="hud-fuchs" hidden>🦊 60</span>
 </div>
 <div class="gt-pill" id="kompass" hidden><span id="kompass-pfeil">⬆</span><span id="kompass-text">🌸</span></div>
+<button type="button" class="gt-pill" id="welt" hidden><span id="welt-name"></span><small id="welt-weiter">Weiterfliegen →</small></button>
 <div id="hinweis" role="status" aria-live="polite"></div>
 <div id="punkt-plus" aria-hidden="true"></div>
 
@@ -109,11 +122,11 @@
     <h1>Flatter, der Schmetterling</h1>
     <p>Flieg über die Blumenwiese. Sammle Münzen und flieg durch die Herzen.</p>
     <p>Die Quallen kannst du schnappen. 😋 Ein Einhorn schickt dir den Fuchs als Helfer.</p>
-    <p>In den 4 Zauberblumen warten Tier-Memory und Labyrinthe auf dich.</p>
+    <p>Löse vier Zauberblumen oder flieg endlos durch fünf Welten.</p>
     <p class="gt-small" id="start-steuerung">💻 Pfeiltasten: fliegen · Leertaste: schnappen</p>
     <p class="gt-small" id="fehler3d" hidden>Dein Gerät kann die 3D-Wiese leider nicht zeigen.</p>
     <p class="gt-small" id="rekord" hidden></p>
-    <div class="gt-row"><button type="button" class="gt-btn" data-action="start">▶ Los geht's!</button></div>
+    <div class="gt-row"><button type="button" class="gt-btn" data-action="start">🌸 Zauberblumen</button><button type="button" class="gt-btn gt-alt" data-action="endlos">∞ Endlosflug</button></div>
     <div class="gt-row"><a class="gt-btn gt-alt" href="../../#/" target="_top">🏠 Alle Spiele</a></div>
   </div>
 </section>

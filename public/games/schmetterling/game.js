@@ -12,6 +12,8 @@
    Sind alle Herzen weg, ruht Flatter kurz aus und bekommt 3 Herzen zurück (kein Spielende, kein Zeitdruck). */
 import { startKit, createLoop, createQuality, board } from '../shared/kit/kit.js';
 
+import { welten, reiseSzene } from './welten.js';
+
 const THREE = window.THREE;
 const $ = (id) => document.getElementById(id);
 const TEST = /[?&]test\b/.test(location.search);
@@ -49,6 +51,7 @@ const { input, sound, viewport } = kit;
 
 /* ---------- Zustand ---------- */
 const S = {
+  endlos: false, welt: 0, strecke: 0,
   phase: 'menu',        // menu | play | memory | labyrinth | geschafft | ende
   punkte: 0,
   liste: { muenzen: 0, herzen: 0, quallen: 0, fuchs: 0, einhoerner: 0, memory: 0, labyrinth: 0 },
@@ -75,7 +78,7 @@ try {
   renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 } catch (e) {
   $('fehler3d').hidden = false;
-  document.querySelector('[data-action="start"]').disabled = true;
+  document.querySelectorAll('[data-action="start"], [data-action="endlos"]').forEach(b => { b.disabled = true; });
 }
 const quality = renderer ? createQuality({ renderer, maxPixelRatio: 2, onChange: (s) => { if (s >= 2) wolken.visible = false; } }) : null;
 if (renderer) renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -89,6 +92,8 @@ const sonne = new THREE.DirectionalLight(0xfff1d6, 0.55);
 sonne.position.set(30, 60, 20);
 scene.add(sonne);
 
+let himmel;
+const landschaft = [];
 /* Himmel: große Kugel mit Farbverlauf */
 {
   const geo = new THREE.SphereGeometry(300, 24, 16);
@@ -98,6 +103,7 @@ scene.add(sonne);
     vertexShader: 'varying float h; void main(){ h = normalize(position).y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
     fragmentShader: 'uniform vec3 oben; uniform vec3 unten; varying float h; void main(){ gl_FragColor = vec4(mix(unten, oben, smoothstep(-0.05, 0.45, h)), 1.0); }',
   });
+  himmel = mat.uniforms;
   scene.add(new THREE.Mesh(geo, mat));
 }
 
@@ -207,6 +213,7 @@ function glitzern(pos, n = 10, farbe = 0xffffff) {
     col.push(c.r, c.g, c.b);
   }
   geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  landschaft.push(geo);
   scene.add(new THREE.Mesh(geo, farbMat));
 
   /* Hügel am Rand */
@@ -226,7 +233,9 @@ function glitzern(pos, n = 10, farbe = 0xffffff) {
     const w = rnd(0, Math.PI * 2), r = WELT_R + rnd(3, 18);
     baum(Math.sin(w) * r, Math.cos(w) * r, rnd(1.1, 1.8));
   }
-  scene.add(new THREE.Mesh(verschmelzen(teile), farbMat));
+  const netz = verschmelzen(teile);
+  landschaft.push(netz);
+  scene.add(new THREE.Mesh(netz, farbMat));
 }
 const baeume = [];   // Bäume in der Wiese (Flatter fliegt um die Stämme herum)
 const blumenFarben = [0xff6fb5, 0xffd43b, 0xffffff, 0xb197fc, 0xff8787, 0x74c0fc];
@@ -258,7 +267,9 @@ const blumenFarben = [0xff6fb5, 0xffd43b, 0xffffff, 0xb197fc, 0xff8787, 0x74c0fc
     const w = rnd(0, Math.PI * 2), r = Math.sqrt(Math.random()) * (WELT_R + 10);
     teile.push({ geo: new THREE.ConeGeometry(0.18, rnd(0.4, 0.8), 4), matrix: matrix(Math.sin(w) * r, 0.25, Math.cos(w) * r, 1, 1, 1, rnd(0, 3)), color: 0x4f9e36, vary: 0.2 });
   }
-  scene.add(new THREE.Mesh(verschmelzen(teile), farbMat));
+  const netz = verschmelzen(teile);
+  landschaft.push(netz);
+  scene.add(new THREE.Mesh(netz, farbMat));
 }
 const wolken = new THREE.Group();
 {
@@ -538,12 +549,12 @@ function platz(rMin, rMax, abstand, liste) {
 function weltAufbauen() {
   for (const b of blumen) scene.remove(b.g);
   for (const h of herzen) scene.remove(h.m);
-  for (const q of quallen) { scene.remove(q.g); scene.remove(q.schatten); }
-  for (const e of einhoerner) { scene.remove(e.g); scene.remove(e.schatten); }
+  const alteQuallen = quallen, alteEinhoerner = einhoerner;
+  FX.ziel = null;
   const belegt = [];
   /* Zauberblumen: auf vier Himmelsrichtungen verteilt */
   const start = rnd(0, Math.PI * 2);
-  blumen = AUFGABEN.map((art, i) => {
+  blumen = S.endlos ? [] : AUFGABEN.map((art, i) => {
     let p;
     for (let v = 0; v < 60; v++) {
       const w = start + i * Math.PI / 2 + rnd(-0.4, 0.4), r = rnd(22, 46);
@@ -558,7 +569,9 @@ function weltAufbauen() {
   for (let i = 0; i < ANZAHL.einhoerner; i++) {
     const p = platz(18, WELT_R - 6, 6, belegt);
     belegt.push({ ...p, r: 3 });
-    const e = neuesEinhorn();
+    const e = alteEinhoerner[i] || neuesEinhorn();
+    e.g.visible = e.schatten.visible = true;
+    e.g.scale.setScalar(1);
     e.x = p.x; e.z = p.z; e.rot = rnd(0, Math.PI * 2); e.weg = false;
     e.g.position.set(p.x, 0, p.z); e.g.rotation.y = e.rot;
     e.schatten.position.set(p.x, 0.03, p.z);
@@ -597,7 +610,9 @@ function weltAufbauen() {
   quallen = [];
   for (let i = 0; i < ANZAHL.quallen; i++) {
     const p = platz(14, WELT_R - 5, 4, belegt);
-    const q = neueQualle();
+    const q = alteQuallen[i] || neueQualle();
+    q.g.visible = q.schatten.visible = true;
+    q.y = FLUG_Y;
     Object.assign(q, { x: p.x, z: p.z, hx: p.x, hz: p.z, phase: rnd(0, 6), weg: false, fall: 0 });
     quallen.push(q);
   }
@@ -664,6 +679,7 @@ function hud() {
   const schmal = viewport.width < 560;
   $('hud-herzen').textContent = S.herzen <= 0 ? '💤' : schmal ? `❤️ ${S.herzen}` : '❤️'.repeat(S.herzen);
   $('hud-herzen').setAttribute('aria-label', `${S.herzen} Herzen`);
+  $('hud-aufgaben').hidden = S.endlos;
   $('hud-aufgaben').textContent = `🌸 ${S.geloest}/${AUFGABEN.length}`;
   const fx = $('hud-fuchs');
   fx.hidden = S.fuchs <= 0;
@@ -700,6 +716,10 @@ function updateFlug(dt) {
   F.z += Math.cos(F.rot) * F.tempo * dt;
   /* am Rand sanft zurück, um Baumstämme herum */
   const r = Math.hypot(F.x, F.z);
+  if (S.endlos) {
+    S.strecke += Math.abs(F.tempo) * dt;
+    if (r >= WELT_R || S.strecke >= 180) { weiterfliegen(); return; }
+  }
   if (r > WELT_R) { F.x *= WELT_R / r; F.z *= WELT_R / r; }
   for (const b of baeume) {
     const d = Math.hypot(F.x - b.x, F.z - b.z), min = 0.9;
@@ -845,6 +865,7 @@ const kamZiel = new THREE.Vector3(), kamBlick = new THREE.Vector3(), mtx = new T
 const yAchse = new THREE.Vector3(0, 1, 0);
 function weltAnimieren(dt) {
   const t = S.zeit;
+  if (S.endlos) reise.wetter(t, F);
   /* Flatter */
   flatter.position.set(F.x, F.y, F.z);
   flatter.rotation.set(-0.12 + (S.schnapp > 0 ? -0.25 : 0), F.rot, 0);
@@ -1251,7 +1272,32 @@ function steuerung(an) {
   $('kompass').hidden = !an;
   if (!an) joyEnde();
 }
-function neueRunde() {
+let reise;
+function weltZeigen() {
+  const index = S.welt % welten.length;
+  reise.wechseln(index);
+  $('welt-name').textContent = welten[index].name;
+  $('welt-weiter').textContent = 'Welt ' + (S.welt + 1) + ' · Weiter →';
+  $('szene').classList.add('ankunft');
+}
+$('szene').addEventListener('animationend', () => $('szene').classList.remove('ankunft'));
+function weiterfliegen() {
+  if (!S.endlos || S.phase !== 'play' || kit.paused) return;
+  S.welt++;
+  S.strecke = 0;
+  F.x = F.z = 0;
+  FX.x = FX.z = 0;
+  weltAufbauen();
+  weltZeigen();
+  kamera(0, true);
+}
+$('welt').addEventListener('click', () => { fokusWeg(); weiterfliegen(); });
+
+function neueRunde(endlos = false) {
+  Object.assign(S, { endlos, welt: 0, strecke: 0 });
+  $('welt').hidden = !endlos;
+  $('hud').classList.toggle('reise', endlos);
+  if (endlos) reise = reiseSzene(scene, himmel, landschaft, baeume, verschmelzen, matrix);
   weltAufbauen();
   Object.assign(S, { phase: 'play', punkte: 0, herzen: 3, geloest: 0, zeit: 0, schnapp: 0, schnappPause: 0, unverwundbar: 0, ausruhen: 0, fuchs: 0, aufgabe: -1 });
   S.liste = { muenzen: 0, herzen: 0, quallen: 0, fuchs: 0, einhoerner: 0, memory: 0, labyrinth: 0 };
@@ -1266,7 +1312,11 @@ function neueRunde() {
   hud();
   kamera(0, true);
   loop.setMaxFps(0);
-  hinweis('Finde die 4 Zauberblumen! Folge dem Pfeil 🌸', 2800);
+  if (endlos) {
+    weltZeigen();
+    hinweis('Flieg bis zum Rand oder tippe auf „Weiter“!', 3500);
+  }
+  else hinweis('Finde die 4 Zauberblumen! Folge dem Pfeil 🌸', 2800);
 }
 function spielEnde() {
   S.phase = 'ende';
@@ -1328,6 +1378,7 @@ viewport.onResize(({ width, height }) => {
 document.addEventListener('click', (e) => {
   const a = e.target.closest('[data-action]');
   if (!a) return;
+  if (a.dataset.action === 'endlos') neueRunde(true);
   if (a.dataset.action === 'start' || a.dataset.action === 'nochmal') neueRunde();
   if (a.dataset.action === 'weiter') weiter();
 });
@@ -1353,7 +1404,7 @@ requestAnimationFrame(qualitaetMessen);
 /* Zugang für den Durchspiel-Test (tools/spieltests/schmetterling.js) */
 window.SPIEL = {
   state: () => ({
-    phase: S.phase, punkte: S.punkte, herzen: S.herzen, geloest: S.geloest, fuchs: S.fuchs, liste: { ...S.liste },
+    endlos: S.endlos, welt: S.welt, phase: S.phase, punkte: S.punkte, herzen: S.herzen, geloest: S.geloest, fuchs: S.fuchs, liste: { ...S.liste },
     x: F.x, z: F.z, rot: F.rot, schnapp: S.schnapp, ausruhen: S.ausruhen,
   }),
   dinge: () => ({
