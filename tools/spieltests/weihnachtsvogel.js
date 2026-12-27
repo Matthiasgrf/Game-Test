@@ -31,13 +31,34 @@ export default async function (t) {
       t.check(size+' Geschenke erst am geschmückten Baum',await game.locator('[aria-label^="Geschenk "]').count()===(i===5?3:0));
     }
     await t.shot(page,'baum-'+size);
+    const geschenke=await game.evaluate(()=>SPIEL.state().geschenke);
+    t.check(size+" drei verschiedene Geschenke",geschenke.length===3 && new Set(geschenke).size===3);
     for(const i of [2,1,3]){
       await tippen('[aria-label="Geschenk '+i+'"]');
       await game.waitForFunction(n=>SPIEL.state().offen===n,[2,1,3].indexOf(i)+1);
+      t.check(size+" passender Geschenkname",(await game.textContent("#auftrag")).includes(geschenke[i-1]));
     }
     await game.waitForSelector('[data-action="nochmal"]');
     await tippen('[data-action="nochmal"]');
     t.check(size+' Neustart ohne Highscore',await game.locator('.ziel').count()===6 && page.scores.length===0);
+    if(!touch){
+      // Alle Modelle bauen, auch die in dieser Runde nicht gezogenen.
+      const serie=await game.evaluate(async()=>{
+        const {verteilen}=await import('./geschenke.js');
+        const pakete=Array.from({length:3},()=>({toy:new THREE.Group()}));
+        const alle=[];
+        for(let i=0;i<24;i++){
+          alle.push(verteilen(pakete));
+          if(pakete.some(p=>!p.toy.children.length))throw Error('Leeres Geschenk');
+        }
+        return alle;
+      });
+      const runden=[geschenke,...serie];
+      for(const start of [0,12]){
+        t.check('36 unterschiedliche Geschenke pro Serie',new Set(runden.slice(start,start+12).flat()).size===36);
+        t.check('Keine Wiederholung beim Neumischen',new Set(runden.slice(start+11,start+13).flat()).size===6);
+      }
+    }
     await page.context().close();
   }
 }

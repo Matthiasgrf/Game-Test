@@ -92,6 +92,10 @@ export function paket(parent,i) {
   box(deckel,band,0,.01,0,1.28,.21,.17);
   for(const s of [-1,1]) teil(deckel,'ring',band,s*.2,.21,0,.24,.135,.37).rotation.z=.45*s;
   ball(deckel,band,0,.17,0,.11);
+  return {g,deckel,toy};
+}
+
+export function klassiker(toy,i){
   if(i===0){
     const braun='#bf6732';
     ball(toy,braun,0,.36,0,.34,.39,.27);
@@ -121,5 +125,4 @@ export function paket(parent,i) {
     ball(toy,dunkel,.29,.9,.282,.052);
     ball(toy,'#ff9b23',-.11,.4,.3,.32,.17,.1);
   }
-  return {g,deckel,toy};
 }
