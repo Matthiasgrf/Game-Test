@@ -572,5 +572,18 @@
     "color": "linear-gradient(135deg, #123449, #061426)",
     "saveKey": "hacklaborStand",
     "highscore": null
+  },
+  {
+    "key": "weihnachtsvogel",
+    "type": "html",
+    "title": "Pip schmückt den Weihnachtsbaum",
+    "description": "Suche mit Pip im Weihnachtszimmer nach Baumschmuck, schmücke die Tanne und packe drei Geschenke aus.",
+    "age": "4–6 Jahre",
+    "zielgruppe": "kinder",
+    "orientation": "any",
+    "status": "live",
+    "emoji": "🐦",
+    "color": "linear-gradient(135deg, #127463, #922c40)",
+    "highscore": null
   }
 ]

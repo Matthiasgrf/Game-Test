@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<script src="../shared/zoom-schutz.js"></script>
+<script src="../shared/game-test.js"></script>
+<link rel="stylesheet" href="../shared/kit/theme.css">
+<title>Pip schmückt den Weihnachtsbaum</title>
+<style>
+:root { --gt-primary-1:#ef5256; --gt-primary-2:#b3213c; --gt-secondary-1:#43ad98; --gt-secondary-2:#146659; --gt-sky-1:#123c46; --gt-sky-2:#60313b }
+.gt-card { max-width:min(420px,94vw); border:4px solid #fff4d8; background:#fff9eafb; color:#342637 }
+.gt-card h1 { color:#136450; font-size:clamp(23px,4vmin,34px); line-height:1.04 }
+.gt-card p { margin:8px 0 }
+.gt-screen { background:#23152c35 }
+@media(min-aspect-ratio: 6/5) { .gt-screen[data-screen=start] { justify-content:flex-start; padding-left:6vw } }
+#szene,#ziele { position:absolute; inset:0; width:100%; height:100%; touch-action:none }
+#ziele { pointer-events:none }
+.ziel { position:absolute; transform:translate(-50%,-50%); pointer-events:auto; border:0; background:none; padding:0; min-width:48px; min-height:48px; border-radius:50%; cursor:pointer; touch-action:manipulation }
+.ziel:focus-visible,.tipp { outline:4px dashed #fff8ac; box-shadow:0 0 15px 7px #ffcf38 }
+.ziel::after { content:'✦'; position:absolute; right:6%; top:1%; color:#fff9bd; text-shadow:0 0 4px #ffae00; font-size:20px; animation:glanz 1.65s ease-in-out infinite }
+.ziel:nth-child(even)::after { animation-delay:-.7s }
+.baum::after,.tipp::after { content:'⬇'; left:6%; top:-14px; font-size:36px; text-shadow:0 2px 6px #633322 }
+@keyframes glanz { 50% { transform:scale(.6) translateY(-4px); opacity:.52 } }
+#hilfe { cursor:pointer; min-height:46px; border:none; font-size:22px; background:#fff2b0 }
+#auftrag { position:fixed; z-index:12; pointer-events:none; bottom:var(--gt-bottom); left:50%; transform:translateX(-50%); padding:8px 15px; border-radius:24px; font-size:clamp(14px,2.7vmin,21px); color:#41263a; white-space:nowrap; background:#fff9e9; box-shadow:0 3px 12px #37122250; font-weight:800 }
+#hud { flex-wrap:nowrap; gap:4px }
+#zahl { padding:8px; font-size:17px }
+@media(max-height:460px){ .gt-card .gt-emoji {display:none} .gt-card p {font-size:15px} .gt-card {padding:12px} #auftrag {bottom:4px;padding:5px 12px} }
+@media(prefers-reduced-motion: reduce){.ziel::after {animation:none}}
+</style>
+</head>
+<body>
+<div class="gt-stage"><canvas id="szene" aria-label="Weihnachtszimmer"></canvas><div id="ziele"></div></div>
+<div class="gt-hud" id="hud" hidden><span class="gt-pill" id="zahl"></span><button class="gt-pill" id="hilfe" aria-label="Zeig mir ein Ziel">💡</button></div>
+<div id="auftrag" role="status" hidden></div>
+<section class="gt-screen" data-screen="start">
+<div class="gt-card">
+<div class="gt-emoji">🐦 🎄</div>
+<h1>Pip schmückt den Weihnachtsbaum</h1>
+<p>Tippe auf glitzernden Schmuck und dann auf den Baum. Pip fliegt für dich!</p>
+<p>Ist der Baum geschmückt, darfst du Geschenke öffnen.</p>
+<div class="gt-row"><button type="button" class="gt-btn" data-action="start">▶ Los geht’s!</button></div>
+<div class="gt-row"><a class="gt-btn gt-alt" href="../../#/" target="_top">🏠 Alle Spiele</a></div>
+</div></section>
+<section class="gt-screen" data-screen="ende" hidden>
+<div class="gt-card"><div class="gt-emoji">🎄 🎁 🐦</div>
+<h1>Frohe Weihnachten!</h1>
+<p>Pip hat den Baum geschmückt und alle drei Geschenke geöffnet!</p>
+<div class="gt-row"><button type="button" class="gt-btn" data-action="nochmal">🔄 Nochmal spielen</button></div>
+<div class="gt-row"><a class="gt-btn gt-alt" href="../../#/" target="_top">🏠 Alle Spiele</a></div>
+</div></section>
+<script src="../shared/vendor/three-r188.min.js"></script>
+<script type="module" src="game.js"></script>
+</body></html>
