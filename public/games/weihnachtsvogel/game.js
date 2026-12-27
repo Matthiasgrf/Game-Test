@@ -1,3 +1,4 @@
+import {verteilen} from "./geschenke.js";
 import {startKit,createLoop} from '../shared/kit/kit.js';
 import {vogel,schmuck,paket,namen} from './figuren.js';
 import {zimmer} from './zimmer.js';
@@ -14,7 +15,7 @@ lampe.position.set(-5,9,5);
 scene.add(lampe,new T.HemisphereLight(0xfff6ee,0xffcfb3,.69));
 const pip=vogel(scene), teile=namen.map((_,i)=>schmuck(scene,i));
 const pakete=[0,1,2].map(i=>paket(scene,i));
-const toys=['Teddybär','Lokomotive','Ente'];
+let toys=[];
 let raum, zeit=0, phase='menu', flug=null, getragen=null, ende=0, auswahl=-1;
 const dekoriert=new Set(), offen=new Map(), fund=[0,1,2,3,4,5];
 let rueckflug=null, ruhe=[.51,.59];
@@ -79,6 +80,7 @@ function ankommen(){
   if(art==='holen')getragen=i;
   if(art==='schmuecken'){
     dekoriert.add(i);getragen=null;
+    if(dekoriert.size===6)toys=verteilen(pakete);
     rueckflug={nach:[.56,.42],t:0};
   }
   if(art==='oeffnen'){
@@ -90,6 +92,7 @@ function ankommen(){
 }
 function starten(){
   phase='play'; getragen=null; flug=null; dekoriert.clear(); offen.clear();
+  toys=[];
   rueckflug=null; ruhe=[.51,.57];
   for(let i=5;i>0;i--){
     const j=Math.floor(Math.random()*(i+1));
@@ -166,4 +169,4 @@ kit.viewport.onResize(({width,height})=>{
   positionen();anzeigen();render();
 });
 kit.show('start');kit.setState('menu');loop.setMaxFps(12);loop.start();
-window.SPIEL={state:()=>({phase,anzahl:dekoriert.size,getragen,offen:offen.size,fliegt:!!flug}),zeitraffer:n=>{loop.timeScale=n;}};
+window.SPIEL={state:()=>({phase,geschenke:toys,anzahl:dekoriert.size,getragen,offen:offen.size,fliegt:!!flug}),zeitraffer:n=>{loop.timeScale=n;}};
