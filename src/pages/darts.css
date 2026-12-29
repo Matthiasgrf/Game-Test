@@ -48,8 +48,11 @@
 .dartapp [role=alert],.dartapp [data-do=bust] { color:#ffb5a1 }
 .dartapp summary { padding:14px 0; cursor:pointer }
 @media(max-width:480px){
-  body:has(.dartapp) nav a { padding-inline:6px }
   .dartapp { margin-inline:-9px; padding:10px }
   .dartapp .top { margin-top:0 }
   .dartapp .top strong { font-size:15px }
 }
+
+.dartapp [data-do^=mul] { font-size:21px }
+.dartapp [data-do^=hit] { min-height:48px; font-size:18px }
+.dartapp .five [data-do^=hit] { font-size:22px }

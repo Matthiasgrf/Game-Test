@@ -1,0 +1,6 @@
+# Darts
+Privater Zähler für 1–12 Spieler mit 301, 501 oder 701 und Single oder Double Out.
+Wähle für Doppel oder Triple zuerst ×2 oder ×3, dann die Zahl von 1 bis 20.
+Danach ist ×1 wieder aktiv. 25, Bull und Fehlwurf haben eigene Tasten.
+Nach drei Darts wechselt der Spieler automatisch. Alternativ lässt sich die Summe eingeben.
+Der Verlauf und die Statistiken sind im eigenen Konto gespeichert. Es gibt keine öffentliche Bestenliste.

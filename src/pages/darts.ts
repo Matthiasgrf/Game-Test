@@ -39,7 +39,7 @@ export function mount(root:HTMLElement, rows:Round[], save:(r:Round)=>void, more
   let names=last?.names.slice()??['',''], count=names.length
   let start=last?.start??501, double=last?.double??false
   let current:Round|undefined, history=false, remaining=rows.length===pageSize
-  let digits='', hits:Hit[]=[], single=false, factor=1, question='', message=''
+  let digits='', hits:Hit[]=[], single=true, factor=1, question='', message=''
   function clear(){digits=''; hits=[]; factor=1; question=''; message=''}
   function open(r?:Round){
     current=r
@@ -87,15 +87,15 @@ export function mount(root:HTMLElement, rows:Round[], save:(r:Round)=>void, more
       <div class="board"><div><strong>▶ ${esc(player.name)}</strong><br>Ø ${player.avg} · Bestwert ${player.best}</div><b>${player.rest}</b></div>
       ${path?'<em>Finish · '+path+'</em>':''}
       <div class="others">${stats.slice(index+1).concat(stats.slice(0,index)).map(p=>'<span>'+esc(p.name)+' <b>'+p.rest+'</b></span>').join('')}</div>
-      <small>${prev.last?'Zuletzt · '+esc(prev.name)+' '+(prev.last.bust?'überworfen':prev.last.points):'Bis zu drei Darts pro Aufnahme'}</small>`
-    const pad=single?`<div class="line">${['Einfach','Doppel','Triple'].map((l,i)=>btn('mul'+(i+1),l,factor===i+1)).join('')}</div>
-      <div class="grid five">${Array.from({length:20},(_,i)=>btn('hit'+i,fields[(factor-1)*20+i].label)).join('')}</div>
+      <small>${prev.last?'Zuletzt · '+esc(prev.name)+' '+(prev.last.bust?'überworfen':prev.last.points):'Drei Darts pro Aufnahme'}</small>`
+    const pad=single?`<div class="line">${['×1','×2','×3'].map((l,i)=>btn('mul'+(i+1),l,factor===i+1)).join('')}</div>
+      <div class="grid five">${Array.from({length:20},(_,i)=>btn('hit'+i,String(i+1))).join('')}</div>
       <div class="line">${btn('hit61','25')}${btn('hit60','Bull 50')}${btn('hit62','Fehlwurf')}</div>`:
       `<div class="grid five">${[26,41,60,100,180].map(n=>btn('quick'+n,''+n)).join('')}</div>
       <div class="grid">${[1,2,3,4,5,6,7,8,9].map(n=>btn('num'+n,''+n)).join('')}${btn('bust','Bust')}${btn('num0','0')}${btn('submit','OK ✓',true,!digits)}</div>`
     const prompt=question==='finish'?'<h3>Mit welchem Dart beendet?</h3><div class="line">'+finishes(total,g.double).map((v,i)=>btn('win'+(i+1),''+(i+1),false,!v)).join('')+'</div>':
       '<h3>Überworfen mit Dart …</h3><div class="line">'+[1,2,3].map(n=>btn('lost'+n,''+n)).join('')+'</div>'
-    return board+`<div class="line">${btn('sum','Summe',!single)}${btn('each','Einzeldarts',single)}</div>
+    return board+`<div class="line">${btn('each','Einzeldarts',single)}${btn('sum','Summe',!single)}</div>
       <div class="line"><strong>${single?hits.map(h=>h.label).join(' + ')||'Dart 1':'Punkte'}</strong><b class="total">${single?total:digits||'–'}</b>${btn('back','⌫')}</div>
       ${question?prompt+(question==='finish'&&g.double?btn('bust','Kein Doppel · überworfen'):'')+btn('cancel','Zurück'):pad}
       ${btn('undo','↶ Letzte Aufnahme zurück',false,!g.turns.length)}
@@ -143,12 +143,12 @@ export function mount(root:HTMLElement, rows:Round[], save:(r:Round)=>void, more
       }
       if(a==='again') return begin([...g.names.slice(1),g.names[0]])
       if(a==='undo'){g.turns.pop();save(r);clear()}
-      if(a==='sum'||a==='each'){clear(); single=a==='each'}
+      if((a==='sum' && single)||(a==='each' && !single)){clear(); single=a==='each'}
       if(a==='back'||a==='cancel'){
         question=''
         if(a==='back'){digits=digits.slice(0,-1);hits.pop();factor=1}
       }
-      if(a.startsWith('mul')) factor=n
+      if(a.startsWith('mul')) factor=factor===n?1:n
       if(a.startsWith('hit')){
         hits.push(fields[n<20?n+(factor-1)*20:n])
         factor=1

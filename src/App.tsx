@@ -25,8 +25,6 @@ function GameView({ game }: { game: (typeof GAMES)[number] }) {
   return <Suspense fallback={<p className="center muted">Lade…</p>}>{createElement(component)}</Suspense>;
 }
 
-const Darts = lazy(() => import("./pages/Darts"));
-
 export default function App() {
   const { session, profile, loading, signOut } = useAuth();
 
@@ -42,7 +40,6 @@ export default function App() {
       <header>
         <nav>
           <NavLink to="/" end>Spiele</NavLink>
-          <NavLink to="/darts">Darts</NavLink>
           <NavLink to="/highscores">Highscores</NavLink>
           {isAdmin && <NavLink to="/admin">Admin</NavLink>}
         </nav>
@@ -63,7 +60,7 @@ export default function App() {
             element={<GameGate gameKey={g.key}><GameView game={g} /></GameGate>}
           />
         ))}
-        <Route path="/darts" element={<Suspense fallback={<p>Lade Darts …</p>}><Darts key={session.user.id} owner={session.user.id} /></Suspense>} />
+        <Route path="/darts" element={<Navigate to="/spiele/darts" replace />} />
         <Route path="/highscores" element={<Highscores />} />
         <Route path="/admin" element={isAdmin ? <Admin /> : <Navigate to="/" />} />
         <Route path="/admin/statistik" element={isAdmin ? <AdminStats /> : <Navigate to="/" />} />
