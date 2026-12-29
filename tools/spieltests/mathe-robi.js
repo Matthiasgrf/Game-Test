@@ -302,7 +302,9 @@ export default async function (t) {
     const st = G.L.stations[0], n0 = G.L.gears.length;
     ROBI.bump(st.blocks.find((b) => b.value === st.q.ans));
     const neue = G.L.gears.slice(n0), fallen = neue.filter((g) => g.fall).length;
-    await wait(1500);
+    // Bei niedriger Bildrate läuft die Spielzeit langsamer als die Wanduhr.
+    const bis = G.time + 1.5, timeout = Date.now() + 10000;
+    while (G.time < bis && Date.now() < timeout && neue.some(g => g.fall && !g.got)) await wait(50);
     /* Der Super-Magnet sammelt manche schon im Fallen ein – die zählen auch. */
     const regen = { neu: neue.length, fallen, liegen: neue.every((g) => !g.fall || g.got), hud: document.getElementById('gears').textContent };
     return { panzer, blase, fluegelImBild, regen };
