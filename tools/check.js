@@ -30,7 +30,8 @@ const MAX_BYTES = 3 * 1024 * 1024; // Ladegröße je Spiel (3D-Spiele dürfen be
 /* Spiele, die noch nicht auf den Standard (docs/GAME_STANDARD.md, Kit in public/games/shared/kit/) umgestellt
    sind: Standard-Regeln nur als Hinweis. Nach der Umstellung eines Spiels hier austragen – neue Spiele kommen
    nie auf diese Liste. */
-const ALTBESTAND = [];
+// Bereits als React-App in PR #86 veröffentlicht. Nur die Navigation wechselt zum Katalog.
+const ALTBESTAND = ['darts'];
 
 /* Spiele, die das Kit nur für Leiste und Pause benutzen, sonst aber noch alles selbst machen (großes Inline-Skript
    in index.html, eigenes Design ohne gt-btn, Ergebnis über GameTest.reportScore). Für sie ist die Kit-Struktur
