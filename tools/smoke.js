@@ -85,7 +85,7 @@ async function visit({ hash, size, shot, check }) {
   });
   if (!opts.zeichnen) await ohne3dZeichnen(context);
   await mockSupabase(context);
-  if (hash === '#/darts') {
+  if (hash === '#/spiele/darts') {
     const rounds = new Map();
     await context.route('**/rest/v1/dart_rounds*', route => {
       if (route.request().method() === 'POST') {
@@ -172,7 +172,10 @@ async function checkDarts(page, problems) {
   };
   await page.locator('[data-i="0"]').fill('Ada');
   await page.locator('[data-i="1"]').fill('Ben');
-  await act('start301 double begin quick180 quick60 num1 num2 num1 submit win3');
+  await act('start301 double begin');
+  const numbers = await page.locator('.five [data-do^="hit"]').allTextContents();
+  if (numbers.length !== 20 || numbers.some((v,i) => v !== String(i+1))) problems.push('Zahlenfeld 1–20 fehlt');
+  await act('mul3 hit19 mul3 hit19 mul3 hit19 sum quick60 num1 num2 num1 submit win3');
   await page.getByText('Privat gespeichert').waitFor();
   await page.reload();
   await act('history row0');
@@ -237,6 +240,7 @@ const checkGame = (g, size) => async (page, problems, warnings) => {
     await checkCanvas(page, problems);
     await checkPlayArea(page, size, problems);
     await noOverflow(page, problems);
+    if (g.key === 'darts') await checkDarts(page, problems);
   }
 };
 
@@ -245,7 +249,6 @@ const visits = [];
 for (const size of sizes) {
   if (withPages) {
     visits.push({ label: `Übersicht (${size.name})`, hash: '#/', size, shot: 'uebersicht', check: checkOverview });
-    visits.push({ label: `Darts (${size.name})`, hash: '#/darts', size, shot: 'darts', check: checkDarts });
     visits.push({ label: `Highscores (${size.name})`, hash: '#/highscores', size, shot: 'highscores', check: checkHighscores });
   }
   for (const g of games) visits.push({ label: `${g.key} (${size.name})`, hash: `#/spiele/${g.key}`, size, shot: g.key, check: checkGame(g, size) });

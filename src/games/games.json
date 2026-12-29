@@ -585,5 +585,18 @@
     "emoji": "🐦",
     "color": "linear-gradient(135deg, #127463, #922c40)",
     "highscore": null
+  },
+  {
+    "key": "darts",
+    "type": "react",
+    "title": "Darts",
+    "description": "Zählt eure Darts direkt am Handy. Spielt 301, 501 oder 701 mit bis zu zwölf Personen und vergleicht eure Runden.",
+    "age": "ab 8 Jahren",
+    "zielgruppe": "erwachsene",
+    "orientation": "any",
+    "status": "live",
+    "emoji": "🎯",
+    "color": "linear-gradient(135deg, #11253a, #19443f)",
+    "highscore": null
   }
 ]
