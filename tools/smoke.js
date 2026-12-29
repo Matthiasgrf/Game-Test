@@ -197,6 +197,12 @@ async function checkDarts(page, problems) {
   await page.getByText('Zuletzt · Ada überworfen').waitFor();
   await act('stats undo mul2 hit19 again');
   await page.getByText('▶ Ben').waitFor();
+  // Chromium cannot resize its emulated window while native fullscreen is active.
+  if (await page.evaluate(() => !!(document.fullscreenElement || document.webkitFullscreenElement))) {
+    await page.locator('.dartbar [data-do="screen"]').click();
+    await page.waitForFunction(() => !document.fullscreenElement && !document.webkitFullscreenElement);
+    await page.locator('.dart-screen:not([data-expanded])').waitFor();
+  }
   const original = page.viewportSize();
   for (const [width, height] of [[568,320],[667,375],[844,390]]) {
     await page.setViewportSize({width, height});
