@@ -87,7 +87,7 @@
 .dartapp .pad [data-do=hit62] {color:#ffb6a4}
 .dartapp .pad [data-do=bust] {font-size:16px}
 .dartapp .compare {margin:12px 0; background:#18293b; border-radius:12px; padding:6px 12px}
-.dartapp .compare>div {display:grid; grid-template-columns:minmax(0,1fr) 44px 54px 44px; gap:5px; padding:9px 0; text-align:right; align-items:center}
+.dartapp .compare>div {display:grid; grid-template-columns:minmax(0,1fr) 36px 56px 49px 36px; gap:5px; padding:9px 0; text-align:right; align-items:center}
 .dartapp .compare>div+div {border-top:1px solid #34485c}
 .dartapp .compare>div>:first-child {text-align:left; font-size:15px}
 .dartapp .leading {color:var(--lime)}
@@ -175,4 +175,41 @@ body:has(.dart-screen) header {display:none}
   .dartapp .dartbar button:not([data-do=screen]) {font-size:12px}
   .dartapp .dartbar small {font-size:10px}
   .dartapp .pad .line [data-do^=hit] {font-size:15px}
+}
+
+/* Keep all seats visible without a carousel. The larger number is the X01 remainder. */
+.dartapp .scores.roster {
+  grid-template-columns:repeat(var(--cols),minmax(0,1fr));
+  grid-template-rows:repeat(var(--rows),minmax(0,1fr));
+  gap:3px; align-items:stretch; min-height:0;
+}
+.dartapp .roster>div {
+  display:flex; flex-direction:column; justify-content:center;
+  padding:3px; min-height:0; border-radius:8px;
+}
+.dartapp .roster strong {flex:none; font-size:clamp(13px,3.8cqw,17px); line-height:1.12}
+.dartapp .roster .tally {display:flex; align-items:baseline; justify-content:center; gap:5px}
+.dartapp .roster b {font-size:clamp(19px,5.7cqw,30px)}
+.dartapp .roster small {font-size:clamp(12px,3.5cqw,16px); line-height:1; white-space:nowrap}
+.dartapp .scores:not(.roster) .tally small {display:block; white-space:nowrap; font-size:clamp(11px,3cqw,15px)}
+@container (min-width:540px) and (aspect-ratio > 1/1) {
+  .dartapp .roster {container-type:size}
+  .dartapp .roster>div {padding:0 2px}
+  .dartapp .roster strong {font-size:clamp(11px,min(5cqw,40cqh / var(--rows)),22px)}
+  .dartapp .roster b {font-size:clamp(14px,min(7.5cqw,47cqh / var(--rows)),46px)}
+  .dartapp .roster small {font-size:clamp(11px,4cqw,19px)}
+  .dartapp .roster .tally {gap:3px}
+  .dartapp .scores:not(.roster) .tally small {font-size:clamp(10px,1.65cqw,18px)}
+}
+@container (max-height:350px) and (aspect-ratio > 1/1) {
+  .dartapp .scorebox:has(.roster) .note {display:none}
+  .dartapp .scorebox:has(.roster) {grid-template-rows:auto minmax(0,1fr) auto auto auto}
+}
+@container (aspect-ratio <= 1/1) and (max-height:780px) {
+  .dartapp .live:has(.roster) {--gap:4px; --key:clamp(40px,calc((100cqh - 419px) / 6),58px)}
+  .dartapp .roster>div {padding:1px 2px}
+  .dartapp .roster strong {font-size:13px}
+  .dartapp .roster b {font-size:19px}
+  .dartapp .roster small {font-size:12px}
+  .dartapp .scorebox:has(.roster) .note {display:none}
 }

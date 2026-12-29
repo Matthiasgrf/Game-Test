@@ -15,3 +15,6 @@ Darts nutzt die gesamte Browserfläche. Beim Start oder Öffnen einer Runde wird
 Vollbild angefragt, sofern verfügbar. Über ⛶ oder die Vollbildtaste lässt sich
 der Modus wechseln. Über Pause gelangt man zurück zur Aufstellung und zu „Alle Spiele“.
 Im Handy-Querformat stehen Spielstand und Korrektur links, die Eingabetasten rechts.
+
+Alle Spieler bleiben in Startreihenfolge sichtbar. Die große Zahl zeigt den Rest,
+Σ die bisher erzielten Gesamtpunkte. Grün und ▶ markieren den aktiven Spieler.

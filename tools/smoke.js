@@ -203,8 +203,17 @@ async function checkDarts(page, problems) {
     await page.waitForFunction(() => !document.fullscreenElement && !document.webkitFullscreenElement);
     await page.locator('.dart-screen:not([data-expanded])').waitFor();
   }
+  // Fill every seat and check both totals across a turn change and correction.
+  await act('setup plus plus plus plus plus plus plus plus plus plus');
+  await page.locator('[data-i="11"]').fill('Alexandra mit langem Namen'.slice(0,24));
+  await act('start701 begin sum quick180 quick180 quick180 quick180 quick180 quick180 quick180 quick180 quick180 quick180 quick180 quick180 each mul3 hit19');
+  const scores = page.locator('.scores [data-seat]');
+  if (await scores.count() !== 12 || await scores.first().locator('[data-points]').getAttribute('data-points') !== '240'
+    || await scores.last().locator('b').innerText() !== '521') problems.push('Gesamtpunkte bei zwölf Spielern falsch');
+  await act('back');
+  if (await page.locator('[data-points="180"]').count() !== 12) problems.push('Korrektur der Gesamtpunkte fehlgeschlagen');
   const original = page.viewportSize();
-  for (const [width, height] of [[568,320],[667,375],[844,390]]) {
+  for (const [width, height] of [[568,320],[667,375],[844,390],[390,844],[360,640]]) {
     await page.setViewportSize({width, height});
     for (const mode of ['sum','each']) {
       await act(mode);
@@ -214,8 +223,19 @@ async function checkDarts(page, problems) {
         const score = surface.querySelector('.scorebox').getBoundingClientRect();
         const pad = surface.querySelector('.pad').getBoundingClientRect();
         const errors = [];
-        if (score.right > pad.left + 1) errors.push('Spalten überlappen');
+        if (innerWidth > innerHeight && score.right > pad.left + 1) errors.push('Spalten überlappen');
         if (surface.scrollWidth > surface.clientWidth + 1) errors.push('horizontaler Überlauf');
+        const cards = surface.querySelectorAll('[data-seat]');
+        if (cards.length !== 12) errors.push('Spieler fehlen');
+        for (const card of cards) {
+          const bounds = card.getBoundingClientRect();
+          for (const item of card.querySelectorAll('b,[data-points]')) {
+            const rect = item.getBoundingClientRect();
+            if (!rect.width || rect.x < bounds.x - 1 || rect.right > bounds.right + 1 ||
+                rect.y < bounds.y - 1 || rect.bottom > bounds.bottom + 1)
+              errors.push('Punktestand passt nicht in Spielerfeld ' + card.dataset.seat);
+          }
+        }
         for (const el of surface.querySelectorAll('.live button,.scores,.entry,.tip')) {
           const r = el.getBoundingClientRect();
           if (!r.width) continue;
