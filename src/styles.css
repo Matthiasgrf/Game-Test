@@ -35,7 +35,7 @@ header {
   max-width: 720px; margin: 0 auto 16px; display: flex; flex-wrap: wrap;
   gap: 12px; justify-content: space-between; align-items: center;
 }
-nav { display: flex; gap: 4px; }
+nav { display: flex; flex-wrap: wrap; gap: 4px; }
 nav a {
   padding: 8px 12px; border-radius: 6px; color: var(--text); text-decoration: none;
 }
