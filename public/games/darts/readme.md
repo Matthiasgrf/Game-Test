@@ -4,3 +4,9 @@ Wähle für Doppel oder Triple zuerst ×2 oder ×3, dann die Zahl von 1 bis 20.
 Danach ist ×1 wieder aktiv. 25, Bull und Fehlwurf haben eigene Tasten.
 Nach drei Darts wechselt der Spieler automatisch. Alternativ lässt sich die Summe eingeben.
 Der Verlauf und die Statistiken sind im eigenen Konto gespeichert. Es gibt keine öffentliche Bestenliste.
+
+Während der Eingabe aktualisieren sich Rest und Finish nach jedem Dart.
+D steht für Doppel, T für Triple und Bull für 50. Die Löschtaste nimmt auch nach dem
+Spielerwechsel den letzten Dart zurück. Bei älteren Runden ohne Einzeldarts öffnet
+sie die Summe zur Korrektur. Unter Statistik lassen sich Aufnahmen ganz zurücknehmen.
+Pause speichert die Einzeldarts und führt zur Aufstellung. Fortsetzen öffnet die laufende Runde.
