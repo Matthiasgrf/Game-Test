@@ -233,7 +233,7 @@ async function checkDarts(page, problems) {
             const rect = item.getBoundingClientRect();
             if (!rect.width || rect.x < bounds.x - 1 || rect.right > bounds.right + 1 ||
                 rect.y < bounds.y - 1 || rect.bottom > bounds.bottom + 1)
-              errors.push('Punktestand passt nicht in Spielerfeld ' + card.dataset.seat);
+              errors.push('Punktestand passt nicht in Spielerfeld ' + card.dataset.seat + ' ' + JSON.stringify({bounds,rect}));
           }
         }
         for (const el of surface.querySelectorAll('.live button,.scores,.entry,.tip')) {

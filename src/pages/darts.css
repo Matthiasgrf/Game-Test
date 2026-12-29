@@ -213,3 +213,13 @@ body:has(.dart-screen) header {display:none}
   .dartapp .roster small {font-size:12px}
   .dartapp .scorebox:has(.roster) .note {display:none}
 }
+
+/* Short landscape displays need the full left column for four rows of scores. */
+@container (aspect-ratio > 1/1) and (max-height:350px) {
+  .dartapp:has(.roster) .live {height:100cqh}
+  .dartapp:has(.roster) footer:not(:has(button)) {display:none}
+  .dartapp .roster .tally {gap:2px; align-items:center}
+  .dartapp .roster strong {font-size:11px; line-height:12px}
+  .dartapp .roster b {font-size:15px; line-height:16px}
+  .dartapp .roster small {font-size:11px}
+}
