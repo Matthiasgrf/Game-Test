@@ -85,6 +85,16 @@ async function visit({ hash, size, shot, check }) {
   });
   if (!opts.zeichnen) await ohne3dZeichnen(context);
   await mockSupabase(context);
+  if (hash === '#/darts') {
+    const rounds = new Map();
+    await context.route('**/rest/v1/dart_rounds*', route => {
+      if (route.request().method() === 'POST') {
+        const row = route.request().postDataJSON();
+        rounds.set(row.id, row);
+      }
+      return route.fulfill({ json: [...rounds.values()], headers: { 'Access-Control-Allow-Origin': '*' } });
+    });
+  }
   const page = await context.newPage();
   page.on('pageerror', (e) => problems.push(`JavaScript-Fehler: ${e.message}`));
   page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) problems.push(`Konsole: ${m.text()}`); });
@@ -152,6 +162,29 @@ async function checkOverview(page, problems) {
   await noOverflow(page, problems);
 }
 
+async function checkDarts(page, problems) {
+  const act = async sequence => {
+    for (const key of sequence.split(' ')) {
+      const button = page.locator('[data-do="' + key + '"]');
+      if (await page.evaluate(() => navigator.maxTouchPoints > 0)) await button.tap();
+      else await button.click();
+    }
+  };
+  await page.locator('[data-i="0"]').fill('Ada');
+  await page.locator('[data-i="1"]').fill('Ben');
+  await act('start301 double begin quick180 quick60 num1 num2 num1 submit win3');
+  await page.getByText('Privat gespeichert').waitFor();
+  await page.reload();
+  await act('history row0');
+  await page.getByText('GEWONNEN', { exact: false }).waitFor();
+  await act('undo each mul3 hit19 hit0 hit19 hit62 hit62 hit62 hit19 hit19');
+  await page.getByText('Zuletzt · Ada überworfen').waitFor();
+  await act('undo mul2 hit19 again');
+  await page.getByText('▶ Ben').waitFor();
+  if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1))
+    problems.push('Dartfeld zu breit');
+}
+
 async function checkHighscores(page, problems) {
   const withScore = all.filter((g) => g.highscore).length;
   const tabs = await page.locator('main .tabs').first().locator('button').count();
@@ -212,6 +245,7 @@ const visits = [];
 for (const size of sizes) {
   if (withPages) {
     visits.push({ label: `Übersicht (${size.name})`, hash: '#/', size, shot: 'uebersicht', check: checkOverview });
+    visits.push({ label: `Darts (${size.name})`, hash: '#/darts', size, shot: 'darts', check: checkDarts });
     visits.push({ label: `Highscores (${size.name})`, hash: '#/highscores', size, shot: 'highscores', check: checkHighscores });
   }
   for (const g of games) visits.push({ label: `${g.key} (${size.name})`, hash: `#/spiele/${g.key}`, size, shot: g.key, check: checkGame(g, size) });
