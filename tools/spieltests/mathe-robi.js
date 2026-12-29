@@ -125,6 +125,24 @@ export default async function (t) {
   const game = await t.frame(page);
   await game.goto(`${game.url().split('?')[0]}?test`, { waitUntil: 'load' });
   await game.waitForFunction(() => window.ROBI);
+  const variation = await game.evaluate(() => {
+    const pits = new Set(), lengths = new Set(), heights = new Set();
+    let previous = '';
+    for (let i = 0; i < 80; i++) {
+      const level = ROBI.buildLevel();
+      if (level.stations.length !== 10) return false;
+      const start = level.stations[0].x0, end = level.stations[1].x0;
+      const ground = level.solids.filter(s => s.kind === 'ground');
+      const opening = JSON.stringify(ground.filter(s => s.x >= start && s.x < end).map(s => [s.x, s.y, s.w, s.belt]));
+      if (previous === opening) return false;
+      previous = opening;
+      pits.add(level.pits.length);
+      lengths.add(level.length);
+      heights.add(ground.filter((s,j) => j && s.y < ground[j-1].y).length);
+    }
+    return pits.size > 1 && lengths.size > 1 && heights.size > 1;
+  });
+  t.check('80 Runden mit wechselndem Start, Gruben, Anstiegen und Streckenlängen', variation);
   const visibleHome = () => game.evaluate(() => [...document.querySelectorAll('a[href="../../#/"][target="_top"]')].some((a) => a.offsetParent !== null));
   t.check('Start mit „🏠 Alle Spiele“', await visibleHome());
   await game.click('[data-topic="mal"]');
