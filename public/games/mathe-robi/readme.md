@@ -24,8 +24,11 @@ Das Spiel merkt sich pro Thema die letzten 30 Aufgaben (`seen`) und stellt sie s
 Lange Aufgaben bekommen im Banner eine kleinere Schrift (Klasse `lang`).
 
 Auch das Level wird bei jedem Spiel neu gewürfelt: Zwischen den Stationen liegen 9 Lauf-Abschnitte,
-gezogen aus einem Vorrat von 18 (erst 3 leichte, dann 4 mittlere, dann 2 schwere). Darin gibt es Gruben,
+gezogen aus einem Vorrat von 27 (erst 3 leichte, dann 4 mittlere, dann 2 schwere). Darin gibt es Gruben,
 Förderbänder, Rampen zum Hinauflaufen, Treppen-Berge, Aufzüge und fahrende Plattformen (beide orange).
+Pro Schwierigkeitsstufe wird ein Abschnitt aus drei neuen Varianten frisch aufgebaut. So wechseln unter anderem
+die Anzahl und Höhe der Berge, die Länge der Gipfel, die Breite der Lücken und die Zahl der Trittplattformen.
+Beim direkten Neustart beginnt die Strecke mit einem anderen Abschnitt.
 
 Lernen:
 - Fünf Stufen pro Thema. Jede richtige Antwort beim ersten Versuch hebt die Schwierigkeit um eine halbe
