@@ -110,26 +110,28 @@ export function mount(root:HTMLElement, rows:Round[], save:(r:Round)=>void, more
     const stats=summary(g), index=g.turns.length%stats.length, player=stats[index]
     const winner=stats.find(p=>!p.rest)
     const total=single?hits.reduce((s,h)=>s+h.value,0):Number(digits)
-    const details=stats.map((p,i)=>`<section><div class="line"><strong>${esc(p.name)}</strong><b>${p.rest-(single&&i===index?total:0)} Rest</b></div>
-      <p>${p.darts} Darts · Ø ${p.avg} pro 3 Darts · Bestwert ${p.best}<br>${p.hundreds} × 100+ · ${p.busts} × überworfen</p></section>`).join('')
-    const comparison=`<div class="compare"><div><small>Spieler</small><small>Rest</small><small>Ø 3</small><small>Best</small></div>
-      ${stats.map((p,i)=>`<div class="${(winner?p===winner:i===index)?'leading':''}"><strong>${esc(p.name)}</strong><b>${p.rest-(single&&i===index?total:0)}</b><b>${p.avg}</b><b>${p.best}</b></div>`).join('')}</div>`
-    const log='<details><summary>Alle Aufnahmen ('+g.turns.length+')</summary>'+g.turns.map((t,i)=>
-      `<p>${Math.floor(i/stats.length)+1} · ${esc(g.names[i%stats.length])} · ${t.bust?'Überworfen':t.points+' Punkte'} · ${t.hits?.map(k=>fields[k].label).join(' + ')??(t.darts+' Dart(s)')}</p>`).reverse().join('')+'</details>'
-    if(winner) return `<div class="hero"><small>${rules(g)} · GEWONNEN</small><h1>${esc(winner.name)}</h1>Checkout mit ${winner.last?.points} Punkten</div>
-      ${btn('again','Revanche · Startspieler wechselt',true)}${btn('setup','Aufstellung ändern')}${comparison}<details><summary>Details pro Spieler</summary>${details}</details>${log}${btn('undo','Letzte Aufnahme zurücknehmen')}`
-    if(panel) return `<div class="line"><strong>Spielstand</strong>${btn('close','Weiter →',true)}</div>
-      ${comparison}<small>Ø 3 = Punkte pro drei Darts · Best = höchste Aufnahme</small>
-      <details><summary>Details pro Spieler</summary>${details}</details>${log}
-      ${btn('undo','Letzte Aufnahme zurücknehmen',false,!g.turns.length||!!hits.length||!!digits)}
-      ${btn('history','Meine Runden')}${btn('setup','Runde pausieren')}`
+    if(winner || panel){
+      const details=stats.map((p,i)=>`<section><div class="line"><strong>${esc(p.name)}</strong><b>${p.rest-(single&&i===index?total:0)} Rest</b></div>
+        <p>${p.darts} Darts · Ø ${p.avg} pro 3 Darts · Bestwert ${p.best}<br>${p.hundreds} × 100+ · ${p.busts} × überworfen</p></section>`).join('')
+      const comparison=`<div class="compare"><div><small>Spieler</small><small>Rest</small><small>Ø 3</small><small>Best</small></div>
+        ${stats.map((p,i)=>`<div class="${(winner?p===winner:i===index)?'leading':''}"><strong>${esc(p.name)}</strong><b>${p.rest-(single&&i===index?total:0)}</b><b>${p.avg}</b><b>${p.best}</b></div>`).join('')}</div>`
+      const log='<details><summary>Alle Aufnahmen ('+g.turns.length+')</summary>'+g.turns.map((t,i)=>
+        `<p>${Math.floor(i/stats.length)+1} · ${esc(g.names[i%stats.length])} · ${t.bust?'Überworfen':t.points+' Punkte'} · ${t.hits?.map(k=>fields[k].label).join(' + ')??(t.darts+' Dart(s)')}</p>`).reverse().join('')+'</details>'
+      if(winner) return `<div class="hero"><small>${rules(g)} · GEWONNEN</small><h1>${esc(winner.name)}</h1>Checkout mit ${winner.last?.points} Punkten</div>
+        ${btn('again',stats.length===1?'Noch eine Runde':'Revanche · Startspieler wechselt',true)}${btn('setup','Aufstellung ändern')}${comparison}<details><summary>Details pro Spieler</summary>${details}</details>${log}${btn('undo','Letzte Aufnahme zurücknehmen')}`
+      return `<div class="line"><strong>Spielstand</strong>${btn('close','Weiter →',true)}</div>
+        ${comparison}<small>Ø 3 = Punkte pro drei Darts · Best = höchste Aufnahme</small>
+        <details><summary>Details pro Spieler</summary>${details}</details>${log}
+        ${btn('undo','Letzte Aufnahme zurücknehmen',false,!g.turns.length||!!hits.length||!!digits)}
+        ${btn('history','Meine Runden')}${btn('setup','Runde pausieren')}`
+    }
     const left=player.rest-(single?total:0)
     const path=checkout(left,3-hits.length,g.double)
     const prev=stats[(index+stats.length-1)%stats.length]
     const next=stats[(index+1)%stats.length]
     const last=g.turns.at(-1)
     const note=last?'Zuletzt · '+esc(prev.name)+' '+(last.bust?'überworfen':last.points):'Doppel oder Triple? Erst ×2 oder ×3 antippen.'
-    const board=`<div class="bar">${btn('setup','Ⅱ Pause')}<small>${rules(g)}<br>Aufnahme ${Math.floor(g.turns.length/stats.length)+1}</small>${btn('stats','Statistik')}</div>
+    const board=`<div class="dartbar">${btn('setup','Ⅱ Pause')}<small>${rules(g)}<br>Aufnahme ${Math.floor(g.turns.length/stats.length)+1}</small>${btn('stats','Statistik')}</div>
       <div class="scores" aria-live="polite">
         <div class="active"><strong>▶ ${esc(player.name)}</strong><b data-rest>${left}</b><small>Rest · Ø ${player.avg}</small></div>
         <div><strong>${next===player?'Training':esc(next.name)}</strong><b>${next===player?player.best:next.rest}</b><small>${next===player?'Bestwert':'Danach · Ø '+next.avg}</small></div>
