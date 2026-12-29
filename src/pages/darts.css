@@ -1,0 +1,55 @@
+.dartapp {
+  max-width:540px; margin:auto; padding:16px; border-radius:22px;
+  background:#101c29; color:#f5fbff; font-variant-numeric:tabular-nums;
+  --lime:#ceff6b; overflow-wrap:anywhere; box-shadow:0 12px 40px #091c3226;
+}
+.dartapp .line,.dartapp label,.dartapp .board,.dartapp .others {
+  display:flex; flex-direction:row; align-items:center; gap:7px; margin:7px 0;
+}
+.dartapp strong { flex:1; font-size:18px }
+.dartapp button,.dartapp input {
+  width:100%; min-width:0; min-height:46px; background:#25384b; color:white;
+  border:1px solid #ffffff0f; border-radius:11px; font-size:16px; padding:7px 4px;
+  font-weight:650; touch-action:manipulation; margin:0;
+}
+.dartapp button { user-select:none }
+.dartapp button:active { transform:scale(.96); background:#47627a }
+.dartapp button.lit { background:var(--lime); color:#132419 }
+.dartapp button:disabled { opacity:.42 }
+.dartapp .top button,.dartapp .line strong~button { width:auto; min-width:46px; padding-inline:10px }
+.dartapp .top strong,.dartapp em,.dartapp label b { color:var(--lime); font-style:normal }
+.dartapp label b { width:26px; text-align:center }
+.dartapp input { padding-left:14px; background:#0f1b28 }
+.dartapp input::placeholder { color:#b5c3d3 }
+.dartapp section { padding:13px; background:#192b3c; border-radius:16px; margin-top:10px }
+.dartapp .hero {
+  margin:12px 0; padding:22px 14px; border-radius:16px; background:
+  radial-gradient(circle at 90% 50%, #ceff6b 0 6px,#162a37 7px 12px,transparent 13px 36px,#ceff6b 37px 41px, transparent 42px 68px,#ceff6b 69px 74px,transparent 75px),
+  repeating-conic-gradient(from -9deg at 90% 50%,#32504c 0 18deg,#132739 18deg 36deg);
+  box-shadow:inset 220px 0 50px #19313b; text-shadow:0 1px 5px #05131a;
+}
+.dartapp h1 { margin:5px 0; font-size:30px }
+.dartapp h3 { margin:17px 0 6px; font-size:16px }
+.dartapp p,.dartapp small,.dartapp footer { color:#bfcedc; font-size:14px; line-height:1.45 }
+.dartapp footer { text-align:center; margin-top:12px }
+.dartapp .board { justify-content:space-between; color:#bdcede }
+.dartapp .board strong { color:white; font-size:23px }
+.dartapp .board b { color:var(--lime); font-size:60px; line-height:1 }
+.dartapp .others { overflow:auto }
+.dartapp .others span { white-space:nowrap; padding:6px 10px; background:#203448; border-radius:8px }
+.dartapp .total { font-size:28px; margin-right:12px }
+.dartapp .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin:7px 0 }
+.dartapp .grid button { font-size:24px; min-height:clamp(48px,7svh,68px) }
+.dartapp .five { grid-template-columns:repeat(5,1fr) }
+.dartapp .five button { font-size:18px; min-height:46px }
+.dartapp [data-do^=quick] { color:#abdeff }
+.dartapp [data-do^=row] { text-align:left; padding:14px; line-height:1.6 }
+.dartapp button+button:not(.line button,.grid button) { margin-top:8px }
+.dartapp [role=alert],.dartapp [data-do=bust] { color:#ffb5a1 }
+.dartapp summary { padding:14px 0; cursor:pointer }
+@media(max-width:480px){
+  body:has(.dartapp) nav a { padding-inline:6px }
+  .dartapp { margin-inline:-9px; padding:10px }
+  .dartapp .top { margin-top:0 }
+  .dartapp .top strong { font-size:15px }
+}
