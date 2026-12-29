@@ -70,6 +70,10 @@ export function mount(root:HTMLElement, rows:Round[], save:(r:Round)=>void, more
     if(hits.length) single=true
   }
   function clear(){digits=''; hits=[]; factor=1; question=''; message=''}
+  function scrollTop(){
+    const screen=root.closest?.('.dart-screen')
+    if(screen) screen.scrollTop=0
+  }
   function open(r?:Round){
     current=r
     if(r) paused=undefined
@@ -78,7 +82,7 @@ export function mount(root:HTMLElement, rows:Round[], save:(r:Round)=>void, more
     clear()
     if(r) restore(r.game)
     draw()
-    window.scrollTo(0,0)
+    scrollTop()
   }
   function begin(players:string[]){
     const r={id:crypto.randomUUID(),created_at:new Date().toISOString(),game:{names:players,start,double,turns:[]}}
@@ -93,12 +97,12 @@ export function mount(root:HTMLElement, rows:Round[], save:(r:Round)=>void, more
     const resume=paused??rows.find(r=>!summary(r.game).some(p=>p.rest===0))
     return `${resume?btn('row'+rows.indexOf(resume),'<small>Fortsetzen · '+rules(resume.game)+'</small><br>'+resume.game.names.map(esc).join(' · ')+' →'):''}
       <div class="hero"><small>DEIN SPIEL</small><h1>Neue Runde</h1></div>
-      <section><div class="line"><strong>Spieler</strong>${btn('minus','−',false,count===1)}<b>${count}</b>${btn('plus','+',false,count===12)}</div>
+      <div class="dart-setup"><section><div class="line"><strong>Spieler</strong>${btn('minus','−',false,count===1)}<b>${count}</b>${btn('plus','+',false,count===12)}</div>
       ${Array.from({length:count},(_,i)=>`<label><b>${i+1}</b><input maxlength="24" autocomplete="off" data-i="${i}" value="${esc(names[i]||'')}" placeholder="Spieler ${i+1}"></label>`).join('')}
-      <h3>Startpunkte</h3><div class="line">${[301,501,701].map(n=>btn('start'+n,''+n,n===start)).join('')}</div>
+      </section><section><h3>Startpunkte</h3><div class="line">${[301,501,701].map(n=>btn('start'+n,''+n,n===start)).join('')}</div>
       <h3>Finish</h3><div class="line">${btn('straight','Single Out',!double)}${btn('double','Double Out',double)}</div>
       <p>${double?'Mit einem Doppel oder Bull (50) auf genau 0.':'Mit einem beliebigen Treffer auf genau 0.'} Wer überwirft, behält den alten Rest.</p>
-      ${btn('begin','Runde starten →',true)}</section>`
+      ${btn('begin','Runde starten →',true)}</section></div>`
   }
   function archive(){
     return '<h1>Meine Runden</h1>'+ (rows.length?rows.map((r,i)=>{
@@ -131,7 +135,7 @@ export function mount(root:HTMLElement, rows:Round[], save:(r:Round)=>void, more
     const next=stats[(index+1)%stats.length]
     const last=g.turns.at(-1)
     const note=last?'Zuletzt · '+esc(prev.name)+' '+(last.bust?'überworfen':last.points):'Doppel oder Triple? Erst ×2 oder ×3 antippen.'
-    const board=`<div class="dartbar">${btn('setup','Ⅱ Pause')}<small>${rules(g)}<br>Aufnahme ${Math.floor(g.turns.length/stats.length)+1}</small>${btn('stats','Statistik')}</div>
+    const board=`<div class="dartbar">${btn('setup','Ⅱ Pause')}<small>${rules(g)}<br>Aufnahme ${Math.floor(g.turns.length/stats.length)+1}</small>${btn('stats','Statistik')}<button data-do="screen"><span aria-label="Vollbild">⛶</span><span aria-label="Vollbild beenden">↙</span></button></div>
       <div class="scores" aria-live="polite">
         <div class="active"><strong>▶ ${esc(player.name)}</strong><b data-rest>${left}</b><small>Rest · Ø ${player.avg}</small></div>
         <div><strong>${next===player?'Training':esc(next.name)}</strong><b>${next===player?player.best:next.rest}</b><small>${next===player?'Bestwert':'Danach · Ø '+next.avg}</small></div>
@@ -151,7 +155,7 @@ export function mount(root:HTMLElement, rows:Round[], save:(r:Round)=>void, more
       <div class="entry">${single?slots:'<span class="typed">Punkte</span>'}<b>${single?total:digits||'–'}</b>
       ${btn('back','⌫',false,!canFix)}</div>`
     return `<div class="live"><div class="scorebox">${board}${controls}</div>
-      <div class="pad">${question?prompt+(question==='finish'&&g.double?btn('bust','Kein Doppel · überworfen'):'')+btn('cancel','Zurück'):pad}</div></div>`
+      <div class="pad ${question?'prompt':single?'throws':'sum-pad'}">${question?prompt+(question==='finish'&&g.double?btn('bust','Kein Doppel · überworfen'):'')+btn('cancel','Zurück'):pad}</div></div>`
   }
   function draw(){
     if(current && !history && !summary(current.game).some(p=>p.rest===0)){
@@ -167,7 +171,7 @@ export function mount(root:HTMLElement, rows:Round[], save:(r:Round)=>void, more
   }
   root.onclick=async e=>{
     const button=(e.target as HTMLElement).closest('button')
-    if(!button || button.disabled) return
+    if(!button || button.disabled || button.dataset.do==='screen') return
     const a=button.dataset.do!, n=Number(a.replace(/^[a-z]+/,''))
     message=''
     if(a==='setup'){
@@ -175,7 +179,7 @@ export function mount(root:HTMLElement, rows:Round[], save:(r:Round)=>void, more
       else if(current && !history) paused=undefined
       return open()
     }
-    if(a==='history'){if(current && !summary(current.game).some(p=>!p.rest)) paused=current; clear(); history=true; panel=false; draw(); window.scrollTo(0,0); return}
+    if(a==='history'){if(current && !summary(current.game).some(p=>!p.rest)) paused=current; clear(); history=true; panel=false; draw(); scrollTop(); return}
     if(a==='more'){
       button.disabled=true
       try{const next=await more(); rows.push(...next); remaining=next.length===pageSize}
@@ -203,10 +207,10 @@ export function mount(root:HTMLElement, rows:Round[], save:(r:Round)=>void, more
         save(r); clear()
       }
       if(a==='stats'||a==='close'){
-        panel=a==='stats'; draw(); window.scrollTo(0,0); return
+        panel=a==='stats'; draw(); scrollTop(); return
       }
       if(a==='again') return begin([...g.names.slice(1),g.names[0]])
-      if(a==='undo'){g.turns.pop();save(r);clear();panel=false;window.scrollTo(0,0)}
+      if(a==='undo'){g.turns.pop();save(r);clear();panel=false;scrollTop()}
       if((a==='sum' && single)||(a==='each' && !single)){clear(); single=a==='each'}
       if(a==='back'||a==='cancel'){
         question=''

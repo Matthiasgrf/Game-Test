@@ -10,3 +10,8 @@ D steht für Doppel, T für Triple und Bull für 50. Die Löschtaste nimmt auch 
 Spielerwechsel den letzten Dart zurück. Bei älteren Runden ohne Einzeldarts öffnet
 sie die Summe zur Korrektur. Unter Statistik lassen sich Aufnahmen ganz zurücknehmen.
 Pause speichert die Einzeldarts und führt zur Aufstellung. Fortsetzen öffnet die laufende Runde.
+
+Darts nutzt die gesamte Browserfläche. Beim Start oder Öffnen einer Runde wird
+Vollbild angefragt, sofern verfügbar. Über ⛶ oder die Vollbildtaste lässt sich
+der Modus wechseln. Über Pause gelangt man zurück zur Aufstellung und zu „Alle Spiele“.
+Im Handy-Querformat stehen Spielstand und Korrektur links, die Eingabetasten rechts.

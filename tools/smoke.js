@@ -197,6 +197,32 @@ async function checkDarts(page, problems) {
   await page.getByText('Zuletzt · Ada überworfen').waitFor();
   await act('stats undo mul2 hit19 again');
   await page.getByText('▶ Ben').waitFor();
+  const original = page.viewportSize();
+  for (const [width, height] of [[568,320],[667,375],[844,390]]) {
+    await page.setViewportSize({width, height});
+    for (const mode of ['sum','each']) {
+      await act(mode);
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      const issues = await page.evaluate(() => {
+        const surface = document.querySelector('.dart-screen');
+        const score = surface.querySelector('.scorebox').getBoundingClientRect();
+        const pad = surface.querySelector('.pad').getBoundingClientRect();
+        const errors = [];
+        if (score.right > pad.left + 1) errors.push('Spalten überlappen');
+        if (surface.scrollWidth > surface.clientWidth + 1) errors.push('horizontaler Überlauf');
+        for (const el of surface.querySelectorAll('.live button,.scores,.entry,.tip')) {
+          const r = el.getBoundingClientRect();
+          if (!r.width) continue;
+          if (r.top < -1 || r.bottom > innerHeight + 1 || r.left < -1 || r.right > innerWidth + 1)
+            errors.push('abgeschnitten: ' + (el.dataset.do || el.className));
+          if (el.closest('.pad') && r.height < 40) errors.push('Taste zu klein: ' + el.dataset.do);
+        }
+        return errors;
+      });
+      if (issues.length) problems.push('Darts ' + width + '×' + height + ' ' + mode + ': ' + issues.join(', '));
+    }
+  }
+  await page.setViewportSize(original);
   if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1))
     problems.push('Dartfeld zu breit');
 }
