@@ -56,8 +56,7 @@ export default function DartGame() {
       if (action === "screen" || (!attempted.current && (action === "begin" || action?.startsWith("row")))) void toggle();
     }}>
     <div className="dart-home">
-      <Link to="/">‹ Alle Spiele</Link>
-      {available && <button data-do="screen">{active ? "Vollbild beenden" : "⛶ Vollbild"}</button>}
+      <Link to="/">Alle Spiele ↗</Link>
     </div>
     {failed && <button className="dart-failure" onClick={() => setFailed(false)}>
       Vollbild vom Browser abgelehnt · Schließen
