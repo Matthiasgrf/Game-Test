@@ -194,7 +194,7 @@ async function checkDarts(page, problems) {
   await page.getByText('Privat gespeichert').waitFor();
   await page.reload();
   await act('history row0');
-  await page.getByText('GEWONNEN', { exact: false }).waitFor();
+  await page.locator('.dartapp .hero').getByText('GEWONNEN', { exact: false }).waitFor();
   await act('undo each mul3 hit19 hit0 hit19 hit62 hit62 hit62 hit19 hit19 attempt2');
   await page.getByText('Zuletzt · Ada überworfen').waitFor();
   await act('stats undo mul2 hit19');

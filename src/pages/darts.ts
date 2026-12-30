@@ -245,11 +245,11 @@ export function mount(root:HTMLElement, rows:Round[], save:(r:Round)=>void, more
           ['Höchstes Finish',m.finish||'–'],
           ['Bestes Leg',m.bestLeg?m.bestLeg+' Darts':'–']
         ]
-        return `<section class="metrics"><div class="line"><strong>${esc(p.name)}</strong><em>${m.wins} Siege</em></div>
+        return `<section class="metrics"><div class="line"><strong>${esc(p.name)}</strong><em>${m.wins} ${m.wins===1?'Sieg':'Siege'}</em></div>
           <dl>${metrics.map(([k,v])=>'<dt>'+k+'</dt><dd>'+v+'</dd>').join('')}</dl>
           <small>Dieses Leg · ${p.darts+(i===index?hits.length:0)} Darts · Bestwert ${p.best} · ${p.busts} × überworfen</small></section>`
       }).join('')+`<details><summary>So wird gezählt</summary>
-        <p>Ø zeigt die Punkte pro drei Darts im Match. First 9 berücksichtigt pro Leg die ersten neun geworfenen Darts. Die Checkout-Quote zählt gewonnene Legs je Versuch auf ein Finish-Doppel, einschließlich Bull. Ohne erfasste Versuche steht ein Strich.</p>
+        <p>Ø zeigt die Punkte pro drei Darts im Match. First 9 berücksichtigt pro Leg die ersten neun geworfenen Darts. Die Checkout-Quote zählt erfolgreiche Abschlüsse je Versuch auf ein Finish-Doppel, einschließlich Bull. Ohne erfasste Versuche steht ein Strich.</p>
         <p>100+ enthält auch 140+ und 180. Ein neues Leg führt das Match fort. Ein Start im Menü beginnt ein neues Match.</p></details>`
       const comparison=`<div class="compare"><div><small>Spieler</small><small>Rest</small><small>Gesamt</small><small>Ø 3</small><small>Best</small></div>
         ${stats.map((p,i)=>`<div class="${(winner?p===winner:i===index)?'leading':''}"><strong>${esc(p.name)}</strong><b>${rest[i]}</b><b>${g.start-rest[i]}</b><b>${avg(match[i].points,match[i].darts)}</b><b>${p.best}</b></div>`).join('')}</div>`
