@@ -37,7 +37,7 @@
 .dartapp .five { grid-template-columns:repeat(5,1fr) }
 .dartapp .five button { font-size:18px; min-height:46px }
 .dartapp [data-do^=quick] { color:#abdeff }
-.dartapp [data-do^=row] { text-align:left; padding:14px; line-height:1.6 }
+.dartapp .dart-round [data-do^=row] { text-align:left; padding:14px; line-height:1.6 }
 .dartapp div:not(.line,.grid,.modes,.dartbar,.entry)>button+button { margin-top:8px }
 .dartapp [role=alert],.dartapp [data-do=bust] { color:#ffb5a1 }
 .dartapp summary { padding:14px 0; cursor:pointer }
@@ -266,7 +266,7 @@ body:has(.dart-screen) header {display:none}
   display:flex; flex-wrap:wrap; gap:5px; padding-top:4px; background:#0d1926;
   align-self:end; min-width:0; border-top:1px solid #35475a;
 }
-.dartapp .dartbar button {flex:1 1 0; min-height:44px; padding:4px; font-size:14px; line-height:1.15; margin:0}
+.dartapp .dartbar button {text-align:center; flex:1 1 0; min-height:44px; padding:4px; font-size:14px; line-height:1.15; margin:0}
 .dartapp .dartbar button[data-do=screen] {flex:0 0 44px}
 .dartapp .dartbar [data-do=close] {flex:2 0 140px}
 .dartapp .dartbar [data-do=setup] {color:#d7eaff; background:#22354b}
@@ -281,7 +281,6 @@ body:has(.dart-screen) header {display:none}
   .dartapp .dartbar [data-do=close],.dartapp .dartbar [data-do=again] {grid-row:1;grid-column:1/-1}
   .dartapp .dartbar button {font-size:13px}
   .dartapp .dartbar button[data-do=screen] {width:42px}
-  .dartapp .dartbar button[data-do^=row] {padding:4px; text-align:center;line-height:1.15}
   .dartapp .dart-title {font-size:12px}
 }
 @container (min-width:540px) and (aspect-ratio > 1/1) {
@@ -307,4 +306,12 @@ body:has(.dart-screen) header {display:none}
 @container (aspect-ratio <= 1/1) {
   .dartapp .dart-view .live {--gap:4px; --key:clamp(40px,calc((100cqh - 382px) / 6),68px)}
   .dartapp .dart-view .live:has(.roster) {--key:clamp(40px,calc((100cqh - 480px) / 6),68px)}
+}
+
+.dartapp .dart-round {
+  display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px;
+  align-items:center; margin-bottom:10px;
+}
+.dartapp .dart-round [data-do^=remove] {
+  background:#391f2a; color:#ffbabb; border-color:#834454; padding-inline:10px;
 }

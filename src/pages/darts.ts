@@ -165,13 +165,14 @@ const btn=(id:string,label:string,active=false,disabled=false)=>
   `<button data-do="${id}" ${id==='back'?'aria-label="Letzte Eingabe korrigieren"':''} class="${active?'lit':''}" ${/^(mul|each|sum|start|double|straight)/.test(id)?'aria-pressed="'+active+'"':''} ${disabled?'disabled':''}>${label}</button>`
 const rules=(g:Game)=>g.start+' · '+(g.double?'Double Out':'Single Out')
 
-export function mount(root:HTMLElement, rows:Round[], save:(r:Round)=>void, more:()=>Promise<Round[]>, pageSize:number){
+export function mount(root:HTMLElement, rows:Round[], save:(r:Round)=>void, more:()=>Promise<Round[]>, pageSize:number, remove:(id:string)=>Promise<string|void>){
   const last=rows[0]?.game
   let names=last?.names.slice()??['',''], count=names.length
   let start=last?.start??501, double=last?.double??false
   let current:Round|undefined, history=false, remaining=rows.length===pageSize
   let digits='', hits:Hit[]=[], single=true, factor=1, question='', message=''
   let review:{turn:Turn,minimum:number,maximum:number}|undefined
+  let archiveBusy=false
   let panel=false, paused:Round|undefined
   function restore(g:Game){
     hits=(g.pending??[]).map(i=>fields[i])
@@ -212,9 +213,10 @@ export function mount(root:HTMLElement, rows:Round[], save:(r:Round)=>void, more
       </section></div>`
   }
   function archive(){
-    return '<h1>Meine Runden</h1>'+ (rows.length?rows.map((r,i)=>{
+    return '<h1>Meine Runden</h1>'+ (rows.length || remaining?rows.map((r,i)=>{
       const winner=summary(r.game).find(p=>!p.rest)
-      return btn('row'+i,`<small>${new Date(r.created_at).toLocaleString('de-DE')} · ${rules(r.game)}</small><br>${r.game.names.map(esc).join(' · ')}<br><em>${winner?'Sieg für '+esc(winner.name):'Fortsetzen →'}</em>`)
+      const entry=btn('row'+i,`<small>${new Date(r.created_at).toLocaleString('de-DE')} · ${rules(r.game)}</small><br>${r.game.names.map(esc).join(' · ')}<br><em>${winner?'Sieg für '+esc(winner.name):'Fortsetzen →'}</em>`)
+      return '<div class="dart-round">'+entry+btn('remove'+i,'Löschen')+'</div>'
     }).join(''):'<p>Noch keine Runden gespielt.</p>')+(remaining?btn('more','Ältere laden'):'')
   }
   function play(g:Game){
@@ -335,7 +337,7 @@ export function mount(root:HTMLElement, rows:Round[], save:(r:Round)=>void, more
   }
   root.onclick=async e=>{
     const button=(e.target as HTMLElement).closest('button')
-    if(!button || button.disabled || button.dataset.do==='screen') return
+    if(archiveBusy || !button || button.disabled || button.dataset.do==='screen') return
     const a=button.dataset.do!, n=Number(a.replace(/^[a-z]+/,''))
     message=''
     if(a==='setup'){
@@ -353,10 +355,35 @@ export function mount(root:HTMLElement, rows:Round[], save:(r:Round)=>void, more
     if(a==='leaveHistory'||a==='close'){
       history=false; panel=false; draw(); scrollTop(); return
     }
+    if(a.startsWith('remove')){
+      const r=rows[n]
+      const info=new Date(r.created_at).toLocaleString('de-DE')+' · '+rules(r.game)
+      if(!window.confirm('Diese Runde endgültig löschen?\n'+info+'\n'+r.game.names.join(' · '))) return
+      const top=root.querySelector('.dart-view')?.scrollTop ?? 0
+      archiveBusy=true
+      button.disabled=true
+      button.textContent='Lösche …'
+      try{
+        const warning=await remove(r.id)
+        if(warning) message=warning
+        else {
+          rows.splice(n,1)
+          if(paused===r) paused=undefined
+          if(current===r){current=undefined; panel=false; clear()}
+        }
+      }catch{message='Löschen fehlgeschlagen. Bitte erneut versuchen.'}
+      finally{archiveBusy=false}
+      draw()
+      const view=root.querySelector('.dart-view')
+      if(view && !message) view.scrollTop=top
+      return
+    }
     if(a==='more'){
+      archiveBusy=true
       button.disabled=true
       try{const next=await more(); rows.push(...next); remaining=next.length===pageSize}
       catch{message='Laden fehlgeschlagen. Bitte erneut versuchen.'}
+      finally{archiveBusy=false}
     }else if(a.startsWith('row')){
       const r=rows[n]
       names=r.game.names.slice(); count=names.length; start=r.game.start; double=r.game.double
