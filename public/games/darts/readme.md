@@ -31,3 +31,7 @@ mit dynamischer Neuberechnung für die verbleibenden Darts. D bedeutet Doppel, T
 
 Die Spielnavigation bleibt unten sichtbar. „Zurück zum Spiel“ schließt die Statistik,
 auch nach dem Scrollen. Nur „Alle Spiele“ oben rechts verlässt Darts.
+
+Unter „Verlauf“ kannst du eine eigene laufende oder abgeschlossene Runde über „Löschen“
+nach Bestätigung dauerhaft entfernen. Andere Runden und die darin bereits gespeicherten
+Zwischenstände früherer Legs bleiben unverändert.

@@ -56,7 +56,14 @@ export default function Darts({ owner }: { owner: string }) {
         const next = await more();
         next.forEach(r => known.add(r.id));
         return next;
-      }, size);
+      }, size, async id => {
+        if (pending.has(id)) return "Bitte warte, bis die Runde gespeichert ist.";
+        const { error } = await supabase.from("dart_rounds")
+          .delete().eq("owner_id", owner).eq("id", id).select("id").single();
+        if (error) throw error;
+        if (known.delete(id)) offset--;
+        if (alive) setStatus("Runde gelöscht");
+      });
     }).catch(() => { if (alive) setStatus("Laden fehlgeschlagen"); });
     return () => { alive = false; window.removeEventListener("beforeunload", warn); };
   }, [owner, attempt]);
