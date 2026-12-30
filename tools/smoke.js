@@ -181,6 +181,16 @@ async function checkDarts(page, problems) {
   const top = (await firstKey.boundingBox()).y;
   await act('mul3 hit19');
   await page.locator('[data-rest]', {hasText:'241'}).waitFor();
+  await act('stats');
+  await page.locator('.dart-view').evaluate(el => { el.scrollTop = el.scrollHeight; });
+  const back = page.getByRole('button', {name:'Zurück zum Spiel', exact:true});
+  if (!await back.evaluate(el => {
+    const rect=el.getBoundingClientRect();
+    return rect.bottom <= innerHeight && rect.top > innerHeight - 160 &&
+      el.contains(document.elementFromPoint(rect.x + rect.width/2, rect.y + rect.height/2));
+  })) problems.push('Rückweg aus der Statistik nicht sichtbar');
+  await act('close');
+  if (await page.locator('[data-rest]').innerText() !== '241') problems.push('Wurf nach Statistik verloren');
   await act('mul3 hit19 mul3 hit19 back');
   if (await page.locator('[data-rest]').innerText() !== '181') problems.push('Korrektur nach Spielerwechsel fehlgeschlagen');
   await page.getByText('Privat gespeichert').waitFor();
@@ -230,6 +240,12 @@ async function checkDarts(page, problems) {
         const pad = surface.querySelector('.pad').getBoundingClientRect();
         const errors = [];
         if (innerWidth > innerHeight && score.right > pad.left + 1) errors.push('Spalten überlappen');
+        const home = surface.querySelector('.dart-home a').getBoundingClientRect();
+        const dock = surface.querySelector('.dartbar').getBoundingClientRect();
+        if (home.right < innerWidth - 28 || home.top > 25 || home.width === 0) errors.push('Alle Spiele nicht oben rechts');
+        if (dock.bottom < innerHeight - 25 || dock.bottom > innerHeight + 1) errors.push('Spielnavigation nicht unten');
+        if (Math.min(dock.right,pad.right)>Math.max(dock.left,pad.left) && pad.bottom > dock.top+1)
+          errors.push('Navigation überdeckt Eingabefeld');
         if (surface.scrollWidth > surface.clientWidth + 1) errors.push('horizontaler Überlauf');
         const cards = surface.querySelectorAll('[data-seat]');
         if (surface.querySelectorAll('[data-average]').length !== 12) errors.push('Average fehlt');

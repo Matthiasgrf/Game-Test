@@ -13,7 +13,7 @@ Pause speichert die Einzeldarts und führt zur Aufstellung. Fortsetzen öffnet d
 
 Darts nutzt die gesamte Browserfläche. Beim Start oder Öffnen einer Runde wird
 Vollbild angefragt, sofern verfügbar. Über ⛶ oder die Vollbildtaste lässt sich
-der Modus wechseln. Über Pause gelangt man zurück zur Aufstellung und zu „Alle Spiele“.
+der Modus wechseln. Über Menü gelangt man zurück zur Aufstellung und zu „Alle Spiele“.
 Im Handy-Querformat stehen Spielstand und Korrektur links, die Eingabetasten rechts.
 
 Alle Spieler bleiben in Startreihenfolge sichtbar. Die große Zahl zeigt den Rest,
@@ -28,3 +28,6 @@ Bei Summeneingabe über die Neun-Dart-Grenze ohne Einzelwerte wird der First-9-W
 Versuche auf das Finish-Doppel oder Bull. Unklare Versuche werden abgefragt, alte Daten nicht geschätzt.
 Checkout-Strategie nach https://www.uni-muenster.de/IT.GuidoWessendorf/checkout.html
 mit dynamischer Neuberechnung für die verbleibenden Darts. D bedeutet Doppel, T Triple und Bull 50.
+
+Die Spielnavigation bleibt unten sichtbar. „Zurück zum Spiel“ schließt die Statistik,
+auch nach dem Scrollen. Nur „Alle Spiele“ oben rechts verlässt Darts.

@@ -52,16 +52,14 @@
 .dartapp .five [data-do^=hit] { font-size:22px }
 
 /* Während des Spiels bleibt die Fläche für die Eingabe reserviert. */
-.dart-screen:has(.live) .dart-home {display:none}
 .dartapp:has(.live) {background:transparent; padding:0; margin:auto; box-shadow:none}
 .dartapp .live {--gap:clamp(4px,.8svh,8px); --key:clamp(44px,calc((100svh - 355px) / 6),68px)}
-.dartapp .dartbar,.dartapp .modes,.dartapp .entry,.dartapp .scores {
+.dartapp .modes,.dartapp .entry,.dartapp .scores {
   display:grid; gap:var(--gap); align-items:center; grid-template-columns:repeat(2,minmax(0,1fr))
 }
-.dartapp .dartbar {grid-template-columns:1fr 1.65fr 1fr; text-align:center; margin-bottom:var(--gap)}
 .dartapp .dartbar small {font-size:13px; line-height:1.28}
 .dartapp .live button {border-radius:10px; padding:3px; min-height:44px}
-.dartapp .dartbar button,.dartapp .modes button {font-size:15px; background:transparent; border-color:#35475a}
+.dartapp .modes button {font-size:15px; background:transparent; border-color:#35475a}
 .dartapp .scores>div {background:#192c40; padding:7px 10px; border-radius:14px; text-align:center; min-width:0}
 .dartapp .scores .active {background:#ceff6b; color:#122516}
 .dartapp .active small {color:#324e20}
@@ -99,27 +97,25 @@ body:has(.dart-screen) {padding:0; overflow:hidden; background:#0d1926}
 body:has(.dart-screen) header {display:none}
 .dart-screen {
   position:fixed; inset:0; z-index:20; width:100%; height:100vh; height:100dvh;
-  overflow:auto; overscroll-behavior:contain; background:#0d1926; color:#f5fbff;
+  overflow:hidden; overscroll-behavior:contain; background:#0d1926; color:#f5fbff;
   padding:max(5px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right))
           max(5px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
   container-type:size;
 }
 .dart-screen::backdrop {background:#0d1926}
-.dart-home {max-width:540px; margin:0 auto 6px; display:flex; align-items:center; justify-content:space-between}
-.dart-home a,.dart-home button {display:flex; align-items:center; padding:0 12px; min-height:44px;
-  color:#e7f2ff; background:#1b3045; border-radius:10px; text-decoration:none; font-weight:650}
+.dart-home {position:absolute; top:max(5px,env(safe-area-inset-top)); right:max(8px,env(safe-area-inset-right)); z-index:2}
+.dart-home a {display:flex; align-items:center; justify-content:center; height:38px; width:108px; color:#e7f2ff; background:#1b3045; border-radius:10px; text-decoration:none; font-size:14px; font-weight:650}
 .dart-failure {position:fixed; top:10px; left:50%; transform:translateX(-50%); z-index:3; background:#843e2c}
 .dartapp .dartbar [data-do=screen] {display:none; font-size:24px; line-height:1}
-.dart-screen[data-expand] .dartbar {grid-template-columns:1fr 1.55fr 1.1fr 42px}
 .dart-screen[data-expand] .dartbar [data-do=screen] {display:block}
 .dart-screen:not([data-expanded]) [data-do=screen] span:last-child,
 .dart-screen[data-expanded] [data-do=screen] span:first-child {display:none}
 .dartapp:has(.live) footer {line-height:18px; margin:2px 0 0}
-.dartapp:has(.live) [role=alert]:not(:empty) {position:fixed; bottom:0; left:0; right:0; z-index:2;
+.dartapp:has(.live) [role=alert]:not(:empty) {position:fixed; top:0; left:0; right:0; z-index:2;
   background:#482622; pointer-events:none; padding:2px; font-size:13px}
 .dartapp .dart-setup h3:first-child {margin-top:5px}
 @container (min-width:540px) and (aspect-ratio > 1/1) {
-  .dart-home,.dartapp {max-width:1000px}
+  .dartapp {max-width:1000px}
   .dartapp .dart-setup {display:grid; grid-template-columns:1fr 1fr; gap:10px; align-items:start}
   .dartapp .dart-setup section {margin:0}
   .dartapp:has(.dart-setup) .hero {display:none}
@@ -131,7 +127,7 @@ body:has(.dart-screen) header {display:none}
     gap:clamp(8px,1.7cqw,26px); align-items:stretch;
   }
   .dartapp .scorebox {min-width:0; display:grid; gap:var(--gap);
-    grid-template-rows: auto minmax(0,1fr) auto auto auto auto}
+    grid-template-rows:minmax(0,1fr) auto auto auto auto}
   .dartapp .scorebox>* {min-width:0; margin:0}
   .dartapp .scores {align-items:stretch}
   .dartapp .scores>div {display:flex; flex-direction:column; justify-content:center; padding:3px 5px}
@@ -163,16 +159,12 @@ body:has(.dart-screen) header {display:none}
   .dartapp .dart-setup section {padding:6px}
 }
 @container (max-width:660px) {
-  .dartapp .dartbar button:not([data-do=screen]) {font-size:13px}
   .dartapp .dartbar small {font-size:11px}
   .dartapp .entry {grid-template-columns:repeat(4,minmax(0,1fr)) 42px}
   .dartapp .entry b {font-size:20px}
   .dartapp .entry span {font-size:12px}
 }
 @container (max-width:600px) and (aspect-ratio > 1/1) {
-  .dartapp .dartbar {gap:2px}
-  .dart-screen[data-expand] .dartbar {grid-template-columns:1fr 1.4fr 1.1fr 36px}
-  .dartapp .dartbar button:not([data-do=screen]) {font-size:12px}
   .dartapp .dartbar small {font-size:10px}
   .dartapp .pad .line [data-do^=hit] {font-size:15px}
 }
@@ -203,7 +195,6 @@ body:has(.dart-screen) header {display:none}
 }
 @container (max-height:350px) and (aspect-ratio > 1/1) {
   .dartapp .scorebox:has(.roster) .note {display:none}
-  .dartapp .scorebox:has(.roster) {grid-template-rows:auto minmax(0,1fr) auto auto auto}
 }
 @container (aspect-ratio <= 1/1) and (max-height:780px) {
   .dartapp .live:has(.roster) {--gap:4px; --key:clamp(40px,calc((100cqh - 419px) / 6),58px)}
@@ -216,8 +207,6 @@ body:has(.dart-screen) header {display:none}
 
 /* Short landscape displays need the full left column for four rows of scores. */
 @container (aspect-ratio > 1/1) and (max-height:350px) {
-  .dartapp:has(.roster) .live {height:100cqh}
-  .dartapp:has(.roster) footer:not(:has(button)) {display:none}
   .dartapp .roster .tally {gap:2px; align-items:center}
   .dartapp .roster strong {font-size:11px; line-height:12px}
   .dartapp .roster b {font-size:15px; line-height:16px}
@@ -236,10 +225,8 @@ body:has(.dart-screen) header {display:none}
 .dartapp .roster small {font-size:clamp(11px,3.2cqw,16px)}
 .dartapp .compare>div {grid-template-columns:minmax(0,1fr) 35px 52px 45px 33px;font-size:14px}
 .dartapp .compare small {font-size:12px}
-.dartapp .dartbar [data-do=setup] {color:#d7eaff;background:#22354b}
 @container (aspect-ratio > 1/1) and (max-height:410px) {
   .dartapp .scorebox:has(.roster) .note {display:none}
-  .dartapp .scorebox:has(.roster) {grid-template-rows:auto minmax(0,1fr) auto auto auto}
   .dartapp .roster strong {font-size:12px;line-height:13px}
   .dartapp .roster .figures small {font-size:11px;line-height:11px}
   .dartapp .roster .tally {gap:2px}
@@ -259,4 +246,65 @@ body:has(.dart-screen) header {display:none}
   .dartapp .roster strong {font-size:12px;line-height:13px}
   .dartapp .roster .tally {gap:3px}
   .dartapp .scorebox:has(.roster) .tip {margin-top:0;line-height:18px}
+}
+
+/* Only the view scrolls. Game actions remain in their own bottom row. */
+.dart-screen .dartapp {
+  position:relative; height:100%; padding:0; background:transparent; box-shadow:none;
+  --dock:48px; --head:42px;
+}
+.dartapp>div:first-child {
+  height:100%; display:grid; grid-template-columns:minmax(0,1fr);
+  grid-template-rows:var(--head) minmax(0,1fr) auto;
+}
+.dartapp .dart-title {
+  color:var(--lime); font-size:13px; font-weight:700; line-height:19px;
+  max-width:calc(100% - 112px); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.dartapp .dart-view {min-height:0; overflow:auto; overscroll-behavior:contain; padding:4px 1px}
+.dartapp .dartbar {
+  display:flex; flex-wrap:wrap; gap:5px; padding-top:4px; background:#0d1926;
+  align-self:end; min-width:0; border-top:1px solid #35475a;
+}
+.dartapp .dartbar button {flex:1 1 0; min-height:44px; padding:4px; font-size:14px; line-height:1.15; margin:0}
+.dartapp .dartbar button[data-do=screen] {flex:0 0 44px}
+.dartapp .dartbar [data-do=close] {flex:2 0 140px}
+.dartapp .dartbar [data-do=setup] {color:#d7eaff; background:#22354b}
+.dart-screen .dartapp footer {
+  position:absolute; top:19px; left:0; font-size:12px; line-height:17px; margin:0;
+  white-space:nowrap; color:#b6cadd;
+}
+.dartapp footer:has(button) {z-index:4; background:#482622; padding:6px; white-space:normal}
+.dartapp .dart-view h2 {margin:8px 0}
+@container(max-width:500px){
+  .dartapp .dartbar:has([data-do=close],[data-do=again]) {display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto}
+  .dartapp .dartbar [data-do=close],.dartapp .dartbar [data-do=again] {grid-row:1;grid-column:1/-1}
+  .dartapp .dartbar button {font-size:13px}
+  .dartapp .dartbar button[data-do=screen] {width:42px}
+  .dartapp .dartbar button[data-do^=row] {padding:4px; text-align:center;line-height:1.15}
+  .dartapp .dart-title {font-size:12px}
+}
+@container (min-width:540px) and (aspect-ratio > 1/1) {
+  .dartapp:has(.live)>div:first-child {
+    grid-template-columns:minmax(0,44fr) minmax(0,56fr);
+    grid-template-rows:var(--head) minmax(0,1fr) auto;
+    column-gap:clamp(8px,1.7cqw,26px);
+  }
+  .dartapp:has(.live) .dart-view,.dartapp .dart-view .live {display:contents}
+  .dartapp:has(.live) .dart-title {grid-column:2;grid-row:1}
+  .dart-screen .dartapp:has(.live) footer {left:calc(44% + clamp(8px,1.7cqw,26px) * .44)}
+  .dartapp .scorebox {grid-column:1;grid-row:1/3;min-height:0;padding-bottom:4px}
+  .dartapp .pad {grid-column:2;grid-row:2/4;min-height:0}
+  .dartapp:has(.live) .dartbar {grid-column:1;grid-row:3}
+  .dartapp .dart-view [role=alert]:empty {display:none}
+  .dartapp .pad.prompt {max-height:100%;overflow:auto}
+}
+@container (aspect-ratio > 1/1) and (max-height:410px) {
+  .dartapp .scorebox:has(.roster) {grid-template-rows:minmax(0,1fr) auto auto auto}
+  .dartapp:has(.live) .dartbar button {min-height:40px}
+  .dartapp:has(.live) .dart-title {font-size:11px}
+}
+@container (aspect-ratio <= 1/1) {
+  .dartapp .dart-view .live {--gap:4px; --key:clamp(40px,calc((100cqh - 382px) / 6),68px)}
+  .dartapp .dart-view .live:has(.roster) {--key:clamp(40px,calc((100cqh - 480px) / 6),68px)}
 }

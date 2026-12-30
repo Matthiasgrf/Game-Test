@@ -179,7 +179,7 @@ export function mount(root:HTMLElement, rows:Round[], save:(r:Round)=>void, more
   }
   function clear(){review=undefined; digits=''; hits=[]; factor=1; question=''; message=''}
   function scrollTop(){
-    const screen=root.closest?.('.dart-screen')
+    const screen=root.querySelector?.('.dart-view')
     if(screen) screen.scrollTop=0
   }
   function open(r?:Round){
@@ -202,15 +202,14 @@ export function mount(root:HTMLElement, rows:Round[], save:(r:Round)=>void, more
     open(r)
   }
   function setup(){
-    const resume=paused??rows.find(r=>!summary(r.game).some(p=>p.rest===0))
-    return `${resume?btn('row'+rows.indexOf(resume),'<small>Fortsetzen · '+rules(resume.game)+'</small><br>'+resume.game.names.map(esc).join(' · ')+' →'):''}
+    return `
       <div class="hero"><small>DEIN SPIEL</small><h1>Neue Runde</h1></div>
       <div class="dart-setup"><section><div class="line"><strong>Spieler</strong>${btn('minus','−',false,count===1)}<b>${count}</b>${btn('plus','+',false,count===12)}</div>
       ${Array.from({length:count},(_,i)=>`<label><b>${i+1}</b><input maxlength="24" autocomplete="off" data-i="${i}" value="${esc(names[i]||'')}" placeholder="Spieler ${i+1}"></label>`).join('')}
       </section><section><h3>Startpunkte</h3><div class="line">${[301,501,701].map(n=>btn('start'+n,''+n,n===start)).join('')}</div>
       <h3>Finish</h3><div class="line">${btn('straight','Single Out',!double)}${btn('double','Double Out',double)}</div>
       <p>${double?'Mit einem Doppel oder Bull (50) auf genau 0.':'Mit einem beliebigen Treffer auf genau 0.'} Wer überwirft, behält den alten Rest.</p>
-      ${btn('begin','Runde starten →',true)}</section></div>`
+      </section></div>`
   }
   function archive(){
     return '<h1>Meine Runden</h1>'+ (rows.length?rows.map((r,i)=>{
@@ -226,7 +225,7 @@ export function mount(root:HTMLElement, rows:Round[], save:(r:Round)=>void, more
         <h3>Wie viele Darts gingen auf ein Finish-Doppel?</h3>
         <p>Auch Fehlversuche und Würfe auf Bull zum Auschecken zählen.${minimum?' Den Treffer mitzählen.':''}</p>
         <div class="line">${Array.from({length:maximum-minimum+1},(_,k)=>btn('attempt'+(k+minimum),String(k+minimum))).join('')}</div>
-        ${btn('revise','Eingabe korrigieren')}${btn('setup','‹ Zurück zum Menü')}</section>`
+        </section>`
     }
     const stats=summary(g), index=g.turns.length%stats.length, player=stats[index]
     const winner=stats.find(p=>!p.rest)
@@ -256,12 +255,11 @@ export function mount(root:HTMLElement, rows:Round[], save:(r:Round)=>void, more
       const log='<details><summary>Alle Aufnahmen ('+g.turns.length+')</summary>'+g.turns.map((t,i)=>
         `<p>${Math.floor(i/stats.length)+1} · ${esc(g.names[i%stats.length])} · ${t.bust?'Überworfen':t.points+' Punkte'} · ${t.hits?.map(k=>fields[k].label).join(' + ')??(t.darts+' Dart(s)')}</p>`).reverse().join('')+'</details>'
       if(winner) return `<div class="hero"><small>${rules(g)} · GEWONNEN</small><h1>${esc(winner.name)}</h1>Checkout mit ${winner.last?.points} Punkten</div>
-        ${btn('again',stats.length===1?'Nächstes Leg':'Nächstes Leg · Startspieler wechselt',true)}${btn('setup','Aufstellung ändern')}${comparison}${details}${log}${btn('undo','Letzte Aufnahme zurücknehmen')}`
-      return `<div class="line"><strong>Spielstand</strong>${btn('close','Weiter →',true)}</div>
+        ${comparison}${details}${log}`
+      return `<h2>Spielstatistik</h2>
         ${comparison}<small>Ø 3 = Punkte pro drei Darts · Best = höchste Aufnahme</small>
         ${details}${log}
-        ${btn('undo','Letzte Aufnahme zurücknehmen',false,!g.turns.length||!!hits.length||!!digits)}
-        ${btn('history','Meine Runden')}${btn('setup','‹ Zurück zum Menü')}`
+        `
     }
     const left=rest[index]
     const path=checkout(left,3-hits.length,g.double)
@@ -281,7 +279,7 @@ export function mount(root:HTMLElement, rows:Round[], save:(r:Round)=>void, more
     }).join('')
     const last=g.turns.at(-1)
     const note=last?'Zuletzt · '+esc(prev.name)+' '+(last.bust?'überworfen':last.points):'Doppel oder Triple? Erst ×2 oder ×3 antippen.'
-    const board=`<div class="dartbar"><button data-do="setup" aria-label="Zurück zum Menü · Spieler einstellen">‹ Menü</button><small>${rules(g)}<br>Aufnahme ${Math.floor(g.turns.length/stats.length)+1}</small>${btn('stats','Statistik')}<button data-do="screen"><span aria-label="Vollbild">⛶</span><span aria-label="Vollbild beenden">↙</span></button></div>
+    const board=`
       <div class="scores ${compact?'roster':''}" style="--cols:${columns};--rows:${Math.ceil(stats.length/columns)}" aria-label="Restpunkte, Gesamtpunkte und 3-Dart-Average" aria-live="polite">
         ${cards}
         ${stats.length===1?'<div><strong>Training</strong><b>'+player.best+'</b><small>Bestwert</small></div>':''}
@@ -303,13 +301,33 @@ export function mount(root:HTMLElement, rows:Round[], save:(r:Round)=>void, more
     return `<div class="live"><div class="scorebox">${board}${controls}</div>
       <div class="pad ${question?'prompt':single?'throws':'sum-pad'}">${question?prompt+(question==='finish'&&g.double?btn('bust','Kein Doppel · überworfen'):'')+btn('cancel','Zurück'):pad}</div></div>`
   }
-  function draw(){
-    if(current && !history && !summary(current.game).some(p=>p.rest===0)){
-      root.innerHTML='<div role="alert">'+message+'</div>'+play(current.game)
-      return
+  function navigation(){
+    const menu=btn('setup','‹ Menü')
+    const archive=btn('history','Verlauf')
+    const back=btn('close','Zurück zum Spiel',true)
+    if(history) return current ? (panel?back:btn('leaveHistory','‹ Zurück',true))+menu : menu
+    if(!current){
+      const resume=paused??rows.find(r=>!summary(r.game).some(p=>!p.rest))
+      return archive+(resume?btn('row'+rows.indexOf(resume),'Fortsetzen'):'')+btn('begin','Starten',true)
     }
-    root.innerHTML=`<div class="line top"><strong>◉ DARTS</strong>${btn('setup','Neu')}${btn('history','Verlauf',history)}</div>
-      <div role="alert">${message}</div>${history?archive():current?play(current.game):setup()}`
+    const g=current.game
+    if(review) return menu+btn('revise','Korrigieren',true)
+    if(panel) return back+btn('undo','Aufnahme zurück',false,!g.turns.length||!!hits.length||!!digits)+archive+menu
+    if(summary(g).some(p=>p.rest===0))
+      return menu+archive+btn('undo','Korrigieren')+btn('again','Nächstes Leg',true)
+    return menu+btn('stats','Statistik')
+  }
+  function draw(){
+    const g=current?.game
+    const live=g && !history && !panel && !review && !summary(g).some(p=>!p.rest)
+    const title=live ? rules(g)+' · Aufnahme '+(Math.floor(g.turns.length/g.names.length)+1) : '◉ DARTS'
+    const content=history?archive():g?play(g):setup()
+    root.innerHTML=`<div class="dart-title">${title}</div>
+      <div class="dart-view"><div role="alert">${message}</div>${content}</div>
+      <div class="dartbar" role="group" aria-label="Spielnavigation">
+        ${navigation()}
+        <button data-do="screen"><span aria-label="Vollbild">⛶</span><span aria-label="Vollbild beenden">↙</span></button>
+      </div>`
   }
   root.oninput=e=>{
     const input=e.target as HTMLInputElement
@@ -331,7 +349,10 @@ export function mount(root:HTMLElement, rows:Round[], save:(r:Round)=>void, more
       else if(current && !history) paused=undefined
       return open()
     }
-    if(a==='history'){if(current && !summary(current.game).some(p=>!p.rest)) paused=current; clear(); history=true; panel=false; draw(); scrollTop(); return}
+    if(a==='history'){history=true; draw(); scrollTop(); return}
+    if(a==='leaveHistory'||a==='close'){
+      history=false; panel=false; draw(); scrollTop(); return
+    }
     if(a==='more'){
       button.disabled=true
       try{const next=await more(); rows.push(...next); remaining=next.length===pageSize}
@@ -377,8 +398,8 @@ export function mount(root:HTMLElement, rows:Round[], save:(r:Round)=>void, more
         review=undefined; question=''
         draw(); return
       }
-      if(a==='stats'||a==='close'){
-        panel=a==='stats'; draw(); scrollTop(); return
+      if(a==='stats'){
+        panel=true; draw(); scrollTop(); return
       }
       if(a==='again') return begin([...g.names.slice(1),g.names[0]],matchStats(g))
       if(a==='undo'){g.turns.pop();save(r);clear();panel=false;scrollTop()}
