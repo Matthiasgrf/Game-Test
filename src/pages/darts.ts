@@ -114,11 +114,12 @@ export function mount(root:HTMLElement, rows:Round[], save:(r:Round)=>void, more
     const stats=summary(g), index=g.turns.length%stats.length, player=stats[index]
     const winner=stats.find(p=>!p.rest)
     const total=single?hits.reduce((s,h)=>s+h.value,0):Number(digits)
+    const rest=stats.map((p,i)=>p.rest-(single && i===index ? total : 0))
     if(winner || panel){
-      const details=stats.map((p,i)=>`<section><div class="line"><strong>${esc(p.name)}</strong><b>${p.rest-(single&&i===index?total:0)} Rest</b></div>
+      const details=stats.map((p,i)=>`<section><div class="line"><strong>${esc(p.name)}</strong><b>${rest[i]} Rest</b></div>
         <p>${p.darts} Darts · Ø ${p.avg} pro 3 Darts · Bestwert ${p.best}<br>${p.hundreds} × 100+ · ${p.busts} × überworfen</p></section>`).join('')
-      const comparison=`<div class="compare"><div><small>Spieler</small><small>Rest</small><small>Ø 3</small><small>Best</small></div>
-        ${stats.map((p,i)=>`<div class="${(winner?p===winner:i===index)?'leading':''}"><strong>${esc(p.name)}</strong><b>${p.rest-(single&&i===index?total:0)}</b><b>${p.avg}</b><b>${p.best}</b></div>`).join('')}</div>`
+      const comparison=`<div class="compare"><div><small>Spieler</small><small>Rest</small><small>Gesamt</small><small>Ø 3</small><small>Best</small></div>
+        ${stats.map((p,i)=>`<div class="${(winner?p===winner:i===index)?'leading':''}"><strong>${esc(p.name)}</strong><b>${rest[i]}</b><b>${g.start-rest[i]}</b><b>${p.avg}</b><b>${p.best}</b></div>`).join('')}</div>`
       const log='<details><summary>Alle Aufnahmen ('+g.turns.length+')</summary>'+g.turns.map((t,i)=>
         `<p>${Math.floor(i/stats.length)+1} · ${esc(g.names[i%stats.length])} · ${t.bust?'Überworfen':t.points+' Punkte'} · ${t.hits?.map(k=>fields[k].label).join(' + ')??(t.darts+' Dart(s)')}</p>`).reverse().join('')+'</details>'
       if(winner) return `<div class="hero"><small>${rules(g)} · GEWONNEN</small><h1>${esc(winner.name)}</h1>Checkout mit ${winner.last?.points} Punkten</div>
@@ -129,18 +130,29 @@ export function mount(root:HTMLElement, rows:Round[], save:(r:Round)=>void, more
         ${btn('undo','Letzte Aufnahme zurücknehmen',false,!g.turns.length||!!hits.length||!!digits)}
         ${btn('history','Meine Runden')}${btn('setup','Runde pausieren')}`
     }
-    const left=player.rest-(single?total:0)
+    const left=rest[index]
     const path=checkout(left,3-hits.length,g.double)
     const prev=stats[(index+stats.length-1)%stats.length]
-    const next=stats[(index+1)%stats.length]
+    // Keep every player in their original seat, including after a bust or correction.
+    const compact=stats.length>2
+    const columns=stats.length>6 || stats.length===3 ? 3 : 2
+    const cards=stats.map((p,i)=>{
+      const active=i===index
+      const points=g.start-rest[i]
+      const name=esc(p.name)
+      return `<div data-seat="${i}" class="${active?'active':''}" title="${name} · ${rest[i]} Rest · ${points} erzielt">
+        <strong>${active?'▶ ':''}${name}</strong>
+        <div class="tally"><b ${active?'data-rest':''}>${rest[i]}</b><small data-points="${points}">${compact?'Σ '+points:points+' erzielt · Ø '+p.avg}</small></div>
+      </div>`
+    }).join('')
     const last=g.turns.at(-1)
     const note=last?'Zuletzt · '+esc(prev.name)+' '+(last.bust?'überworfen':last.points):'Doppel oder Triple? Erst ×2 oder ×3 antippen.'
     const board=`<div class="dartbar">${btn('setup','Ⅱ Pause')}<small>${rules(g)}<br>Aufnahme ${Math.floor(g.turns.length/stats.length)+1}</small>${btn('stats','Statistik')}<button data-do="screen"><span aria-label="Vollbild">⛶</span><span aria-label="Vollbild beenden">↙</span></button></div>
-      <div class="scores" aria-live="polite">
-        <div class="active"><strong>▶ ${esc(player.name)}</strong><b data-rest>${left}</b><small>Rest · Ø ${player.avg}</small></div>
-        <div><strong>${next===player?'Training':esc(next.name)}</strong><b>${next===player?player.best:next.rest}</b><small>${next===player?'Bestwert':'Danach · Ø '+next.avg}</small></div>
+      <div class="scores ${compact?'roster':''}" style="--cols:${columns};--rows:${Math.ceil(stats.length/columns)}" aria-label="Restpunkte und erzielte Gesamtpunkte" aria-live="polite">
+        ${cards}
+        ${stats.length===1?'<div><strong>Training</strong><b>'+player.best+'</b><small>Bestwert</small></div>':''}
       </div>
-      <div class="tip">${path?'<em>Finish · '+path+'</em>':left<=170?'Kein Finish mit '+(3-hits.length)+' Dart'+(hits.length===2?'':'s'):'Ziel · Genau auf 0'}</div>
+      <div class="tip">${path?'<em>Finish · '+path+'</em>':left<=170?'Kein Finish mit '+(3-hits.length)+' Dart'+(hits.length===2?'':'s'):compact?'Rest · Σ Gesamtpunkte':'Rest · Genau auf 0'}</div>
       <div class="note">${note}</div>`
     const pad=single?`<div class="line">${['×1','×2','×3'].map((l,i)=>btn('mul'+(i+1),l,factor===i+1)).join('')}</div>
       <div class="grid five">${Array.from({length:20},(_,i)=>btn('hit'+i,String(i+1))).join('')}</div>
