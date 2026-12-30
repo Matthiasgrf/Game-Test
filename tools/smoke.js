@@ -172,7 +172,9 @@ async function checkDarts(page, problems) {
   };
   await page.locator('[data-i="0"]').fill('Ada');
   await page.locator('[data-i="1"]').fill('Ben');
-  await act('start301 double begin');
+  await act('start301 double begin setup');
+  await page.locator('[data-do="plus"]').waitFor();
+  await act('plus minus row0');
   const numbers = await page.locator('.five [data-do^="hit"]').allTextContents();
   if (numbers.length !== 20 || numbers.some((v,i) => v !== String(i+1))) problems.push('Zahlenfeld 1–20 fehlt');
   const firstKey = page.locator('[data-do="hit0"]');
@@ -192,10 +194,14 @@ async function checkDarts(page, problems) {
   await page.getByText('Privat gespeichert').waitFor();
   await page.reload();
   await act('history row0');
-  await page.getByText('GEWONNEN', { exact: false }).waitFor();
-  await act('undo each mul3 hit19 hit0 hit19 hit62 hit62 hit62 hit19 hit19');
+  await page.locator('.dartapp .hero').getByText('GEWONNEN', { exact: false }).waitFor();
+  await act('undo each mul3 hit19 hit0 hit19 hit62 hit62 hit62 hit19 hit19 attempt2');
   await page.getByText('Zuletzt · Ada überworfen').waitFor();
-  await act('stats undo mul2 hit19 again');
+  await act('stats undo mul2 hit19');
+  await page.getByText('First-9-Average').first().waitFor();
+  await page.getByText('100.0 % (1/1)').waitFor();
+  await act('again');
+  if (await page.locator('[data-average]').last().innerText() !== 'Ø 129.0') problems.push('Match-Average nach Startspielerwechsel falsch');
   await page.getByText('▶ Ben').waitFor();
   // Chromium cannot resize its emulated window while native fullscreen is active.
   if (await page.evaluate(() => !!(document.fullscreenElement || document.webkitFullscreenElement))) {
@@ -226,10 +232,11 @@ async function checkDarts(page, problems) {
         if (innerWidth > innerHeight && score.right > pad.left + 1) errors.push('Spalten überlappen');
         if (surface.scrollWidth > surface.clientWidth + 1) errors.push('horizontaler Überlauf');
         const cards = surface.querySelectorAll('[data-seat]');
+        if (surface.querySelectorAll('[data-average]').length !== 12) errors.push('Average fehlt');
         if (cards.length !== 12) errors.push('Spieler fehlen');
         for (const card of cards) {
           const bounds = card.getBoundingClientRect();
-          for (const item of card.querySelectorAll('b,[data-points]')) {
+          for (const item of card.querySelectorAll('b,[data-points],[data-average]')) {
             const rect = item.getBoundingClientRect();
             if (!rect.width || rect.x < bounds.x - 1 || rect.right > bounds.right + 1 ||
                 rect.y < bounds.y - 1 || rect.bottom > bounds.bottom + 1)

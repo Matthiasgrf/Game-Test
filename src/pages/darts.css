@@ -223,3 +223,40 @@ body:has(.dart-screen) header {display:none}
   .dartapp .roster b {font-size:15px; line-height:16px}
   .dartapp .roster small {font-size:11px}
 }
+
+/* Match values stay visible for every player, including the compact 12-seat grid. */
+.dartapp .metrics dl {display:grid;grid-template-columns:1fr auto;gap:7px 8px;margin:12px 0;font-size:15px}
+.dartapp .metrics dd {margin:0;text-align:right;font-weight:700}
+.dartapp .metrics dt {color:#cedbea}
+.dartapp .review .line button {font-size:22px}
+.dartapp .figures {display:flex;align-items:center;justify-content:center;gap:5px}
+.dartapp .figures small {line-height:1.05;font-weight:600}
+.dartapp .roster .tally {align-items:center}
+.dartapp .roster .figures {flex-direction:column;align-items:start;gap:0}
+.dartapp .roster small {font-size:clamp(11px,3.2cqw,16px)}
+.dartapp .compare>div {grid-template-columns:minmax(0,1fr) 35px 52px 45px 33px;font-size:14px}
+.dartapp .compare small {font-size:12px}
+.dartapp .dartbar [data-do=setup] {color:#d7eaff;background:#22354b}
+@container (aspect-ratio > 1/1) and (max-height:410px) {
+  .dartapp .scorebox:has(.roster) .note {display:none}
+  .dartapp .scorebox:has(.roster) {grid-template-rows:auto minmax(0,1fr) auto auto auto}
+  .dartapp .roster strong {font-size:12px;line-height:13px}
+  .dartapp .roster .figures small {font-size:11px;line-height:11px}
+  .dartapp .roster .tally {gap:2px}
+  .dartapp .roster b {font-size:17px}
+}
+@container (aspect-ratio > 1/1) and (max-width:605px) {
+  .dartapp .roster .figures small {font-size:10px;line-height:11px;letter-spacing:-.3px}
+  .dartapp .roster b {font-size:14px}
+  .dartapp .roster strong {font-size:11px;line-height:12px}
+}
+@container (aspect-ratio <= 1/1) {
+  .dartapp .live:has(.roster) {--key:clamp(40px,calc((100cqh - 450px) / 6),68px)}
+  .dartapp .roster .figures small {font-size:clamp(11px,3cqw,15px)}
+}
+@container (aspect-ratio <= 1/1) and (max-height:690px) {
+  .dartapp .roster .figures small {font-size:11px;line-height:11px}
+  .dartapp .roster strong {font-size:12px;line-height:13px}
+  .dartapp .roster .tally {gap:3px}
+  .dartapp .scorebox:has(.roster) .tip {margin-top:0;line-height:18px}
+}

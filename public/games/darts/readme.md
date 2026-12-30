@@ -18,3 +18,13 @@ Im Handy-Querformat stehen Spielstand und Korrektur links, die Eingabetasten rec
 
 Alle Spieler bleiben in Startreihenfolge sichtbar. Die große Zahl zeigt den Rest,
 Σ die bisher erzielten Gesamtpunkte. Grün und ▶ markieren den aktiven Spieler.
+
+‹ Menü pausiert die Runde und öffnet die Aufstellung. Fortsetzen stellt die Einzelwürfe wieder her.
+Nächstes Leg übernimmt die Matchwerte nach Namen bei wechselndem Startspieler. Eine neue
+Runde im Menü beginnt ein neues Match. Jedes Leg enthält den Stand bis zu diesem Leg.
+Ø ist der 3-Dart-Average des Matches. First 9 berücksichtigt die ersten neun Würfe jedes Legs.
+Bei Summeneingabe über die Neun-Dart-Grenze ohne Einzelwerte wird der First-9-Wert als nicht erfasst angezeigt.
+100+ und 140+ zählen inklusive höherer Aufnahmen. Für die Double-Out-Quote zählen auch verfehlte
+Versuche auf das Finish-Doppel oder Bull. Unklare Versuche werden abgefragt, alte Daten nicht geschätzt.
+Checkout-Strategie nach https://www.uni-muenster.de/IT.GuidoWessendorf/checkout.html
+mit dynamischer Neuberechnung für die verbleibenden Darts. D bedeutet Doppel, T Triple und Bull 50.
