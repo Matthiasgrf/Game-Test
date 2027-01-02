@@ -59,6 +59,28 @@ export default async function (t) {
         t.check('Keine Wiederholung beim Neumischen',new Set(runden.slice(start+11,start+13).flat()).size===6);
       }
     }
+    // Vom Start zum Schmuck auf dem Teppich, dann rechts vor zum Baum.
+    await game.evaluate(()=>SPIEL.zeitraffer(3));
+    async function fliegen(taste,bedingung,x,z){
+      if(touch){
+        const selector=taste==='q'?'#hoehe button:last-child':taste==='e'?'#hoehe button:first-child':'#stick';
+        const rect=await game.locator(selector).boundingBox();
+        await page.mouse.move(rect.x+rect.width*(.5+x*.34),rect.y+rect.height*(.5+z*.34));
+        await page.mouse.down();
+      }else await page.keyboard.down(taste);
+      try { await game.waitForFunction(bedingung,null,{timeout:15000}); }
+      finally {
+        if(touch) await page.mouse.up();
+        else await page.keyboard.up(taste);
+      }
+    }
+    await fliegen('q',()=>SPIEL.state().ort[1]<1.1,0,0);
+    await fliegen('ArrowDown',()=>SPIEL.state().getragen!==null,0,1);
+    t.check(size+' im freien Flug aufgesammelt',await game.locator('.baum').count()===1);
+    await fliegen('ArrowRight',()=>SPIEL.state().ort[0]>3.6,1,0);
+    await fliegen('e',()=>SPIEL.state().ort[1]>4,0,0);
+    await fliegen('ArrowUp',()=>SPIEL.state().anzahl===1,0,-1);
+    t.check(size+' im freien Flug geschmückt',await game.evaluate(()=>SPIEL.state().getragen===null));
     await page.context().close();
   }
 }

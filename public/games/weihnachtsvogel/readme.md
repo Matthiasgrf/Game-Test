@@ -5,11 +5,17 @@ Ein 3D-Suchspiel für Kinder von 4 bis 6 Jahren in der Gruppe Kindergarten.
 ## So spielst du
 
 1. Suche im Weihnachtszimmer drei Kugeln, eine Glocke, eine Zuckerstange und einen Stern.
-2. Tippe auf ein Schmuckstück. Pip fliegt hin und nimmt es mit.
-3. Tippe auf den Baum. Pip hängt den Schmuck auf. Die Glühbirne zeigt dir bei Bedarf das nächste Ziel.
-4. Wenn alles hängt, erscheinen drei Geschenke unter dem Baum. Tippe jedes einzeln an. Was kommt heraus? Vielleicht eine Rakete, ein Einhorn oder ein Roboter?
+2. Fliege dicht an den Schmuck heran. Pip nimmt ihn automatisch mit. Sein Schatten hilft dir beim Zielen.
+3. Fliege zum Weihnachtsbaum. Pip hängt den Schmuck auf.
+4. Wenn alles hängt, fliege zu den drei Geschenken unter dem Baum. Was kommt heraus? Vielleicht eine Rakete, ein Einhorn oder ein Roboter?
 
-Mit der Maus geht es genauso. Am Computer kannst du auch mit den Pfeiltasten links und rechts ein Ziel auswählen und mit der Leertaste bestätigen. Bei jedem Neustart wird der Schmuck neu verteilt.
+## So fliegt Pip
+
+- **Computer** – Mit ← und → fliegst du seitwärts, mit ↑ zum Fenster und mit ↓ zurück zum Teppich. E lässt Pip steigen, Q lässt ihn sinken. Auch WASD funktioniert.
+- **Handy und Tablet** – Ziehe den Steuerknüppel links mit dem Daumen in die Flugrichtung. Halte rechts ↑ oder ↓ gedrückt, um die Höhe zu ändern. Du kannst beide Hände gleichzeitig benutzen.
+- **Flughilfe** – Tippe oder klicke direkt auf Schmuck, Baum oder Geschenk. Pip fliegt selbst hin. Die Glühbirne markiert ein Ziel. Mit der Leertaste kannst du das markierte Ziel anfliegen.
+
+Bei jedem Neustart wird der Schmuck neu verteilt.
 
 ## Technik
 
