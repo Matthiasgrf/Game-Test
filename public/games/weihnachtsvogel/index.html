@@ -28,18 +28,45 @@
 #zahl { padding:8px; font-size:17px }
 @media(max-height:460px){ .gt-card .gt-emoji {display:none} .gt-card p {font-size:15px} .gt-card {padding:12px} #auftrag {bottom:4px;padding:5px 12px} }
 @media(prefers-reduced-motion: reduce){.ziel::after {animation:none}}
+
+#steuerung { --stick:clamp(104px,22vmin,136px) }
+#stick { width:var(--stick); height:var(--stick); box-sizing:border-box; touch-action:none;
+  pointer-events:auto; border-radius:50%; border:3px solid #fff9dc;
+  background:radial-gradient(#19473fc9,#123e3cb8); box-shadow:0 3px 14px #2c152c60;
+  align-items:center; justify-content:center; color:#ffefb9; font-size:17px }
+#stick::before,#stick::after { position:absolute; pointer-events:none; content:"▲"; top:0 }
+#stick::after { content:"▼"; top:auto; bottom:0 }
+#stick b { position:absolute; inset:0; display:flex; align-items:center; justify-content:space-between }
+#stick i { width:43%; aspect-ratio:1; border-radius:50%; background:radial-gradient(at 38% 25%,#fff5b4,#ffb22f 70%);
+  box-shadow:0 3px 6px #40212480; border:2px solid #fff4bc }
+#hoehe { flex-direction:column; gap:6px }
+#hoehe button { color:#fff9db; background:#174c46df; border:3px solid; width:clamp(50px,11vmin,66px); height:clamp(50px,11vmin,66px); font-size:32px }
+#hoehe button.gt-on { color:#25314b; background:#ffdf72 }
+.touch { display:none }
+@media (any-pointer:coarse) {
+  .tasten { display:none }
+  .touch { display:block }
+  #auftrag { bottom:calc(var(--gt-bottom) + 4px) }
+  @media(max-width:560px) { #auftrag { bottom:calc(var(--gt-bottom) + 150px) } }
+}
+@media not (any-pointer:coarse) { #steuerung { display:none } }
 </style>
 </head>
 <body>
 <div class="gt-stage"><canvas id="szene" aria-label="Weihnachtszimmer"></canvas><div id="ziele"></div></div>
 <div class="gt-hud" id="hud" hidden><span class="gt-pill" id="zahl"></span><button class="gt-pill" id="hilfe" aria-label="Zeig mir ein Ziel">💡</button></div>
+<div id="steuerung" hidden>
+  <div id="stick" class="gt-controls gt-left" aria-label="Flugrichtung"><b aria-hidden="true">◀<span>▶</span></b><i></i></div>
+  <div id="hoehe" class="gt-controls gt-right"></div>
+</div>
 <div id="auftrag" role="status" hidden></div>
 <section class="gt-screen" data-screen="start">
 <div class="gt-card">
 <div class="gt-emoji">🐦 🎄</div>
 <h1>Pip schmückt den Weihnachtsbaum</h1>
-<p>Tippe auf glitzernden Schmuck und dann auf den Baum. Pip fliegt für dich!</p>
-<p>Ist der Baum geschmückt, darfst du Geschenke öffnen.</p>
+<p>Flieg zum Schmuck und dann zum Baum. Du kannst die Ziele auch antippen.</p>
+<p class="tasten"><b>← ↑ ↓ →</b> fliegen · <b>E</b> höher · <b>Q</b> tiefer</p>
+<p class="touch">Links lenken · Rechts höher und tiefer fliegen</p>
 <div class="gt-row"><button type="button" class="gt-btn" data-action="start">▶ Los geht’s!</button></div>
 <div class="gt-row"><a class="gt-btn gt-alt" href="../../#/" target="_top">🏠 Alle Spiele</a></div>
 </div></section>
